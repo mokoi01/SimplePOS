@@ -8,7 +8,7 @@
 <body>
 <div class="container py-5">
     <h3>Login berhasil</h3>
-    <p>Halo, {{ auth()->user()->name }} ({{ auth()->user()->email }})</p>
+    <p>Halo, {{ auth()->user()->username }} ({{ auth()->user()->email }})</p>
 
     <form method="POST" action="{{ route('logout') }}">
         @csrf

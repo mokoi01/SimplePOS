@@ -5,10 +5,88 @@
 
 @section('content')
     <div class="space-y-6">
-        <section>
-            <p class="text-xs font-semibold text-[#53677d]">Ringkasan usaha</p>
-            <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dashboard</h1>
-            <p class="mt-1 text-sm text-[#53677d]">Pantau penjualan, transaksi, dan persediaan toko.</p>
+        <section class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-xs font-semibold text-[#53677d]">Ringkasan usaha</p>
+                <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dashboard</h1>
+                <p class="mt-1 text-sm text-[#53677d]">Pantau penjualan, transaksi, dan persediaan toko.</p>
+            </div>
+
+            <div class="w-full sm:w-auto">
+                <div class="mb-2 flex items-center gap-2 sm:justify-end">
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-filter text-[#53677d]">
+                        <path d="M3 6h18" />
+                        <path d="M7 12h10" />
+                        <path d="M10 18h4" />
+                    </svg>
+                    <p class="text-xs font-semibold text-[#53677d]">Filter per:</p>
+                </div>
+
+                <div class="flex gap-2">
+                    <div id="date-filter-container" class="relative">
+                        <button
+                            id="date-filter-button"
+                            type="button"
+                            aria-label="Filter tanggal"
+                            aria-controls="date-filter-panel"
+                            aria-describedby="dashboard-filter-note"
+                            aria-expanded="false"
+                            class="inline-flex min-h-11 items-center justify-between gap-3 rounded-md border border-[#cbd7e3] bg-white px-3 text-xs font-medium text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                        >
+                            <span class="inline-flex items-center gap-2">
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days">
+                                    <path d="M8 2v4" />
+                                    <path d="M16 2v4" />
+                                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                                    <path d="M3 10h18" />
+                                    <path d="M8 14h.01" />
+                                    <path d="M12 14h.01" />
+                                    <path d="M16 14h.01" />
+                                    <path d="M8 18h.01" />
+                                    <path d="M12 18h.01" />
+                                    <path d="M16 18h.01" />
+                                </svg>
+                                <span id="date-filter-label">Tanggal</span>
+                            </span>
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div id="date-filter-panel" hidden role="group" aria-labelledby="date-filter-button" class="absolute left-0 top-full z-30 mt-2 w-64 rounded-md border border-[#dbe3ec] bg-white p-3 shadow-sm sm:left-auto sm:right-0">
+                            <label for="date-filter-input" class="mb-2 block text-xs font-medium text-[#344d65]">Pilih tanggal</label>
+                            <input id="date-filter-input" type="date" class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                        </div>
+                    </div>
+
+                    <div id="product-filter-container" class="relative">
+                        <button
+                            id="product-filter-button"
+                            type="button"
+                            aria-label="Filter produk"
+                            aria-controls="product-filter-panel"
+                            aria-describedby="dashboard-filter-note"
+                            aria-expanded="false"
+                            class="inline-flex min-h-11 items-center justify-between gap-3 rounded-md border border-[#cbd7e3] bg-white px-3 text-xs font-medium text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                        >
+                            <span class="inline-flex items-center gap-2">
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package">
+                                    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                                    <path d="M12 22V12" />
+                                    <polyline points="3.29 7 12 12 20.71 7" />
+                                    <path d="m7.5 4.27 9 5.15" />
+                                </svg>
+                                Produk
+                            </span>
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </button>
+                        <div id="product-filter-panel" hidden role="group" aria-labelledby="product-filter-button" class="absolute right-0 top-full z-30 mt-2 w-56 rounded-md border border-[#dbe3ec] bg-white p-4 shadow-sm">
+                            <p class="text-xs font-medium text-[#344d65]">Belum ada produk tersedia.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <section class="grid gap-4 lg:grid-cols-[minmax(280px,1.15fr)_minmax(0,1.85fr)]" aria-label="Metrik toko">
@@ -126,43 +204,3 @@
         </section>
     </div>
 @endsection
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const canvas = document.getElementById('sales-overview');
-            if (!canvas || !canvas.dataset.chart) return;
-
-            const chartData = JSON.parse(canvas.dataset.chart);
-
-            new Chart(canvas, {
-                type: 'bar',
-                data: {
-                    labels: chartData.labels ?? [],
-                    datasets: [{
-                        label: 'Penjualan (Rp)',
-                        data: chartData.totals ?? [],
-                        backgroundColor: '#2b6da8',
-                        borderRadius: 6,
-                    }],
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: (value) => 'Rp ' + Number(value).toLocaleString('id-ID'),
-                            },
-                        },
-                    },
-                },
-            });
-        });
-    </script>
-@endpush

@@ -108,5 +108,9 @@ class DashboardTest extends TestCase
     {
         $this->get(route('dashboard'))
             ->assertRedirect(route('login'));
+
+        $dashboardRoute = app('router')->getRoutes()->getByName('dashboard');
+
+        $this->assertContains('auth', $dashboardRoute->gatherMiddleware());
     }
 }

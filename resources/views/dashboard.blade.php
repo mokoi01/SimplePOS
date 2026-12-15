@@ -126,3 +126,43 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('sales-overview');
+            if (!canvas || !canvas.dataset.chart) return;
+
+            const chartData = JSON.parse(canvas.dataset.chart);
+
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: chartData.labels ?? [],
+                    datasets: [{
+                        label: 'Penjualan (Rp)',
+                        data: chartData.totals ?? [],
+                        backgroundColor: '#2b6da8',
+                        borderRadius: 6,
+                    }],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: (value) => 'Rp ' + Number(value).toLocaleString('id-ID'),
+                            },
+                        },
+                    },
+                },
+            });
+        });
+    </script>
+@endpush

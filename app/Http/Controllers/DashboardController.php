@@ -10,71 +10,66 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
+        // 1. Data Product diambil langsung dari database (5 data dari ProductSeeder)
         $productsTableExists = Schema::hasTable('products');
         $stockColumnExists = $productsTableExists && Schema::hasColumn('products', 'stock');
 
-        $transactionsTableExists = Schema::hasTable('transactions');
-        $transactionIdColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'id');
-        $transactionDateColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'created_at');
-        $transactionTotalColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'total');
-
         $totalProducts = $productsTableExists
             ? DB::table('products')->count()
-            : null;
-        $totalTransactions = $transactionsTableExists
-            ? DB::table('transactions')->count()
-            : null;
-        $totalSales = $transactionTotalColumnExists
-            ? DB::table('transactions')->sum('total')
-            : null;
+            : 0;
+
         $lowStock = $stockColumnExists
             ? DB::table('products')->where('stock', '<=', 5)->count()
-            : null;
+            : 0;
 
-        $recentTransactions = collect();
+        // 2. Hardcode dummy untuk Total Transactions & Total Sales
+        $totalTransactions = 12;
+        $totalSales = 1850000;
 
-        if ($transactionIdColumnExists) {
-            $transactionColumns = ['id'];
-            $transactionQuery = DB::table('transactions');
+        // 3. Hardcode dummy untuk Recent Transactions (5 transaksi terbaru)
+        $recentTransactions = collect([
+            (object) [
+                'id' => 105,
+                'created_at' => now()->subHours(2),
+                'total' => 145000,
+            ],
+            (object) [
+                'id' => 104,
+                'created_at' => now()->subHours(5),
+                'total' => 85000,
+            ],
+            (object) [
+                'id' => 103,
+                'created_at' => now()->subDay(),
+                'total' => 230000,
+            ],
+            (object) [
+                'id' => 102,
+                'created_at' => now()->subDays(2),
+                'total' => 60000,
+            ],
+            (object) [
+                'id' => 101,
+                'created_at' => now()->subDays(3),
+                'total' => 195000,
+            ],
+        ]);
 
-            if ($transactionDateColumnExists) {
-                $transactionColumns[] = 'created_at';
-                $transactionQuery->orderByDesc('created_at');
-            }
+        // 4. Hardcode dummy untuk Sales Overview (7 hari terakhir)
+        $today = today();
+        $periodStart = $today->copy()->subDays(6)->startOfDay();
+        $dummyDailyTotals = [120000, 250000, 180000, 310000, 220000, 410000, 360000];
 
-            if ($transactionTotalColumnExists) {
-                $transactionColumns[] = 'total';
-            }
-
-            $recentTransactions = $transactionQuery
-                ->orderByDesc('id')
-                ->limit(5)
-                ->get($transactionColumns);
-        }
-
-        $hasSalesOverview = $transactionDateColumnExists && $transactionTotalColumnExists;
         $salesOverview = [
             'labels' => [],
             'totals' => [],
         ];
 
-        if ($hasSalesOverview) {
-            $today = today();
-            $periodStart = $today->copy()->subDays(6)->startOfDay();
-            $periodEnd = $today->copy()->endOfDay();
+        for ($dayOffset = 0; $dayOffset < 7; $dayOffset++) {
+            $date = $periodStart->copy()->addDays($dayOffset);
 
-            $salesByDate = DB::table('transactions')
-                ->selectRaw('DATE(created_at) as sales_date, SUM(total) as sales_total')
-                ->whereBetween('created_at', [$periodStart, $periodEnd])
-                ->groupByRaw('DATE(created_at)')
-                ->pluck('sales_total', 'sales_date');
-
-            for ($dayOffset = 0; $dayOffset < 7; $dayOffset++) {
-                $date = $periodStart->copy()->addDays($dayOffset);
-
-                $salesOverview['labels'][] = $date->locale('id')->translatedFormat('D, d M');
-                $salesOverview['totals'][] = (float) $salesByDate->get($date->toDateString(), 0);
-            }
+            $salesOverview['labels'][] = $date->locale('id')->translatedFormat('D, d M');
+            $salesOverview['totals'][] = (float) $dummyDailyTotals[$dayOffset];
         }
 
         return view('dashboard', [
@@ -85,7 +80,7 @@ class DashboardController extends Controller
                 'lowStock' => $lowStock,
             ],
             'recentTransactions' => $recentTransactions,
-            'hasSalesOverview' => $hasSalesOverview,
+            'hasSalesOverview' => true,
             'salesOverview' => $salesOverview,
         ]);
     }

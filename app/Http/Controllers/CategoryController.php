@@ -10,38 +10,19 @@ class CategoryController extends Controller
 {
     // 1. Menampilkan daftar kategori
     public function index(Request $request)
-    {
-        // Jika request datang dari AJAX DataTables, kembalikan data JSON
-        if ($request->ajax()) {
-            $categories = Category::withCount('products')->latest();
+{
+    if ($request->ajax()) {
+        $categories = Category::withCount('products')
+            ->when(! $request->has('order'), fn ($q) => $q->latest('categories.id'));
 
-            return DataTables::of($categories)
-                ->addIndexColumn() // Membuat kolom nomor urut otomatis (DT_RowIndex)
-                ->addColumn('products_count', function ($row) {
-                    return '<span class="badge bg-info text-dark">' . $row->products_count . ' Produk</span>';
-                })
-                ->addColumn('action', function ($row) {
-                    $editUrl = route('categories.edit', $row->id);
-                    $deleteUrl = route('categories.destroy', $row->id);
-                    $csrf = csrf_field();
-                    $method = method_field('DELETE');
-
-                    return '
-                        <a href="' . $editUrl . '" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="' . $deleteUrl . '" method="POST" class="d-inline" onsubmit="return confirm(\'Yakin ingin menghapus kategori ini?\')">
-                            ' . $csrf . '
-                            ' . $method . '
-                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
-                    ';
-                })
-                ->rawColumns(['products_count', 'action']) // Izinkan tag HTML dirender di kolom ini
-                ->make(true);
-        }
-
-        // Jika dibuka biasa lewat browser, tampilkan kerangka halaman HTML
-        return view('categories.index');
+        return DataTables::of($categories)
+            ->addIndexColumn()
+            ->orderColumn('products_count', 'products_count $1')
+            ->make(true);
     }
+
+    return view('categories.index');
+}
 
     // 2. Menampilkan form tambah kategori
     public function create()

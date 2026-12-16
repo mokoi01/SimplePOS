@@ -6,8 +6,17 @@
     <meta name="theme-color" content="#163a63">
     <title>@yield('title', 'SimplePOS')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
 </head>
 <body class="min-h-screen bg-[#f3f6fa] font-sans text-[#20354a] antialiased">
+    @php
+        $navItems = [
+    ['route' => 'dashboard',        'active' => 'dashboard',    'label' => 'Dashboard', 'icon' => 'house'],
+    ['route' => 'categories.index', 'active' => 'categories.*', 'label' => 'Kategori',  'icon' => 'notebook-tabs'],
+    ['route' => 'products.index',   'active' => 'products.*',   'label' => 'Produk',    'icon' => 'package'],
+];
+    @endphp
+
     <div id="app-shell" class="min-h-screen md:flex">
         <!-- Backdrop gelap saat sidebar terbuka di layar kecil -->
         <button
@@ -50,64 +59,52 @@
 
             <!-- Daftar menu -->
             <nav aria-label="Navigasi utama" class="space-y-1 px-3 py-1">
-                <a
-                    href="{{ route('dashboard') }}"
-                    aria-current="page"
-                    aria-label="Dashboard"
-                    title="Dashboard"
-                    class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-white bg-white/12 px-3 text-[13px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house shrink-0">
-                            <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
-                            <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                        </svg>
-                        <span data-sidebar-label>Dashboard</span>
-                    </span>
-                </a>
+                @foreach ($navItems as $item)
+                    @php
+                        $isActive = request()->routeIs($item['active']);
+                    @endphp
 
-                <a
-                    href="{{ route('categories.index') }}"
-                    aria-current="page"
-                    aria-label="Kategori"
-                    title="Kategori"
-                >
-                    <span aria-disabled="true" title="Kategori" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
+                    <a
+                        href="{{ route($item['route']) }}"
+                        @if ($isActive) aria-current="page" @endif
+                        aria-label="{{ $item['label'] }}"
+                        title="{{ $item['label'] }}"
+                        class="{{ \Illuminate\Support\Arr::toCssClasses([
+                            'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                            'border-white bg-white/12 font-semibold text-white' => $isActive,
+                            'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! $isActive,
+                        ]) }}"
+                    >
                         <span class="flex items-center gap-3">
-                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-tabs shrink-0">
-                                <path d="M2 6h4" />
-                                <path d="M2 10h4" />
-                                <path d="M2 14h4" />
-                                <path d="M2 18h4" />
-                                <rect width="16" height="20" x="4" y="2" rx="2" />
-                                <path d="M15 2v20" />
-                                <path d="M15 7h5" />
-                                <path d="M15 12h5" />
-                                <path d="M15 17h5" />
-                            </svg>
-                            <span data-sidebar-label>Kategori</span>
+                            @if ($item['icon'] === 'house')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-house shrink-0">
+                                    <path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+                                    <path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                </svg>
+                            @elseif ($item['icon'] === 'notebook-tabs')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-tabs shrink-0">
+                                    <path d="M2 6h4" />
+                                    <path d="M2 10h4" />
+                                    <path d="M2 14h4" />
+                                    <path d="M2 18h4" />
+                                    <rect width="16" height="20" x="4" y="2" rx="2" />
+                                    <path d="M15 2v20" />
+                                    <path d="M15 7h5" />
+                                    <path d="M15 12h5" />
+                                    <path d="M15 17h5" />
+                                </svg>
+                            @elseif ($item['icon'] === 'package')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package shrink-0">
+                                    <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                                    <path d="M12 22V12" />
+                                    <polyline points="3.29 7 12 12 20.71 7" />
+                                    <path d="m7.5 4.27 9 5.15" />
+                                </svg>
+                            @endif
+                            <span data-sidebar-label>{{ $item['label'] }}</span>
                         </span>
-                    </span>
-                </a>
-
-                <a
-                    href="{{ route('produk') }}"
-                    aria-current="page"
-                    aria-label="Produk"
-                    title="Produk"
-                >
-                    <span aria-disabled="true" title="Produk" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
-                        <span class="flex items-center gap-3">
-                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package shrink-0">
-                                <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
-                                <path d="M12 22V12" />
-                                <polyline points="3.29 7 12 12 20.71 7" />
-                                <path d="m7.5 4.27 9 5.15" />
-                            </svg>
-                            <span data-sidebar-label>Produk</span>
-                        </span>
-                    </span>
-                </a>
+                    </a>
+                @endforeach
 
                 <span aria-disabled="true" title="Kasir" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
                     <span class="flex items-center gap-3">
@@ -267,6 +264,27 @@
             </header>
 
             <main class="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
+                @if (session('success'))
+    <div role="status" class="mb-5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-800">
+        {{ session('success') }}
+    </div>
+@endif
+
+@if (session('error'))
+    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+        {{ session('error') }}
+    </div>
+@endif
+
+@if ($errors->any())
+    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+        <ul class="list-inside list-disc space-y-0.5">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
                 @yield('content')
             </main>
         </div>

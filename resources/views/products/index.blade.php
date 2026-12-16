@@ -8,6 +8,12 @@
 @endpush
 
 @section('content')
+    @php
+        // Gambar default (SVG inline) untuk produk tanpa foto
+        $noImageSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="8" fill="#eef4fa"/><circle cx="22" cy="24" r="5" fill="#b8d2ea"/><path d="M8 50l15-16 10 10 8-8 15 14z" fill="#b8d2ea"/></svg>';
+        $noImage = 'data:image/svg+xml,' . rawurlencode($noImageSvg);
+    @endphp
+
     <div class="space-y-6">
         <section class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -70,31 +76,67 @@
         <div class="fixed inset-0 bg-slate-900/45" data-close-modal="product-form-modal"></div>
 
         <div class="relative z-10 my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#dbe3ec] bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)]">
-            <div class="sticky top-0 flex items-center justify-between border-b border-[#e7edf3] bg-white px-5 py-4 sm:px-6">
+            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-[#e7edf3] bg-white px-5 py-4 sm:px-6">
                 <h2 id="product-modal-title" class="text-base font-semibold text-[#263e56]">Tambah Produk</h2>
                 <button type="button" data-close-modal="product-form-modal" aria-label="Tutup modal" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-lg text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
                     &times;
                 </button>
             </div>
 
-            <form id="product-form" action="{{ route('products.store') }}" method="POST" class="space-y-5 p-5 sm:p-6">
+            <form id="product-form" action="{{ route('products.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5 p-5 sm:p-6">
                 @csrf
                 <input type="hidden" name="_method" id="product-form-method" value="POST">
                 <input type="hidden" name="_edit_id" id="product-edit-id" value="{{ old('_edit_id') }}">
 
+                <!-- Foto produk (opsional) -->
+                <div>
+                    <span class="mb-1.5 block text-xs font-semibold text-[#344d65]">
+                        Foto Produk <span class="font-normal text-[#7c90a5]">(opsional)</span>
+                    </span>
+
+                    <input
+                        id="product-image"
+                        name="image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        class="peer sr-only"
+                    >
+                    <label
+                        for="product-image"
+                        id="product-image-dropzone"
+                        class="inline-flex w-fit max-w-full cursor-pointer items-center gap-3 rounded-md border border-dashed border-[#cbd7e3] bg-[#f7f9fc] p-2 transition-colors hover:border-[#8da9c3] hover:bg-[#f3f7fb] data-[dragging=true]:border-[#2b6da8] data-[dragging=true]:bg-[#eef4fa] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#2b6da8]"
+                    >
+                        <img
+                            id="product-image-preview"
+                            src="{{ $noImage }}"
+                            alt="Pratinjau foto produk"
+                            class="h-12 w-12 shrink-0 rounded-md border border-[#dbe3ec] bg-white object-cover"
+                        >
+                        <span class="min-w-0 text-[11px] leading-4 text-[#53677d]">
+                            <span id="product-image-name" class="block truncate text-xs font-semibold text-[#20354a]">Pilih foto produk</span>
+                            <span class="block">Klik area ini atau seret file ke sini. JPG, PNG, atau WEBP, maksimal 2 MB.</span>
+                        </span>
+                    </label>
+
+                    <button type="button" id="product-image-clear" class="mt-2 hidden text-xs font-semibold text-[#b91c1c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                        Batalkan pilihan foto
+                    </button>
+                    <p id="product-image-error" role="alert" class="mt-1.5 hidden text-xs text-[#b91c1c]"></p>
+                </div>
+
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="product-code" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Kode Produk <span class="text-[#b91c1c]">*</span>
+                            Kode Produk <span class="font-normal text-[#7c90a5]">(otomatis)</span>
                         </label>
-                        <input id="product-code" name="product_code" type="text" required
-                            value="{{ old('product_code') }}" placeholder="Contoh: PRD-006"
-                            class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                        <input id="product-code" name="product_code" type="text" readonly
+                            value="{{ old('product_code', $nextCode) }}"
+                            class="h-11 w-full cursor-not-allowed rounded-md border border-[#cbd7e3] bg-[#f7f9fc] px-3 font-mono text-sm text-[#53677d]">
                     </div>
 
                     <div>
                         <label for="product-category-id" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Kategori <span class="text-[#b91c1c]">*</span>
+                            Kategori
                         </label>
                         <select id="product-category-id" name="category_id" required
                             class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
@@ -108,7 +150,7 @@
 
                 <div>
                     <label for="product-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                        Nama Produk <span class="text-[#b91c1c]">*</span>
+                        Nama Produk
                     </label>
                     <input id="product-name" name="product_name" type="text" required
                         value="{{ old('product_name') }}" placeholder="Contoh: Kopi Kapal Api 165g"
@@ -118,16 +160,27 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="product-price" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Harga (Rp) <span class="text-[#b91c1c]">*</span>
+                            Harga
                         </label>
-                        <input id="product-price" name="price" type="number" min="0" step="1" required
-                            value="{{ old('price') }}" placeholder="0"
-                            class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                        <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#cbd7e3] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2b6da8]">
+                            <span class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]">
+                                Rp
+                            </span>
+                            <input
+                                id="product-price"
+                                name="price"
+                                inputmode="numeric"
+                                required
+                                value="{{ old('price') }}"
+                                placeholder="0"
+                                class="h-full w-full border-0 bg-transparent px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus:outline-none"
+                            >
+                        </div>
                     </div>
 
                     <div>
                         <label for="product-stock" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Stok <span class="text-[#b91c1c]">*</span>
+                            Stok
                         </label>
                         <input id="product-stock" name="stock" type="number" min="0" step="1" required
                             value="{{ old('stock') }}" placeholder="0"
@@ -188,6 +241,8 @@
             const storeUrl = @json(route('products.store'));
             const updateUrlTpl = @json(route('products.update', ':id'));
             const destroyUrlTpl = @json(route('products.destroy', ':id'));
+            const noImage = @json($noImage);
+            const nextCode = @json($nextCode);
             const categoryFilter = document.getElementById('filter-product-category');
 
             function formatRupiah(value) {
@@ -225,9 +280,13 @@
                         data: 'product_name',
                         name: 'product_name',
                         render: (data, type, row) => `
-                            <div>
-                                <p class="mb-0 font-semibold text-[#20354a]">${esc(data)}</p>
-                                ${row.description ? `<p class="mb-0 text-[11px] text-[#53677d]">${esc(row.description)}</p>` : ''}
+                            <div class="flex items-center gap-3">
+                                <img data-thumb src="${esc(row.image_url || noImage)}" alt="" loading="lazy"
+                                    class="h-11 w-11 shrink-0 rounded-md border border-[#dbe3ec] bg-[#f7f9fc] object-cover">
+                                <div class="min-w-0">
+                                    <p class="mb-0 font-semibold text-[#20354a]">${esc(data)}</p>
+                                    ${row.description ? `<p class="mb-0 text-[11px] text-[#53677d]">${esc(row.description)}</p>` : ''}
+                                </div>
                             </div>`
                     },
                     {
@@ -265,7 +324,8 @@
                                     data-product_name="${esc(row.product_name)}"
                                     data-price="${esc(row.price)}"
                                     data-stock="${esc(row.stock)}"
-                                    data-description="${esc(row.description || '')}">Edit</button>
+                                    data-description="${esc(row.description || '')}"
+                                    data-image="${esc(row.image_url || '')}">Edit</button>
                                 <button type="button"
                                     class="btn-delete-product rounded-md border border-red-300 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
                                     data-id="${esc(row.id)}"
@@ -288,6 +348,14 @@
 
             categoryFilter?.addEventListener('change', () => table.ajax.reload());
 
+            // Thumbnail di tabel: kalau file gambar gagal dimuat, pakai gambar default
+            document.getElementById('products-table')?.addEventListener('error', (e) => {
+                const img = e.target;
+                if (img.tagName !== 'IMG' || img.dataset.thumb === undefined || img.dataset.fallback) return;
+                img.dataset.fallback = '1';
+                img.src = noImage;
+            }, true);
+
             // Modal & form
             const formModal = document.getElementById('product-form-modal');
             const deleteModal = document.getElementById('product-delete-modal');
@@ -305,6 +373,91 @@
             const stockInput = document.getElementById('product-stock');
             const descInput = document.getElementById('product-description');
             const deleteNameText = document.getElementById('delete-product-name');
+
+            // Input foto
+            const imageInput = document.getElementById('product-image');
+            const imageDropzone = document.getElementById('product-image-dropzone');
+            const imagePreview = document.getElementById('product-image-preview');
+            const imageName = document.getElementById('product-image-name');
+            const imageClear = document.getElementById('product-image-clear');
+            const imageError = document.getElementById('product-image-error');
+            const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
+            const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+            let savedImageUrl = '';      // foto yang sudah tersimpan (mode edit)
+            let previewObjectUrl = null; // URL sementara untuk file yang baru dipilih
+
+            function setPreview(url) {
+                imagePreview.onerror = () => {
+                    imagePreview.onerror = null;
+                    imagePreview.src = noImage;
+                };
+                imagePreview.src = url || noImage;
+            }
+
+            function showImageError(message) {
+                imageError.textContent = message;
+                imageError.classList.toggle('hidden', !message);
+            }
+
+            function resetImage(existingUrl = '') {
+                if (previewObjectUrl) {
+                    URL.revokeObjectURL(previewObjectUrl);
+                    previewObjectUrl = null;
+                }
+                imageInput.value = '';
+                savedImageUrl = existingUrl;
+                setPreview(existingUrl);
+                imageName.textContent = existingUrl ? 'Klik untuk mengganti foto' : 'Pilih foto produk';
+                imageClear.classList.add('hidden');
+                showImageError('');
+            }
+
+            function handleImageFile(file) {
+                if (!file) {
+                    resetImage(savedImageUrl);
+                    return;
+                }
+                if (!ALLOWED_TYPES.includes(file.type)) {
+                    imageInput.value = '';
+                    showImageError('Format foto harus JPG, PNG, atau WEBP.');
+                    return;
+                }
+                if (file.size > MAX_IMAGE_BYTES) {
+                    imageInput.value = '';
+                    showImageError('Ukuran foto maksimal 2 MB.');
+                    return;
+                }
+                showImageError('');
+                if (previewObjectUrl) URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = URL.createObjectURL(file);
+                setPreview(previewObjectUrl);
+                imageName.textContent = file.name;
+                imageClear.classList.remove('hidden');
+            }
+
+            imageInput.addEventListener('change', () => handleImageFile(imageInput.files[0]));
+            imageClear.addEventListener('click', () => resetImage(savedImageUrl));
+
+            ['dragenter', 'dragover'].forEach((type) => {
+                imageDropzone.addEventListener(type, (e) => {
+                    e.preventDefault();
+                    imageDropzone.dataset.dragging = 'true';
+                });
+            });
+            ['dragleave', 'drop'].forEach((type) => {
+                imageDropzone.addEventListener(type, (e) => {
+                    e.preventDefault();
+                    imageDropzone.dataset.dragging = 'false';
+                });
+            });
+            imageDropzone.addEventListener('drop', (e) => {
+                const file = e.dataTransfer?.files?.[0];
+                if (!file) return;
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                imageInput.files = transfer.files;
+                handleImageFile(file);
+            });
 
             function openModal(modal) {
                 modal?.classList.remove('hidden');
@@ -339,10 +492,12 @@
             document.getElementById('btn-open-create-product')?.addEventListener('click', () => {
                 setCreateMode();
                 form.reset();
-                [codeInput, nameInput, priceInput, stockInput, descInput].forEach((el) => { el.value = ''; });
+                [nameInput, priceInput, stockInput, descInput].forEach((el) => { el.value = ''; });
                 categoryInput.value = '';
+                codeInput.value = nextCode;
+                resetImage('');
                 openModal(formModal);
-                codeInput.focus();
+                categoryInput.focus();
             });
 
             document.querySelector('#products-table tbody')?.addEventListener('click', (e) => {
@@ -355,6 +510,7 @@
                     priceInput.value = editBtn.dataset.price || '';
                     stockInput.value = editBtn.dataset.stock || '';
                     descInput.value = editBtn.dataset.description || '';
+                    resetImage(editBtn.dataset.image || '');
                     openModal(formModal);
                     nameInput.focus();
                     return;

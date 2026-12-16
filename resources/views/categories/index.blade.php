@@ -69,7 +69,7 @@
 
                 <div>
                     <label for="category-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                        Nama Kategori <span class="text-[#b91c1c]">*</span>
+                        Nama Kategori
                     </label>
                     <input
                         id="category-name"

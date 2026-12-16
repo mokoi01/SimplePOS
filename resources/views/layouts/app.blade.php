@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#163a63">
     <title>@yield('title', 'SimplePOS')</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" href="{{ asset('icon.png') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
@@ -36,9 +38,25 @@
                 <a
                     href="{{ route('dashboard') }}"
                     aria-label="SimplePOS, dashboard"
-                    class="text-xl font-semibold tracking-[-0.04em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                    class="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                    <span data-sidebar-label>Simple<span class="font-normal text-[#b8d2ea]">POS</span></span>
+                    <span data-sidebar-label class="flex h-12 w-40 items-center justify-center overflow-hidden rounded-md bg-white p-1">
+                        <img
+                            src="{{ asset('logo.png') }}"
+                            alt="SimplePOS"
+                            width="2172"
+                            height="724"
+                            class="h-full w-full object-contain"
+                        >
+                    </span>
+                    <img
+                        src="{{ asset('icon.png') }}"
+                        alt=""
+                        aria-hidden="true"
+                        width="1236"
+                        height="1273"
+                        class="sidebar-logo-icon hidden h-10 w-10 shrink-0 rounded-md object-contain"
+                    >
                 </a>
 
                 <!-- Tombol tutup sidebar di mobile -->

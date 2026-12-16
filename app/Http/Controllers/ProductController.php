@@ -59,23 +59,21 @@ class ProductController extends Controller
     public function create()
     {
         $categories = Category::orderBy('name')->get();
-        return view('products.create', compact('categories'));
+        $nextCode   = Product::generateCode(); // Generate kode untuk ditampilkan di form
+
+        return view('products.create', compact('categories', 'nextCode'));
     }
 
-    // 2. Validasi dan simpan file gambar saat tambah produk
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'product_code' => 'required|string|max:50|unique:products,product_code',
             'category_id'  => 'required|exists:categories,id',
             'product_name' => 'required|string|max:255',
             'price'        => 'required|numeric|min:0',
             'stock'        => 'required|integer|min:0',
             'description'  => 'nullable|string',
-            'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048', // Maksimal 2MB
+            'image'        => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ], [
-            'product_code.required' => 'Kode produk wajib diisi.',
-            'product_code.unique'   => 'Kode produk sudah digunakan, pakai kode lain.',
             'category_id.required'  => 'Kategori wajib dipilih.',
             'product_name.required' => 'Nama produk wajib diisi.',
             'price.required'        => 'Harga produk wajib diisi.',
@@ -87,7 +85,9 @@ class ProductController extends Controller
             'image.max'             => 'Ukuran gambar maksimal 2MB.',
         ]);
 
-        // Simpan file ke storage/app/public/products jika ada yang di-upload
+        // Generate ulang kode di sisi server saat menyimpan agar tidak bentrok
+        $validated['product_code'] = Product::generateCode();
+
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('products', 'public');
         }
@@ -95,7 +95,7 @@ class ProductController extends Controller
         Product::create($validated);
 
         return redirect()->route('products.index')
-            ->with('success', 'Produk berhasil ditambahkan!');
+            ->with('success', 'Produk berhasil ditambahkan dengan kode ' . $validated['product_code'] . '!');
     }
 
     public function edit(Product $product)

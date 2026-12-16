@@ -117,11 +117,12 @@
                             <span class="block">Klik area ini atau seret file ke sini. JPG, PNG, atau WEBP, maksimal 2 MB.</span>
                         </span>
                     </label>
-
-                    <button type="button" id="product-image-clear" class="mt-2 hidden text-xs font-semibold text-[#b91c1c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
-                        Batalkan pilihan foto
-                    </button>
-                    <p id="product-image-error" role="alert" class="mt-1.5 hidden text-xs text-[#b91c1c]"></p>
+                    <div>
+                        <button type="button" id="product-image-clear" class="mt-2 hidden text-xs font-semibold text-[#b91c1c] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                            Batalkan pilihan foto
+                        </button>
+                        <p id="product-image-error" role="alert" class="mt-1.5 hidden text-xs text-[#b91c1c]"></p>
+                    </div>
                 </div>
 
                 <div class="grid gap-4 sm:grid-cols-2">

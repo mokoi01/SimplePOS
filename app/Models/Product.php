@@ -16,20 +16,33 @@ class Product extends Model
         'product_name',
         'price',
         'stock',
-        'description'
+        'description',
+        'image',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'price' => 'decimal:2',
-            'stock' => 'integer',
-        ];
-    }
-
-    public function category() : BelongsTo
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
 
+    // Fungsi generate kode produk otomatis (PRD-001, PRD-002, dst.)
+    public static function generateCode(): string
+    {
+        // Ambil produk terakhir yang format kodenya berawalan 'PRD-'
+        $lastProduct = self::where('product_code', 'like', 'PRD-%')
+            ->orderBy('id', 'desc')
+            ->first();
+
+        // Jika belum ada produk sama sekali, mulai dari 1
+        if (!$lastProduct) {
+            $nextNumber = 1;
+        } else {
+            // Ambil angka setelah 'PRD-' (4 karakter pertama), lalu ubah ke integer dan tambah 1
+            $lastNumber = (int) substr($lastProduct->product_code, 4);
+            $nextNumber = $lastNumber + 1;
+        }
+
+        // Gabungkan 'PRD-' dengan angka yang dipaksa minimal 3 digit (contoh: 1 -> 001)
+        return 'PRD-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+    }
 }

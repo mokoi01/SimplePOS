@@ -4,6 +4,7 @@
 @section('page-heading', 'Dashboard')
 
 @section('content')
+
     <div class="space-y-6">
         <section class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>

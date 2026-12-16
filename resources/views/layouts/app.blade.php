@@ -66,34 +66,48 @@
                     </span>
                 </a>
 
-                <span aria-disabled="true" title="Kategori" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-tabs shrink-0">
-                            <path d="M2 6h4" />
-                            <path d="M2 10h4" />
-                            <path d="M2 14h4" />
-                            <path d="M2 18h4" />
-                            <rect width="16" height="20" x="4" y="2" rx="2" />
-                            <path d="M15 2v20" />
-                            <path d="M15 7h5" />
-                            <path d="M15 12h5" />
-                            <path d="M15 17h5" />
-                        </svg>
-                        <span data-sidebar-label>Kategori</span>
+                <a
+                    href="{{ route('kategori') }}"
+                    aria-current="page"
+                    aria-label="Kategori"
+                    title="Kategori"
+                >
+                    <span aria-disabled="true" title="Kategori" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
+                        <span class="flex items-center gap-3">
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-notebook-tabs shrink-0">
+                                <path d="M2 6h4" />
+                                <path d="M2 10h4" />
+                                <path d="M2 14h4" />
+                                <path d="M2 18h4" />
+                                <rect width="16" height="20" x="4" y="2" rx="2" />
+                                <path d="M15 2v20" />
+                                <path d="M15 7h5" />
+                                <path d="M15 12h5" />
+                                <path d="M15 17h5" />
+                            </svg>
+                            <span data-sidebar-label>Kategori</span>
+                        </span>
                     </span>
-                </span>
+                </a>
 
-                <span aria-disabled="true" title="Produk" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package shrink-0">
-                            <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
-                            <path d="M12 22V12" />
-                            <polyline points="3.29 7 12 12 20.71 7" />
-                            <path d="m7.5 4.27 9 5.15" />
-                        </svg>
-                        <span data-sidebar-label>Produk</span>
+                <a
+                    href="{{ route('produk') }}"
+                    aria-current="page"
+                    aria-label="Produk"
+                    title="Produk"
+                >
+                    <span aria-disabled="true" title="Produk" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
+                        <span class="flex items-center gap-3">
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-package shrink-0">
+                                <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />
+                                <path d="M12 22V12" />
+                                <polyline points="3.29 7 12 12 20.71 7" />
+                                <path d="m7.5 4.27 9 5.15" />
+                            </svg>
+                            <span data-sidebar-label>Produk</span>
+                        </span>
                     </span>
-                </span>
+                </a>
 
                 <span aria-disabled="true" title="Kasir" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
                     <span class="flex items-center gap-3">

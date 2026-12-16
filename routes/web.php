@@ -13,5 +13,7 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/kategori', [DashboardController::class, 'kategori'])->name('kategori');
+    Route::get('/produk', [DashboardController::class, 'produk'])->name('produk');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

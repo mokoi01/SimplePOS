@@ -11,44 +11,22 @@ class ProductController extends Controller
 {
     // 1. Menampilkan daftar produk (HTML & JSON DataTables)
     public function index(Request $request)
-    {
-        if ($request->ajax()) {
-            // Eager loading 'category' agar query ringan & kolom kategori bisa dicari di DataTables
-            $products = Product::with('category')->select('products.*')->latest();
+{
+    if ($request->ajax()) {
+        $products = Product::with('category')
+            ->select('products.*')
+            ->when($request->filled('category_id'), fn ($q) => $q->where('products.category_id', $request->category_id))
+            ->when(! $request->has('order'), fn ($q) => $q->latest('products.id'));
 
-            return DataTables::of($products)
-                ->addIndexColumn()
-                ->editColumn('price', function ($row) {
-                    return 'Rp ' . number_format($row->price, 0, ',', '.');
-                })
-                ->editColumn('stock', function ($row) {
-                    // Tandai merah jika stok habis atau menipis (<= 5)
-                    if ($row->stock <= 5) {
-                        return '<span class="badge bg-danger">' . $row->stock . '</span>';
-                    }
-                    return '<span class="badge bg-success">' . $row->stock . '</span>';
-                })
-                ->addColumn('action', function ($row) {
-                    $editUrl = route('products.edit', $row->id);
-                    $deleteUrl = route('products.destroy', $row->id);
-                    $csrf = csrf_field();
-                    $method = method_field('DELETE');
-
-                    return '
-                        <a href="' . $editUrl . '" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="' . $deleteUrl . '" method="POST" class="d-inline" onsubmit="return confirm(\'Yakin ingin menghapus produk ini?\')">
-                            ' . $csrf . '
-                            ' . $method . '
-                            <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                        </form>
-                    ';
-                })
-                ->rawColumns(['stock', 'action'])
-                ->make(true);
-        }
-
-        return view('products.index');
+        return DataTables::of($products)
+            ->addIndexColumn()
+            ->make(true);
     }
+
+    return view('products.index', [
+        'categories' => Category::orderBy('name')->get(),
+    ]);
+}
 
     // 2. Menampilkan form tambah produk beserta pilihan kategori
     public function create()

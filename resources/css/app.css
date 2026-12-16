@@ -54,6 +54,10 @@
             justify-content: center;
         }
 
+        #app-shell.sidebar-collapsed .sidebar-logo-icon {
+            display: block;
+        }
+
         #app-shell.sidebar-collapsed .sidebar-nav-item {
             justify-content: center;
             padding-inline: 0.75rem;

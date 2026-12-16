@@ -16,7 +16,8 @@ class Product extends Model
         'product_name',
         'price',
         'stock',
-        'description'
+        'description',
+        'image',
     ];
 
     protected function casts(): array

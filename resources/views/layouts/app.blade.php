@@ -67,7 +67,7 @@
                 </a>
 
                 <a
-                    href="{{ route('kategori') }}"
+                    href="{{ route('categories.index') }}"
                     aria-current="page"
                     aria-label="Kategori"
                     title="Kategori"

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +14,5 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-    Route::get('/kategori', [DashboardController::class, 'kategori'])->name('kategori');
-    Route::get('/produk', [DashboardController::class, 'produk'])->name('produk');
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::resource('/categories', CategoryController::class)->except(['show']);
 });

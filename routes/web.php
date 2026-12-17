@@ -20,4 +20,7 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
+    
+    // SEMENTARA 
+    Route::view('/kasir', 'kasir.index')->name('kasir.index');
 });

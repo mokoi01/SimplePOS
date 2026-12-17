@@ -124,7 +124,17 @@
                     </a>
                 @endforeach
 
-                <span aria-disabled="true" title="Kasir" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
+                <a
+                    href="{{ route('kasir.index') }}"
+                    @if (request()->routeIs('kasir.*')) aria-current="page" @endif
+                    aria-label="Kasir"
+                    title="Kasir"
+                    class="{{ \Illuminate\Support\Arr::toCssClasses([
+                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('kasir.*'),
+                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('kasir.*'),
+                    ]) }}"
+                >
                     <span class="flex items-center gap-3">
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round shrink-0">
                             <path d="M18 21a8 8 0 0 0-16 0" />
@@ -133,7 +143,7 @@
                         </svg>
                         <span data-sidebar-label>Kasir</span>
                     </span>
-                </span>
+                </a>
 
                 <span aria-disabled="true" title="Riwayat Transaksi" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
                     <span class="flex items-center gap-3">

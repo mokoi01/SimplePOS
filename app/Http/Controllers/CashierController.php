@@ -11,7 +11,9 @@ class CashierController extends Controller
     public function index()
     {
         $categories = Category::orderBy('name')->get();
-        return view('cashier.index', compact('categories'));
+        $products = Product::with('category')->orderBy('product_name')->get();
+
+        return view('cashier.index', compact('categories', 'products'));
     }
 
     public function products(Request $request)

@@ -125,14 +125,14 @@
                 @endforeach
 
                 <a
-                    href="{{ route('kasir.index') }}"
-                    @if (request()->routeIs('kasir.*')) aria-current="page" @endif
+                    href="{{ route('cashier.index') }}"
+                    @if (request()->routeIs('cashier.*')) aria-current="page" @endif
                     aria-label="Kasir"
                     title="Kasir"
                     class="{{ \Illuminate\Support\Arr::toCssClasses([
                         'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('kasir.*'),
-                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('kasir.*'),
+                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('cashier.*'),
+                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('cashier.*'),
                     ]) }}"
                 >
                     <span class="flex items-center gap-3">

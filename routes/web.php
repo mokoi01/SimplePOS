@@ -25,5 +25,6 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::prefix('cashier')->name('cashier.')->group(function () {
         Route::get('/', [CashierController::class, 'index'])->name('index');
         Route::get('/products', [CashierController::class, 'products'])->name('products');
+        Route::get('/cart', [CashierController::class, 'getCart'])->name('cart.index');
     });
 });

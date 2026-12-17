@@ -50,4 +50,47 @@ class CashierController extends Controller
             'data' => $products,
         ]);
     }
+
+    // Membaca isi keranjang dari session
+    public function getCart()
+    {
+        $cart = $this->syncCartWithDatabase(session('cart', []));
+        session(['cart' => $cart]);
+
+        return response()->json([
+            'items' => array_values($cart),
+        ]);
+    }
+
+    // Helper: jaga agar data harga & stok di keranjang selalu sinkron dengan database
+    private function syncCartWithDatabase(array $cart): array
+    {
+        if (empty($cart)) {
+            return [];
+        }
+
+        $products = Product::whereIn('id', array_keys($cart))->get()->keyBy('id');
+
+        foreach ($cart as $productId => $item) {
+            if (!$products->has($productId)) {
+                unset($cart[$productId]);
+                continue;
+            }
+
+            $product = $products->get($productId);
+
+            if ($product->stock <= 0) {
+                unset($cart[$productId]);
+                continue;
+            }
+
+            $cart[$productId]['product_name'] = $product->product_name;
+            $cart[$productId]['price']        = (float) $product->price;
+            $cart[$productId]['stock']        = (int) $product->stock;
+            $cart[$productId]['image_url']    = $product->image ? asset('storage/' . $product->image) : null;
+            $cart[$productId]['quantity']     = min($item['quantity'], $product->stock);
+        }
+
+        return $cart;
+    }
 }

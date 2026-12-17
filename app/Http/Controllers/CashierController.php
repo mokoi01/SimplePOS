@@ -173,4 +173,51 @@ class CashierController extends Controller
             'items'   => [],
         ]);
     }
+
+    // Mengubah kuantitas produk yang sudah ada di keranjang
+    public function updateCart(Request $request, $productId)
+    {
+        $validated = $request->validate([
+            'quantity' => 'required|integer|min:1',
+        ], [
+            'quantity.required' => 'Kuantitas wajib diisi.',
+            'quantity.min'      => 'Kuantitas minimal 1.',
+        ]);
+
+        $cart = session('cart', []);
+
+        if (!isset($cart[$productId])) {
+            return response()->json([
+                'message' => 'Produk tidak ada di dalam keranjang.',
+            ], 404);
+        }
+
+        $product = Product::find($productId);
+
+        if (!$product) {
+            unset($cart[$productId]);
+            session(['cart' => $cart]);
+
+            return response()->json([
+                'message' => 'Produk sudah dihapus dari sistem.',
+            ], 404);
+        }
+
+        if ($validated['quantity'] > $product->stock) {
+            return response()->json([
+                'message' => 'Stok tidak mencukupi. Maksimal tersedia: ' . $product->stock,
+            ], 422);
+        }
+
+        $cart[$productId]['price']    = (float) $product->price;
+        $cart[$productId]['stock']    = (int) $product->stock;
+        $cart[$productId]['quantity'] = (int) $validated['quantity'];
+
+        session(['cart' => $cart]);
+
+        return response()->json([
+            'message' => 'Kuantitas berhasil diperbarui.',
+            'items'   => array_values($cart),
+        ]);
+    }
 }

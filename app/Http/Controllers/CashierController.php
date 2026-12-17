@@ -93,4 +93,84 @@ class CashierController extends Controller
 
         return $cart;
     }
+
+    // Menambah produk ke keranjang
+    public function addToCart(Request $request)
+    {
+        $validated = $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'quantity'   => 'nullable|integer|min:1',
+        ], [
+            'product_id.required' => 'Produk wajib dipilih.',
+            'product_id.exists'   => 'Produk tidak ditemukan.',
+            'quantity.min'        => 'Kuantitas minimal 1.',
+        ]);
+
+        $product  = Product::findOrFail($validated['product_id']);
+        $qtyToAdd = (int) ($validated['quantity'] ?? 1);
+
+        if ($product->stock <= 0) {
+            return response()->json([
+                'message' => 'Stok produk "' . $product->product_name . '" sedang habis.',
+            ], 422);
+        }
+
+        $cart       = session('cart', []);
+        $currentQty = $cart[$product->id]['quantity'] ?? 0;
+        $newQty     = $currentQty + $qtyToAdd;
+
+        if ($newQty > $product->stock) {
+            return response()->json([
+                'message' => 'Jumlah melebihi stok tersedia (' . $product->stock . ').',
+            ], 422);
+        }
+
+        $cart[$product->id] = [
+            'product_id'   => $product->id,
+            'product_code' => $product->product_code,
+            'product_name' => $product->product_name,
+            'price'        => (float) $product->price,
+            'stock'        => (int) $product->stock,
+            'image_url'    => $product->image ? asset('storage/' . $product->image) : null,
+            'quantity'     => $newQty,
+        ];
+
+        session(['cart' => $cart]);
+
+        return response()->json([
+            'message' => 'Produk berhasil ditambahkan ke keranjang.',
+            'items'   => array_values($cart),
+        ]);
+    }
+
+    // Menghapus satu produk dari keranjang
+    public function removeFromCart($productId)
+    {
+        $cart = session('cart', []);
+
+        if (!isset($cart[$productId])) {
+            return response()->json([
+                'message' => 'Produk tidak ada di dalam keranjang.',
+            ], 404);
+        }
+
+        unset($cart[$productId]);
+        session(['cart' => $cart]);
+
+        return response()->json([
+            'message' => 'Produk berhasil dihapus dari keranjang.',
+            'items'   => array_values($cart),
+        ]);
+    }
+
+    // Mengosongkan seluruh keranjang
+    public function clearCart()
+    {
+        session()->forget('cart');
+
+        return response()->json([
+            'message' => 'Keranjang berhasil dikosongkan.',
+            'items'   => [],
+        ]);
+    }
 }

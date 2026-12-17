@@ -57,9 +57,7 @@ class CashierController extends Controller
         $cart = $this->syncCartWithDatabase(session('cart', []));
         session(['cart' => $cart]);
 
-        return response()->json([
-            'items' => array_values($cart),
-        ]);
+        return response()->json($this->formatCartResponse($cart));
     }
 
     // Helper: jaga agar data harga & stok di keranjang selalu sinkron dengan database
@@ -139,7 +137,7 @@ class CashierController extends Controller
 
         return response()->json([
             'message' => 'Produk berhasil ditambahkan ke keranjang.',
-            'items'   => array_values($cart),
+            ...$this->formatCartResponse($cart),
         ]);
     }
 
@@ -159,7 +157,7 @@ class CashierController extends Controller
 
         return response()->json([
             'message' => 'Produk berhasil dihapus dari keranjang.',
-            'items'   => array_values($cart),
+            ...$this->formatCartResponse($cart),
         ]);
     }
 
@@ -170,7 +168,7 @@ class CashierController extends Controller
 
         return response()->json([
             'message' => 'Keranjang berhasil dikosongkan.',
-            'items'   => [],
+            ...$this->formatCartResponse([]),
         ]);
     }
 
@@ -217,7 +215,25 @@ class CashierController extends Controller
 
         return response()->json([
             'message' => 'Kuantitas berhasil diperbarui.',
-            'items'   => array_values($cart),
+            ...$this->formatCartResponse($cart),
         ]);
+    }
+
+    // Helper: hitung subtotal tiap item, total qty, dan total pembayaran
+    private function formatCartResponse(array $cart): array
+    {
+        $items = array_map(function ($item) {
+            $item['subtotal'] = (float) $item['price'] * (int) $item['quantity'];
+            return $item;
+        }, array_values($cart));
+
+        $totalItems = array_sum(array_column($items, 'quantity'));
+        $totalPrice = array_sum(array_column($items, 'subtotal'));
+
+        return [
+            'items'       => $items,
+            'total_items' => (int) $totalItems,
+            'total_price' => (float) $totalPrice,
+        ];
     }
 }

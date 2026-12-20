@@ -123,9 +123,9 @@
                         </span>
                     </a>
                 @endforeach
-
+    
                 <a
-                    href="{{ route('kasir.index') }}"
+                    href="{{ route('cashier.index') }}"
                     @if (request()->routeIs('kasir.*')) aria-current="page" @endif
                     aria-label="Kasir"
                     title="Kasir"

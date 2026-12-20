@@ -30,5 +30,7 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
         Route::delete('/cart/{productId}', [CashierController::class, 'removeFromCart'])->name('cart.remove');
         Route::delete('/cart', [CashierController::class, 'clearCart'])->name('cart.clear');
         Route::patch('/cart/{productId}', [CashierController::class, 'updateCart'])->name('cart.update');
+        Route::post('/checkout/calculate', [CashierController::class, 'calculatePayment'])->name('checkout.calculate');
+        Route::post('/checkout', [CashierController::class, 'checkout'])->name('checkout');
     });
 });

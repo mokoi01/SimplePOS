@@ -4,14 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class CashierController extends Controller
 {
     public function index()
     {
         $categories = Category::orderBy('name')->get();
-        return view('cashier.index', compact('categories'));
+        return view('kasir.index', compact('categories'));
     }
 
     public function products(Request $request)
@@ -236,5 +240,205 @@ class CashierController extends Controller
             'total_items' => (int) $totalItems,
             'total_price' => (float) $totalPrice,
         ];
+    }
+
+    // Hitung ulang total belanja, validasi uang bayar, dan hitung kembalian (belum simpan ke DB)
+    public function calculatePayment(Request $request)
+    {
+        $cart = $this->syncCartWithDatabase(session('cart', []));
+        session(['cart' => $cart]);
+
+        if (empty($cart)) {
+            return response()->json([
+                'message' => 'Keranjang masih kosong. Tambahkan produk terlebih dahulu.',
+            ], 422);
+        }
+
+        $validated = $request->validate([
+            'paid_amount' => 'required|numeric|min:0',
+        ], [
+            'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
+            'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
+            'paid_amount.min'      => 'Nominal pembayaran tidak boleh negatif.',
+        ]);
+
+        $summary    = $this->formatCartResponse($cart);
+        $totalPrice = (float) $summary['total_price'];
+        $paidAmount = (float) $validated['paid_amount'];
+
+        // Validasi sesuai aturan modul: uang bayar >= total transaksi
+        if ($paidAmount < $totalPrice) {
+            $shortage = $totalPrice - $paidAmount;
+
+            return response()->json([
+                'message'      => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                'total_amount' => $totalPrice,
+                'paid_amount'  => $paidAmount,
+                'shortage'     => $shortage,
+            ], 422);
+        }
+
+        return response()->json([
+            'message'          => 'Pembayaran valid dan siap diproses.',
+            'transaction_code' => Transaction::generateCode(), // Sekadar preview sebelum checkout final
+            'total_amount'     => $totalPrice,
+            'paid_amount'      => $paidAmount,
+            'change_amount'    => $paidAmount - $totalPrice,
+            'total_items'      => $summary['total_items'],
+            'items'            => $summary['items'],
+        ]);
+    }
+
+    // Menyimpan transaksi, detail transaksi, dan mengurangi stok dalam satu DB Transaction
+    public function checkout(Request $request)
+    {
+        $validated = $request->validate([
+            'paid_amount' => 'required|numeric|min:0',
+        ], [
+            'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
+            'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
+            'paid_amount.min'      => 'Nominal pembayaran tidak boleh negatif.',
+        ]);
+
+        $cart = session('cart', []);
+
+        if (empty($cart)) {
+            return response()->json([
+                'message' => 'Keranjang masih kosong. Tambahkan produk terlebih dahulu.',
+            ], 422);
+        }
+
+        $paidAmount = (float) $validated['paid_amount'];
+
+        DB::beginTransaction();
+
+        try {
+            // Kunci baris produk selama transaksi berlangsung agar stok aman dari bentrok
+            $products = Product::whereIn('id', array_keys($cart))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $preparedItems = [];
+            $totalAmount   = 0;
+
+            foreach ($cart as $productId => $item) {
+                $product = $products->get($productId);
+
+                if (!$product) {
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'Produk "' . $item['product_name'] . '" sudah tidak tersedia di sistem.',
+                    ], 422);
+                }
+
+                $qty = (int) $item['quantity'];
+
+                if ($qty <= 0) {
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'Kuantitas produk "' . $product->product_name . '" tidak valid.',
+                    ], 422);
+                }
+
+                if ($product->stock <= 0 || $qty > $product->stock) {
+                    DB::rollBack();
+                    return response()->json([
+                        'message' => 'Stok "' . $product->product_name . '" tidak mencukupi. Tersisa: ' . $product->stock,
+                    ], 422);
+                }
+
+                $price       = (float) $product->price;
+                $subtotal    = $price * $qty;
+                $totalAmount += $subtotal;
+
+                $preparedItems[] = [
+                    'product'      => $product,
+                    'product_id'   => $product->id,
+                    'product_code' => $product->product_code,
+                    'product_name' => $product->product_name,
+                    'quantity'     => $qty,
+                    'price'        => $price,
+                    'subtotal'     => $subtotal,
+                ];
+            }
+
+            // Validasi ulang nominal pembayaran menggunakan total harga terbaru dari database
+            if ($paidAmount < $totalAmount) {
+                DB::rollBack();
+                $shortage = $totalAmount - $paidAmount;
+
+                return response()->json([
+                    'message'      => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                    'total_amount' => $totalAmount,
+                    'paid_amount'  => $paidAmount,
+                    'shortage'     => $shortage,
+                ], 422);
+            }
+
+            $changeAmount = $paidAmount - $totalAmount;
+
+            // 1. Simpan data induk transaksi
+            $transaction = Transaction::create([
+                'transaction_code' => Transaction::generateCode(),
+                'user_id'          => Auth::id(),
+                'transaction_date' => now(),
+                'total_amount'     => $totalAmount,
+                'paid_amount'      => $paidAmount,
+                'change_amount'    => $changeAmount,
+            ]);
+
+            // 2. Simpan setiap rincian produk dan kurangi stok
+            $responseItems = [];
+
+            foreach ($preparedItems as $item) {
+                TransactionDetail::create([
+                    'transaction_id' => $transaction->id,
+                    'product_id'     => $item['product_id'],
+                    'quantity'       => $item['quantity'],
+                    'price'          => $item['price'],
+                    'subtotal'       => $item['subtotal'],
+                ]);
+
+                $item['product']->decrement('stock', $item['quantity']);
+
+                $responseItems[] = [
+                    'product_id'   => $item['product_id'],
+                    'product_code' => $item['product_code'],
+                    'product_name' => $item['product_name'],
+                    'quantity'     => $item['quantity'],
+                    'price'        => $item['price'],
+                    'subtotal'     => $item['subtotal'],
+                ];
+            }
+
+            // Semua query sukses -> simpan permanen ke database
+            DB::commit();
+
+            // Bersihkan session keranjang SETELAH commit berhasil
+            session()->forget('cart');
+
+            return response()->json([
+                'message' => 'Transaksi berhasil disimpan!',
+                'data'    => [
+                    'id'               => $transaction->id,
+                    'transaction_code' => $transaction->transaction_code,
+                    'transaction_date' => $transaction->transaction_date->format('Y-m-d H:i:s'),
+                    'cashier'          => Auth::user()->name,
+                    'total_amount'     => (float) $transaction->total_amount,
+                    'paid_amount'      => (float) $transaction->paid_amount,
+                    'change_amount'    => (float) $transaction->change_amount,
+                    'items'            => $responseItems,
+                ],
+            ], 201);
+        } catch (\Throwable $e) {
+            // Jika ada satu error pun di tengah proses, batalkan semua perubahan
+            DB::rollBack();
+            report($e);
+
+            return response()->json([
+                'message' => 'Terjadi kesalahan saat memproses transaksi. Silakan coba lagi.',
+            ], 500);
+        }
     }
 }

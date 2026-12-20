@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
@@ -44,5 +45,10 @@ class Product extends Model
 
         // Gabungkan 'PRD-' dengan angka yang dipaksa minimal 3 digit (contoh: 1 -> 001)
         return 'PRD-' . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+    }
+
+    public function transactionDetails(): HasMany
+    {
+        return $this->hasMany(TransactionDetail::class);
     }
 }

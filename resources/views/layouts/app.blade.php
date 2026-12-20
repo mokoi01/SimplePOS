@@ -123,10 +123,10 @@
                         </span>
                     </a>
                 @endforeach
-
+    
                 <a
                     href="{{ route('cashier.index') }}"
-                    @if (request()->routeIs('cashier.*')) aria-current="page" @endif
+                    @if (request()->routeIs('kasir.*')) aria-current="page" @endif
                     aria-label="Kasir"
                     title="Kasir"
                     class="{{ \Illuminate\Support\Arr::toCssClasses([

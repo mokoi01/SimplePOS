@@ -1,22 +1,54 @@
 import Chart from 'chart.js/auto';
 
 const salesOverviewCanvas = document.querySelector('#sales-overview');
+const salesOverviewChartContainer = document.querySelector('#sales-overview-chart-container');
+const salesOverviewEmpty = document.querySelector('#sales-overview-empty');
+const salesOverviewEmptyMessage = document.querySelector('#sales-overview-empty-message');
+let dashboardSalesChart = null;
 
-if (salesOverviewCanvas instanceof HTMLCanvasElement) {
-    const salesOverview = JSON.parse(salesOverviewCanvas.dataset.chart);
-    const rupiah = new Intl.NumberFormat('id-ID', {
-        style: 'currency',
-        currency: 'IDR',
-        maximumFractionDigits: 0,
-    });
+function formatDashboardRupiah(value) {
+    return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+}
 
-    new Chart(salesOverviewCanvas, {
+function renderDashboardSalesOverview(salesOverview, hasSalesOverview) {
+    if (
+        !(salesOverviewCanvas instanceof HTMLCanvasElement)
+        || !(salesOverviewChartContainer instanceof HTMLDivElement)
+        || !(salesOverviewEmpty instanceof HTMLDivElement)
+        || !(salesOverviewEmptyMessage instanceof HTMLParagraphElement)
+    ) {
+        return;
+    }
+
+    salesOverviewChartContainer.classList.toggle('hidden', !hasSalesOverview);
+    salesOverviewEmpty.classList.toggle('hidden', hasSalesOverview);
+
+    if (!hasSalesOverview) {
+        salesOverviewEmptyMessage.textContent = document.querySelector('#dashboard-filter-reset')?.classList.contains('hidden')
+            ? 'belum ada transaksi'
+            : 'tidak ada transaksi yang sesuai filter';
+        return;
+    }
+
+    const chartData = {
+        labels: salesOverview.labels || [],
+        totals: salesOverview.totals || [],
+    };
+
+    if (dashboardSalesChart) {
+        dashboardSalesChart.data.labels = chartData.labels;
+        dashboardSalesChart.data.datasets[0].data = chartData.totals;
+        dashboardSalesChart.update();
+        return;
+    }
+
+    dashboardSalesChart = new Chart(salesOverviewCanvas, {
         type: 'line',
         data: {
-            labels: salesOverview.labels,
+            labels: chartData.labels,
             datasets: [{
                 label: 'Penjualan',
-                data: salesOverview.totals,
+                data: chartData.totals,
                 borderColor: '#2b6da8',
                 backgroundColor: 'rgba(43, 109, 168, 0.12)',
                 borderWidth: 2,
@@ -39,7 +71,7 @@ if (salesOverviewCanvas instanceof HTMLCanvasElement) {
                 },
                 tooltip: {
                     callbacks: {
-                        label: (context) => rupiah.format(context.parsed.y),
+                        label: (context) => formatDashboardRupiah(context.parsed.y),
                     },
                 },
             },
@@ -58,7 +90,7 @@ if (salesOverviewCanvas instanceof HTMLCanvasElement) {
                         color: '#e7edf3',
                     },
                     ticks: {
-                        callback: (value) => rupiah.format(Number(value)),
+                        callback: (value) => formatDashboardRupiah(value),
                         maxTicksLimit: 5,
                     },
                     border: {
@@ -70,66 +102,158 @@ if (salesOverviewCanvas instanceof HTMLCanvasElement) {
     });
 }
 
-const dateFilterContainer = document.querySelector('#date-filter-container');
-const dateFilterButton = document.querySelector('#date-filter-button');
-const dateFilterPanel = document.querySelector('#date-filter-panel');
-const dateFilterInput = document.querySelector('#date-filter-input');
-const dateFilterLabel = document.querySelector('#date-filter-label');
+if (salesOverviewCanvas instanceof HTMLCanvasElement) {
+    renderDashboardSalesOverview(
+        JSON.parse(salesOverviewCanvas.dataset.chart),
+        !salesOverviewChartContainer?.classList.contains('hidden'),
+    );
+}
+
+const dashboardFilterReset = document.querySelector('#dashboard-filter-reset');
+const dashboardFilterError = document.querySelector('#dashboard-filter-error');
+const salesOverviewPeriod = document.querySelector('#sales-overview-period');
+const recentTransactionsTableContainer = document.querySelector('#recent-transactions-table-container');
+const recentTransactionsBody = document.querySelector('#recent-transactions-body');
+const recentTransactionsEmpty = document.querySelector('#recent-transactions-empty');
+const recentTransactionsEmptyTitle = document.querySelector('#recent-transactions-empty-title');
+
+function renderDashboardTransactions(transactions, hasTransactionData, hasActiveFilters) {
+    if (
+        !(recentTransactionsTableContainer instanceof HTMLDivElement)
+        || !(recentTransactionsBody instanceof HTMLTableSectionElement)
+        || !(recentTransactionsEmpty instanceof HTMLDivElement)
+        || !(recentTransactionsEmptyTitle instanceof HTMLParagraphElement)
+    ) {
+        return;
+    }
+
+    recentTransactionsBody.replaceChildren();
+
+    transactions.forEach((transaction) => {
+        const row = document.createElement('tr');
+        const code = document.createElement('td');
+        const date = document.createElement('td');
+        const total = document.createElement('td');
+
+        code.className = 'whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6';
+        code.textContent = transaction.transaction_code || `#${transaction.id}`;
+        date.className = 'whitespace-nowrap px-5 py-3.5 text-[#53677d]';
+        date.textContent = transaction.transaction_date;
+        total.className = 'whitespace-nowrap px-5 py-3.5 text-right text-[#315675] sm:px-6';
+        total.textContent = formatDashboardRupiah(transaction.total_amount);
+
+        row.append(code, date, total);
+        recentTransactionsBody.append(row);
+    });
+
+    const hasTransactions = transactions.length > 0;
+    recentTransactionsTableContainer.classList.toggle('hidden', !hasTransactions);
+    recentTransactionsEmpty.classList.toggle('hidden', hasTransactions);
+    recentTransactionsEmptyTitle.textContent = !hasTransactionData
+        ? 'Data transaksi belum lengkap'
+        : (hasActiveFilters ? 'Tidak ada transaksi yang sesuai filter' : 'Belum ada transaksi');
+}
+
+function updateDashboard(data) {
+    const totalSales = document.querySelector('#dashboard-total-sales');
+    const totalTransactions = document.querySelector('#dashboard-total-transactions');
+    const productName = document.querySelector('#product-filter-label');
+    if (totalSales instanceof HTMLElement) {
+        totalSales.textContent = data.metrics.totalSales === null
+            ? 'Belum tersedia'
+            : formatDashboardRupiah(data.metrics.totalSales);
+    }
+
+    if (totalTransactions instanceof HTMLElement) {
+        totalTransactions.textContent = data.metrics.totalTransactions === null
+            ? 'Belum tersedia'
+            : Number(data.metrics.totalTransactions).toLocaleString('id-ID');
+    }
+
+    if (productName instanceof HTMLElement) {
+        productName.textContent = data.selectedProductName || 'Produk';
+    }
+
+    if (dashboardFilterReset instanceof HTMLButtonElement) {
+        dashboardFilterReset.classList.toggle('hidden', !data.hasActiveFilters);
+    }
+
+    if (salesOverviewPeriod instanceof HTMLElement) {
+        salesOverviewPeriod.textContent = data.filters.date_from || data.filters.date_to
+            ? 'Penjualan sesuai rentang tanggal'
+            : 'Penjualan selama 7 hari terakhir';
+    }
+
+    renderDashboardSalesOverview(data.salesOverview, data.hasSalesOverview);
+    renderDashboardTransactions(data.recentTransactions, data.hasTransactionData, data.hasActiveFilters);
+}
+
+const dateFromInput = document.querySelector('#date-filter-from');
+const dateToInput = document.querySelector('#date-filter-to');
 const productFilterContainer = document.querySelector('#product-filter-container');
 const productFilterButton = document.querySelector('#product-filter-button');
 const productFilterPanel = document.querySelector('#product-filter-panel');
+const productFilterInput = document.querySelector('#product-filter-input');
+const dashboardFilters = document.querySelector('#dashboard-filters');
 
 if (
-    dateFilterContainer instanceof HTMLDivElement
-    && dateFilterButton instanceof HTMLButtonElement
-    && dateFilterPanel instanceof HTMLDivElement
-    && dateFilterInput instanceof HTMLInputElement
-    && dateFilterLabel instanceof HTMLSpanElement
+    dateFromInput instanceof HTMLInputElement
+    && dateToInput instanceof HTMLInputElement
     && productFilterContainer instanceof HTMLDivElement
     && productFilterButton instanceof HTMLButtonElement
     && productFilterPanel instanceof HTMLDivElement
+    && dashboardFilters instanceof HTMLFormElement
+    && dashboardFilterError instanceof HTMLParagraphElement
 ) {
+    let activeRequest = null;
+
     function closeFilterPanels(returnFocusTo = null) {
-        dateFilterPanel.hidden = true;
         productFilterPanel.hidden = true;
-        dateFilterButton.setAttribute('aria-expanded', 'false');
         productFilterButton.setAttribute('aria-expanded', 'false');
         returnFocusTo?.focus();
     }
 
-    // TODO: Apply selections when the dashboard has date and product transaction data.
-    dateFilterButton.addEventListener('click', () => {
-        const isOpen = !dateFilterPanel.hidden;
-        closeFilterPanels();
+    async function refreshDashboard({ replaceHistory = false } = {}) {
+        activeRequest?.abort();
+        const requestController = new AbortController();
+        activeRequest = requestController;
+        dashboardFilterError.hidden = true;
+        dashboardFilters.setAttribute('aria-busy', 'true');
 
-        if (!isOpen) {
-            dateFilterPanel.hidden = false;
-            dateFilterButton.setAttribute('aria-expanded', 'true');
-            dateFilterInput.focus();
+        const params = new URLSearchParams(new FormData(dashboardFilters));
+        const url = new URL(dashboardFilters.action, window.location.origin);
+        url.search = params.toString();
 
-            if (typeof dateFilterInput.showPicker === 'function') {
-                dateFilterInput.showPicker();
+        try {
+            const response = await fetch(url, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                signal: requestController.signal,
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || Object.values(data.errors || {}).flat()[0] || 'Gagal memuat data dashboard.');
+            }
+
+            updateDashboard(data);
+            window.history[replaceHistory ? 'replaceState' : 'pushState']({}, '', url);
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                dashboardFilterError.textContent = error.message || 'Gagal memuat data dashboard.';
+                dashboardFilterError.hidden = false;
+            }
+        } finally {
+            if (activeRequest === requestController) {
+                dashboardFilters.setAttribute('aria-busy', 'false');
             }
         }
-    });
+    }
 
-    dateFilterInput.addEventListener('change', () => {
-        if (dateFilterInput.value) {
-            const selectedDate = new Intl.DateTimeFormat('id-ID', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric',
-            }).format(new Date(`${dateFilterInput.value}T00:00:00`));
-
-            dateFilterLabel.textContent = selectedDate;
-            dateFilterButton.setAttribute('aria-label', `Filter tanggal: ${selectedDate}`);
-        } else {
-            dateFilterLabel.textContent = 'Tanggal';
-            dateFilterButton.setAttribute('aria-label', 'Filter tanggal');
-        }
-
-        closeFilterPanels(dateFilterButton);
-    });
+    dateFromInput.addEventListener('change', () => refreshDashboard());
+    dateToInput.addEventListener('change', () => refreshDashboard());
 
     productFilterButton.addEventListener('click', () => {
         const isOpen = !productFilterPanel.hidden;
@@ -141,12 +265,43 @@ if (
         }
     });
 
+    if (productFilterInput instanceof HTMLSelectElement) {
+        productFilterInput.addEventListener('change', () => refreshDashboard());
+    }
+
+    dashboardFilters.addEventListener('submit', (event) => {
+        event.preventDefault();
+        refreshDashboard();
+    });
+
+    dashboardFilterReset?.addEventListener('click', () => {
+        dateFromInput.value = '';
+        dateToInput.value = '';
+
+        if (productFilterInput instanceof HTMLSelectElement) {
+            productFilterInput.value = '';
+        }
+
+        refreshDashboard();
+    });
+
+    window.addEventListener('popstate', () => {
+        const params = new URLSearchParams(window.location.search);
+        dateFromInput.value = params.get('date_from') || '';
+        dateToInput.value = params.get('date_to') || '';
+
+        if (productFilterInput instanceof HTMLSelectElement) {
+            productFilterInput.value = params.get('product_id') || '';
+        }
+
+        refreshDashboard({ replaceHistory: true });
+    });
+
     document.addEventListener('click', (event) => {
         const target = event.target;
 
         if (
             target instanceof Node
-            && !dateFilterContainer.contains(target)
             && !productFilterContainer.contains(target)
         ) {
             closeFilterPanels();
@@ -158,9 +313,7 @@ if (
             return;
         }
 
-        if (!dateFilterPanel.hidden) {
-            closeFilterPanels(dateFilterButton);
-        } else if (!productFilterPanel.hidden) {
+        if (!productFilterPanel.hidden) {
             closeFilterPanels(productFilterButton);
         }
     });

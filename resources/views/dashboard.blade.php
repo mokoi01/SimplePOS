@@ -181,12 +181,12 @@
                             <tbody class="divide-y divide-[#e7edf3] text-xs">
                                 @foreach ($recentTransactions as $transaction)
                                     <tr>
-                                        <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6">#{{ $transaction->id }}</td>
+                                        <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6">{{ $transaction->transaction_code ?? '#'.$transaction->id }}</td>
                                         <td class="whitespace-nowrap px-5 py-3.5 text-[#53677d]">
-                                            {{ isset($transaction->created_at) ? \Illuminate\Support\Carbon::parse($transaction->created_at)->format('d/m/Y') : 'Belum tersedia' }}
+                                            {{ \Illuminate\Support\Carbon::parse($transaction->transaction_date)->format('d/m/Y') }}
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-3.5 text-right text-[#315675] sm:px-6">
-                                            {{ isset($transaction->total) ? 'Rp '.number_format((float) $transaction->total, 0, ',', '.') : 'Belum tersedia' }}
+                                            {{ 'Rp '.number_format((float) $transaction->total_amount, 0, ',', '.') }}
                                         </td>
                                     </tr>
                                 @endforeach
@@ -196,7 +196,9 @@
                 @else
                     <div class="px-5 py-10 text-center sm:px-6">
                         <p class="text-sm font-semibold text-[#344d65]">
-                            {{ $metrics['totalTransactions'] === null ? 'Tabel transaksi belum tersedia' : 'Belum ada transaksi' }}
+                            {{ $metrics['totalTransactions'] === null
+                                ? 'Tabel transaksi belum tersedia'
+                                : ($hasTransactionData ? 'Belum ada transaksi' : 'Data transaksi belum lengkap') }}
                         </p>
                         <p class="mt-1.5 text-xs leading-5 text-[#53677d]">Transaksi yang tersimpan akan muncul di sini.</p>
                     </div>

@@ -169,6 +169,7 @@
                             <input
                                 id="product-price"
                                 name="price"
+                                type="text"
                                 inputmode="numeric"
                                 required
                                 value="{{ old('price') }}"
@@ -374,6 +375,44 @@
             const descInput = document.getElementById('product-description');
             const deleteNameText = document.getElementById('delete-product-name');
 
+            function formatPriceValue(value) {
+                if (value === '' || value === null || value === undefined) {
+                    return '';
+                }
+
+                const amount = Number(value);
+                return Number.isFinite(amount) ? Math.round(amount).toLocaleString('id-ID') : '';
+            }
+
+            function formatPriceInput() {
+                const previousValue = priceInput.value;
+                const cursorPosition = priceInput.selectionStart ?? previousValue.length;
+                const digitsBeforeCursor = previousValue.slice(0, cursorPosition).replace(/\D/g, '').length;
+                const digits = previousValue.replace(/\D/g, '');
+                const formattedValue = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+                priceInput.value = formattedValue;
+
+                let nextCursorPosition = 0;
+                let digitsSeen = 0;
+
+                while (nextCursorPosition < formattedValue.length && digitsSeen < digitsBeforeCursor) {
+                    if (/\d/.test(formattedValue[nextCursorPosition])) {
+                        digitsSeen++;
+                    }
+
+                    nextCursorPosition++;
+                }
+
+                priceInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
+            }
+
+            priceInput.value = formatPriceValue(priceInput.value);
+            priceInput.addEventListener('input', formatPriceInput);
+            form.addEventListener('submit', () => {
+                priceInput.value = priceInput.value.replace(/\D/g, '');
+            });
+
             // Input foto
             const imageInput = document.getElementById('product-image');
             const imageDropzone = document.getElementById('product-image-dropzone');
@@ -507,7 +546,7 @@
                     codeInput.value = editBtn.dataset.product_code || '';
                     categoryInput.value = editBtn.dataset.category_id || '';
                     nameInput.value = editBtn.dataset.product_name || '';
-                    priceInput.value = editBtn.dataset.price || '';
+                    priceInput.value = formatPriceValue(editBtn.dataset.price || '');
                     stockInput.value = editBtn.dataset.stock || '';
                     descInput.value = editBtn.dataset.description || '';
                     resetImage(editBtn.dataset.image || '');

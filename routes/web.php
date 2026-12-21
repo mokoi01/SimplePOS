@@ -37,6 +37,7 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
         Route::post('/checkout', [CashierController::class, 'checkout'])->name('checkout');
     });
 
+});
     // Transaction History
     Route::prefix('transactions')->name('transactions.')->group(function () {
         Route::get('/', [TransactionController::class, 'index'])->name('index');

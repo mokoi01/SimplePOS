@@ -136,7 +136,7 @@
                 <p class="mt-1.5 text-[11px] text-[#53677d]">Tambahkan produk untuk memulai transaksi.</p>
             </div>
 
-            <div class="space-y-4 border-t border-[#e7edf3] px-5 py-4 sm:px-6">
+            <div class="min-h-0 space-y-4 overflow-y-auto border-t border-[#e7edf3] px-5 py-4 sm:px-6">
                 <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
                     <span>Jumlah item</span>
                     <span id="summary-qty" class="font-semibold tabular-nums text-[#20354a]">0 pcs</span>
@@ -145,24 +145,24 @@
                     <span>Subtotal</span>
                     <span id="summary-subtotal" class="font-semibold tabular-nums text-[#20354a]">Rp 0</span>
                 </div>
-                <div class="flex items-center justify-between gap-4 border-t border-dashed border-[#cbd7e3] pt-3 font-semibold text-[#173653]">
-                    <span class="text-base">Total Pembayaran</span>
-                    <span id="summary-total" class="text-xl tabular-nums">Rp 0</span>
-                </div>
                 <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                    <label class="space-y-1.5 text-xs font-semibold text-[#344d65]" for="paid-amount">
-                        Uang yang dibayarkan
-                        <input
-                            id="paid-amount"
-                            name="paid_amount"
-                            type="number"
-                            min="0"
-                            step="1"
-                            inputmode="numeric"
-                            required
-                            class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm font-normal text-[#20354a] focus:border-[#2b6da8] focus:outline-none focus:ring-2 focus:ring-[#2b6da8]/15"
-                            placeholder="Masukkan nominal"
-                        >
+                    <label class="grid gap-2 text-xs font-semibold text-[#344d65]" for="paid-amount">
+                        <span>Uang yang dibayarkan</span>
+                        <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#cbd7e3] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2b6da8]">
+                            <span class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]">
+                                Rp
+                            </span>
+                            <input
+                                id="paid-amount"
+                                name="paid_amount"
+                                type="text"
+                                inputmode="numeric"
+                                required
+                                value="{{ old('paid_amount') }}"
+                                placeholder="0"
+                                class="h-full w-full border-0 bg-transparent px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus:outline-none"
+                            >
+                        </div>
                     </label>
                     <button
                         id="calculate-payment-btn"
@@ -172,6 +172,10 @@
                     >
                         Hitung kembalian
                     </button>
+                </div>
+                <div class="flex items-center justify-between gap-4 border-t border-dashed border-[#cbd7e3] pt-3 font-semibold text-[#173653]">
+                    <span class="text-base">Total Pembayaran</span>
+                    <span id="summary-total" class="text-xl tabular-nums">Rp 0</span>
                 </div>
                 <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
                     <span>Kembalian</span>
@@ -246,6 +250,31 @@
         const changeAmount = document.getElementById('change-amount');
 
         const formatRupiah = (angka) => 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+
+        function formatAmountInput(input) {
+            const previousValue = input.value;
+            const cursorPosition = input.selectionStart ?? previousValue.length;
+            const digitsBeforeCursor = previousValue.slice(0, cursorPosition).replace(/\D/g, '').length;
+            const digits = previousValue.replace(/\D/g, '');
+            const formattedValue = digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+            input.value = formattedValue;
+
+            let nextCursorPosition = 0;
+            let digitsSeen = 0;
+
+            while (nextCursorPosition < formattedValue.length && digitsSeen < digitsBeforeCursor) {
+                if (/\d/.test(formattedValue[nextCursorPosition])) {
+                    digitsSeen++;
+                }
+
+                nextCursorPosition++;
+            }
+
+            input.setSelectionRange(nextCursorPosition, nextCursorPosition);
+        }
+
+        const getPaymentAmount = () => Number(paymentInput.value.replace(/\D/g, ''));
 
         function esc(value) {
             return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -424,23 +453,23 @@
                         </div>
 
                         <div class="flex items-center justify-between gap-3 pl-[52px]">
-                            <div class="inline-flex items-center gap-3">
+                            <div class="inline-flex h-8 items-center overflow-hidden rounded-md border border-[#cbd7e3] bg-white">
                                 <button
                                     type="button"
                                     data-dec-id="${pid}"
                                     data-current-qty="${qty}"
                                     ${isBusy || isPaymentBusy ? 'disabled' : ''}
                                     aria-label="Kurangi jumlah ${esc(item.product_name)}"
-                                    class="grid h-11 w-11 place-items-center rounded-md border border-[#cbd7e3] bg-white text-base font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
+                                    class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
                                 >−</button>
-                                <span class="min-w-8 text-center text-sm font-semibold tabular-nums text-[#20354a]">${qty}</span>
+                                <span class="min-w-7 border-x border-[#e7edf3] px-1 text-center text-xs font-semibold tabular-nums text-[#20354a]">${qty}</span>
                                 <button
                                     type="button"
                                     data-inc-id="${pid}"
                                     data-current-qty="${qty}"
                                     ${qty >= maxStock || isBusy || isPaymentBusy ? 'disabled' : ''}
                                     aria-label="Tambah jumlah ${esc(item.product_name)}"
-                                    class="grid h-11 w-11 place-items-center rounded-md border border-[#cbd7e3] bg-white text-base font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
+                                    class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
                                 >+</button>
                             </div>
                             <span class="text-sm font-semibold tabular-nums text-[#163a63]">${formatRupiah(lineSubtotal)}</span>
@@ -557,7 +586,7 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify({ paid_amount: Number(paymentInput.value) }),
+                    body: JSON.stringify({ paid_amount: getPaymentAmount() }),
                 });
                 const data = await response.json();
 
@@ -603,7 +632,7 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify({ paid_amount: Number(paymentInput.value) }),
+                    body: JSON.stringify({ paid_amount: getPaymentAmount() }),
                 });
                 const result = await response.json();
 
@@ -718,6 +747,7 @@
         calculatePaymentBtn.addEventListener('click', calculatePayment);
 
         paymentInput.addEventListener('input', () => {
+            formatAmountInput(paymentInput);
             isPaymentCalculated = false;
             changeAmount.textContent = 'Belum dihitung';
             showPaymentAlert('');
@@ -726,6 +756,7 @@
 
         paymentForm.addEventListener('submit', submitCheckout);
 
+        formatAmountInput(paymentInput);
         renderProducts();
         renderCart();
         requestCart(urls.getCart, 'GET');

@@ -5,22 +5,27 @@ namespace App\Http\Controllers;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Yajra\DataTables\Facades\DataTables;
 
 class TransactionController extends Controller
 {
-    // 1. Halaman daftar riwayat transaksi (HTML & AJAX Yajra DataTables)
     public function index(Request $request)
     {
         if ($request->ajax()) {
+            $request->merge([
+                'date_from' => $request->input('date_from', $request->input('start_date')),
+                'date_to'   => $request->input('date_to', $request->input('end_date')),
+            ]);
+
             $validator = Validator::make($request->all(), [
-                'start_date' => 'nullable|date',
-                'end_date'   => 'nullable|date|after_or_equal:start_date',
+                'date_from' => 'nullable|date',
+                'date_to'   => 'nullable|date|after_or_equal:date_from',
             ], [
-                'start_date.date'         => 'Format tanggal awal tidak valid.',
-                'end_date.date'           => 'Format tanggal akhir tidak valid.',
-                'end_date.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
+                'date_from.date'         => 'Format tanggal awal tidak valid.',
+                'date_to.date'           => 'Format tanggal akhir tidak valid.',
+                'date_to.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
             ]);
 
             if ($validator->fails()) {
@@ -30,49 +35,88 @@ class TransactionController extends Controller
                 ], 422);
             }
 
-            $query = Transaction::with('user')->select('transactions.*');
+            $customSearch = $request->input('custom_search', $request->input('transaction_code'));
 
-            // Filter tanggal awal & akhir (pakai startOfDay/endOfDay agar jam pada end_date ikut terhitung)
-            if ($request->filled('start_date')) {
-                $query->where('transaction_date', '>=', Carbon::parse($request->start_date)->startOfDay());
+            $filteredQuery = Transaction::query()
+                ->when($request->filled('date_from'), fn ($q) =>
+                    $q->where('transactions.transaction_date', '>=', Carbon::parse($request->date_from)->startOfDay()))
+                ->when($request->filled('date_to'), fn ($q) =>
+                    $q->where('transactions.transaction_date', '<=', Carbon::parse($request->date_to)->endOfDay()))
+                ->when(!empty($customSearch), function ($q) use ($customSearch) {
+                    $q->where(function ($sub) use ($customSearch) {
+                        $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
+                            ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$customSearch}%"));
+                    });
+                });
+
+            if ($request->boolean('export')) {
+                $rows = (clone $filteredQuery)
+                    ->with('user')
+                    ->withSum('details as total_items', 'quantity')
+                    ->orderByDesc('transactions.transaction_date')
+                    ->orderByDesc('transactions.id')
+                    ->get()
+                    ->map(fn ($row) => [
+                        'transaction_code' => $row->transaction_code,
+                        'transaction_date' => $row->transaction_date?->format('d M Y H:i') ?? '-',
+                        'cashier_name'     => $row->user?->username ?? '-',
+                        'total_items'      => (int) ($row->total_items ?? 0),
+                        'total_amount'     => (float) $row->total_amount,
+                        'paid_amount'      => (float) $row->paid_amount,
+                        'change_amount'    => (float) $row->change_amount,
+                    ])
+                    ->values();
+
+                return response()->json(['rows' => $rows]);
             }
 
-            if ($request->filled('end_date')) {
-                $query->where('transaction_date', '<=', Carbon::parse($request->end_date)->endOfDay());
-            }
+            $totalRevenue     = (float) (clone $filteredQuery)->sum('transactions.total_amount');
+            $transactionCount = (int) (clone $filteredQuery)->count('transactions.id');
+            $totalItems       = (int) DB::table('transaction_details')
+                ->whereIn('transaction_id', (clone $filteredQuery)->select('transactions.id'))
+                ->sum('quantity');
 
-            // Filter kode transaksi khusus jika frontend memakai input search sendiri (di luar search bawaan DataTables)
-            if ($request->filled('transaction_code')) {
-                $query->where('transaction_code', 'like', '%' . $request->transaction_code . '%');
-            }
+            $summary = [
+                'total_revenue'     => $totalRevenue,
+                'transaction_count' => $transactionCount,
+                'average_order'     => $transactionCount > 0 ? $totalRevenue / $transactionCount : 0,
+                'total_items'       => $totalItems,
+            ];
 
-            // Default urut terbaru hanya jika user belum mengklik sorting header tabel DataTables
+            $dailyRows = (clone $filteredQuery)
+                ->selectRaw('DATE(transactions.transaction_date) as trx_date, SUM(transactions.total_amount) as revenue')
+                ->groupByRaw('DATE(transactions.transaction_date)')
+                ->orderBy('trx_date')
+                ->get();
+
+            $chart = [
+                'labels' => $dailyRows->pluck('trx_date')->values(),
+                'totals' => $dailyRows->pluck('revenue')->map(fn ($v) => (float) $v)->values(),
+            ];
+
+            $tableQuery = (clone $filteredQuery)
+                ->select('transactions.*')
+                ->with('user')
+                ->withSum('details as total_items', 'quantity');
+
             if (!$request->has('order')) {
-                $query->latest('transaction_date');
+                $tableQuery->latest('transactions.transaction_date');
             }
 
-            return DataTables::of($query)
-                ->addIndexColumn()
-                ->editColumn('transaction_date', function ($row) {
-                    return $row->transaction_date->format('d/m/Y H:i');
+            return DataTables::of($tableQuery)
+                ->addColumn('cashier_name', fn ($row) => $row->user?->username ?? '-')
+                ->orderColumn('cashier_name', function ($query, $order) {
+                    $query->leftJoin('users', 'users.id', '=', 'transactions.user_id')
+                          ->orderBy('users.username', $order);
                 })
-                ->addColumn('cashier', function ($row) {
-                    return $row->user?->name ?? '-';
+                ->editColumn('transaction_date', fn ($row) => $row->transaction_date?->format('d M Y H:i') ?? '-')
+                ->filterColumn('cashier_name', function ($query, $keyword) {
+                    $query->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$keyword}%"));
                 })
-                ->editColumn('total_amount', function ($row) {
-                    return 'Rp ' . number_format($row->total_amount, 0, ',', '.');
-                })
-                ->editColumn('paid_amount', function ($row) {
-                    return 'Rp ' . number_format($row->paid_amount, 0, ',', '.');
-                })
-                ->editColumn('change_amount', function ($row) {
-                    return 'Rp ' . number_format($row->change_amount, 0, ',', '.');
-                })
-                ->addColumn('action', function ($row) {
-                    $detailUrl = route('transactions.show', $row->id);
-                    return '<a href="' . $detailUrl . '" class="btn btn-sm btn-info text-white btn-detail" data-id="' . $row->id . '" data-url="' . $detailUrl . '">Detail</a>';
-                })
-                ->rawColumns(['action'])
+                ->with([
+                    'summary' => $summary,
+                    'chart'   => $chart,
+                ])
                 ->make(true);
         }
 
@@ -85,23 +129,22 @@ class TransactionController extends Controller
         $transaction->load(['user', 'details.product']);
 
         if ($request->ajax() || $request->expectsJson()) {
-            $items = $transaction->details->map(function ($detail) {
-                return [
-                    'product_id'   => $detail->product_id,
-                    'product_code' => $detail->product?->product_code ?? '-',
-                    'product_name' => $detail->product?->product_name ?? 'Produk tidak tersedia',
-                    'quantity'     => (int) $detail->quantity,
-                    'price'        => (float) $detail->price,
-                    'subtotal'     => (float) $detail->subtotal,
-                ];
-            });
+            $items = $transaction->details->map(fn ($d) => [
+                'product_id'   => $d->product_id,
+                'product_code' => $d->product?->product_code ?? '-',
+                'product_name' => $d->product?->product_name ?? 'Produk dihapus',
+                'quantity'     => (int) $d->quantity,
+                'price'        => (float) $d->price,
+                'subtotal'     => (float) $d->subtotal,
+            ])->values();
 
             return response()->json([
                 'data' => [
                     'id'               => $transaction->id,
                     'transaction_code' => $transaction->transaction_code,
-                    'transaction_date' => $transaction->transaction_date->format('d/m/Y H:i'),
-                    'cashier'          => $transaction->user?->name ?? '-',
+                    'transaction_date' => $transaction->transaction_date?->format('d M Y H:i') ?? '-',
+                    'cashier_name'     => $transaction->user?->username ?? '-',
+                    'total_items'      => (int) $transaction->details->sum('quantity'),
                     'total_amount'     => (float) $transaction->total_amount,
                     'paid_amount'      => (float) $transaction->paid_amount,
                     'change_amount'    => (float) $transaction->change_amount,
@@ -113,28 +156,32 @@ class TransactionController extends Controller
         return view('transactions.show', compact('transaction'));
     }
 
-    // Export riwayat transaksi ke file CSV (native PHP, tanpa package tambahan)
     public function export(Request $request)
     {
+        $request->merge([
+            'date_from' => $request->input('date_from', $request->input('start_date')),
+            'date_to'   => $request->input('date_to', $request->input('end_date')),
+        ]);
+
         $validated = $request->validate([
-            'start_date'       => 'nullable|date',
-            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'date_from'        => 'nullable|date',
+            'date_to'          => 'nullable|date|after_or_equal:date_from',
             'transaction_code' => 'nullable|string|max:100',
         ], [
-            'start_date.date'         => 'Format tanggal awal tidak valid.',
-            'end_date.date'           => 'Format tanggal akhir tidak valid.',
-            'end_date.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
+            'date_from.date'         => 'Format tanggal awal tidak valid.',
+            'date_to.date'           => 'Format tanggal akhir tidak valid.',
+            'date_to.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
         ]);
 
         $query = Transaction::with('user')
             ->withSum('details as total_items', 'quantity');
 
-        if (!empty($validated['start_date'])) {
-            $query->where('transaction_date', '>=', Carbon::parse($validated['start_date'])->startOfDay());
+        if (!empty($validated['date_from'])) {
+            $query->where('transaction_date', '>=', Carbon::parse($validated['date_from'])->startOfDay());
         }
 
-        if (!empty($validated['end_date'])) {
-            $query->where('transaction_date', '<=', Carbon::parse($validated['end_date'])->endOfDay());
+        if (!empty($validated['date_to'])) {
+            $query->where('transaction_date', '<=', Carbon::parse($validated['date_to'])->endOfDay());
         }
 
         if (!empty($validated['transaction_code'])) {
@@ -143,26 +190,13 @@ class TransactionController extends Controller
 
         $fileName = 'riwayat-transaksi-' . now()->format('Ymd-His') . '.csv';
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ];
-
         return response()->streamDownload(function () use ($query) {
             $handle = fopen('php://output', 'w');
-
-            // Tambahkan UTF-8 BOM agar Excel membaca karakter dengan benar
             fwrite($handle, "\xEF\xBB\xBF");
 
-            // Header kolom (pakai delimiter ';' agar langsung terpisah rapi di Excel regional Indonesia)
             fputcsv($handle, [
-                'No',
-                'Kode Transaksi',
-                'Tanggal Transaksi',
-                'Kasir',
-                'Total Item',
-                'Total Transaksi',
-                'Nominal Bayar',
-                'Kembalian',
+                'No', 'Kode Transaksi', 'Tanggal Transaksi', 'Kasir',
+                'Total Item', 'Total Transaksi', 'Nominal Bayar', 'Kembalian',
             ], ';', '"', '');
 
             $rowNumber = 0;
@@ -176,7 +210,7 @@ class TransactionController extends Controller
                             ++$rowNumber,
                             $transaction->transaction_code,
                             $transaction->transaction_date?->format('d/m/Y H:i') ?? '-',
-                            $transaction->user?->name ?? '-',
+                            $transaction->user?->username ?? '-',
                             (int) ($transaction->total_items ?? 0),
                             (float) $transaction->total_amount,
                             (float) $transaction->paid_amount,
@@ -186,6 +220,6 @@ class TransactionController extends Controller
                 });
 
             fclose($handle);
-        }, $fileName, $headers);
+        }, $fileName, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

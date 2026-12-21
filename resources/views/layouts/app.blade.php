@@ -13,10 +13,10 @@
 <body class="min-h-screen bg-[#f3f6fa] font-sans text-[#20354a] antialiased">
     @php
         $navItems = [
-    ['route' => 'dashboard',        'active' => 'dashboard',    'label' => 'Dashboard', 'icon' => 'house'],
-    ['route' => 'categories.index', 'active' => 'categories.*', 'label' => 'Kategori',  'icon' => 'notebook-tabs'],
-    ['route' => 'products.index',   'active' => 'products.*',   'label' => 'Produk',    'icon' => 'package'],
-];
+            ['route' => 'dashboard',        'active' => 'dashboard',    'label' => 'Dashboard', 'icon' => 'house'],
+            ['route' => 'categories.index', 'active' => 'categories.*', 'label' => 'Kategori',  'icon' => 'notebook-tabs'],
+            ['route' => 'products.index',   'active' => 'products.*',   'label' => 'Produk',    'icon' => 'package'],
+        ];
     @endphp
 
     <div id="app-shell" class="min-h-screen md:flex">
@@ -123,10 +123,10 @@
                         </span>
                     </a>
                 @endforeach
-    
+
                 <a
                     href="{{ route('cashier.index') }}"
-                    @if (request()->routeIs('kasir.*')) aria-current="page" @endif
+                    @if (request()->routeIs('cashier.*')) aria-current="page" @endif
                     aria-label="Kasir"
                     title="Kasir"
                     class="{{ \Illuminate\Support\Arr::toCssClasses([
@@ -145,7 +145,17 @@
                     </span>
                 </a>
 
-                <span aria-disabled="true" title="Riwayat Transaksi" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
+                <a
+                    href="{{ route('transactions.index') }}"
+                    @if (request()->routeIs('transactions.*')) aria-current="page" @endif
+                    aria-label="Riwayat Transaksi"
+                    title="Riwayat Transaksi"
+                    class="{{ \Illuminate\Support\Arr::toCssClasses([
+                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('transactions.*'),
+                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('transactions.*'),
+                    ]) }}"
+                >
                     <span class="flex items-center gap-3">
                         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock shrink-0">
                             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
@@ -154,18 +164,7 @@
                         </svg>
                         <span data-sidebar-label>Riwayat Transaksi</span>
                     </span>
-                </span>
-
-                <span aria-disabled="true" title="Laporan Penjualan" class="sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 border-transparent px-3 text-[13px] text-[#d0deec]">
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-minus shrink-0">
-                            <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
-                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                            <path d="M9 14h6" />
-                        </svg>
-                        <span data-sidebar-label>Laporan Penjualan</span>
-                    </span>
-                </span>
+                </a>
             </nav>
 
             <div class="flex-1"></div>
@@ -292,26 +291,26 @@
 
             <main class="mx-auto max-w-[1440px] px-5 py-7 sm:px-8 sm:py-9 lg:px-10">
                 @if (session('success'))
-    <div role="status" class="mb-5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-800">
-        {{ session('success') }}
-    </div>
-@endif
+                    <div role="status" class="mb-5 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-800">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-@if (session('error'))
-    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
-        {{ session('error') }}
-    </div>
-@endif
+                @if (session('error'))
+                    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
-@if ($errors->any())
-    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
-        <ul class="list-inside list-disc space-y-0.5">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+                @if ($errors->any())
+                    <div role="alert" class="mb-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
+                        <ul class="list-inside list-disc space-y-0.5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 @yield('content')
             </main>
         </div>

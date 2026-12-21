@@ -8,29 +8,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('transactions', function (Blueprint $table) {
+        Schema::create('transactions', function (Blueprint $table) {
+            $table->id();
             $table->string('transaction_code')->unique();
             $table->foreignId('user_id')->constrained()->restrictOnDelete();
             $table->dateTime('transaction_date');
             $table->decimal('total_amount', 15, 2);
             $table->decimal('paid_amount', 15, 2);
             $table->decimal('change_amount', 15, 2);
+            $table->timestamps();
         });
     }
 
     public function down(): void
     {
-        Schema::table('transactions', function (Blueprint $table) {
-            $table->dropForeign(['user_id']);
-            $table->dropUnique(['transaction_code']);
-            $table->dropColumn([
-                'transaction_code',
-                'user_id',
-                'transaction_date',
-                'total_amount',
-                'paid_amount',
-                'change_amount',
-            ]);
-        });
+        Schema::dropIfExists('transactions');
     }
 };

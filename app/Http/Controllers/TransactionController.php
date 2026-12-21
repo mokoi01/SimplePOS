@@ -123,6 +123,7 @@ class TransactionController extends Controller
         return view('transactions.index');
     }
 
+    // 2. Detail satu transaksi (mendukung JSON untuk modal maupun View untuk halaman terpisah)
     public function show(Request $request, Transaction $transaction)
     {
         $transaction->load(['user', 'details.product']);
@@ -200,6 +201,7 @@ class TransactionController extends Controller
 
             $rowNumber = 0;
 
+            // Diproses per 500 baris agar tetap hemat memori
             $query->orderBy('transaction_date', 'desc')
                 ->orderBy('id', 'desc')
                 ->chunk(500, function ($transactions) use ($handle, &$rowNumber) {

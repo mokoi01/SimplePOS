@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -36,9 +37,17 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
         Route::post('/checkout', [CashierController::class, 'checkout'])->name('checkout');
     });
 
-    // Transaction History (tetap sesuai kontrak Blade & route punyamu)
+});
+    // Transaction History
     Route::prefix('transactions')->name('transactions.')->group(function () {
         Route::get('/', [TransactionController::class, 'index'])->name('index');
+        Route::get('/export', [TransactionController::class, 'export'])->name('export');
         Route::get('/{transaction}', [TransactionController::class, 'show'])->name('show');
+    });
+
+    // Sales Report
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
     });
 });

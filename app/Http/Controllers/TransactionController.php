@@ -112,4 +112,80 @@ class TransactionController extends Controller
 
         return view('transactions.show', compact('transaction'));
     }
+
+    // Export riwayat transaksi ke file CSV (native PHP, tanpa package tambahan)
+    public function export(Request $request)
+    {
+        $validated = $request->validate([
+            'start_date'       => 'nullable|date',
+            'end_date'         => 'nullable|date|after_or_equal:start_date',
+            'transaction_code' => 'nullable|string|max:100',
+        ], [
+            'start_date.date'         => 'Format tanggal awal tidak valid.',
+            'end_date.date'           => 'Format tanggal akhir tidak valid.',
+            'end_date.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
+        ]);
+
+        $query = Transaction::with('user')
+            ->withSum('details as total_items', 'quantity');
+
+        if (!empty($validated['start_date'])) {
+            $query->where('transaction_date', '>=', Carbon::parse($validated['start_date'])->startOfDay());
+        }
+
+        if (!empty($validated['end_date'])) {
+            $query->where('transaction_date', '<=', Carbon::parse($validated['end_date'])->endOfDay());
+        }
+
+        if (!empty($validated['transaction_code'])) {
+            $query->where('transaction_code', 'like', '%' . $validated['transaction_code'] . '%');
+        }
+
+        $fileName = 'riwayat-transaksi-' . now()->format('Ymd-His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ];
+
+        return response()->streamDownload(function () use ($query) {
+            $handle = fopen('php://output', 'w');
+
+            // Tambahkan UTF-8 BOM agar Excel membaca karakter dengan benar
+            fwrite($handle, "\xEF\xBB\xBF");
+
+            // Header kolom (pakai delimiter ';' agar langsung terpisah rapi di Excel regional Indonesia)
+            fputcsv($handle, [
+                'No',
+                'Kode Transaksi',
+                'Tanggal Transaksi',
+                'Kasir',
+                'Total Item',
+                'Total Transaksi',
+                'Nominal Bayar',
+                'Kembalian',
+            ], ';', '"', '');
+
+            $rowNumber = 0;
+
+            // Diproses per 500 baris agar tetap hemat memori
+            $query->orderBy('transaction_date', 'desc')
+                ->orderBy('id', 'desc')
+                ->chunk(500, function ($transactions) use ($handle, &$rowNumber) {
+                    foreach ($transactions as $transaction) {
+                        fputcsv($handle, [
+                            ++$rowNumber,
+                            $transaction->transaction_code,
+                            $transaction->transaction_date?->format('d/m/Y H:i') ?? '-',
+                            $transaction->user?->name ?? '-',
+                            (int) ($transaction->total_items ?? 0),
+                            (float) $transaction->total_amount,
+                            (float) $transaction->paid_amount,
+                            (float) $transaction->change_amount,
+                        ], ';', '"', '');
+                    }
+                });
+
+            fclose($handle);
+        }, $fileName, $headers);
+    }
 }

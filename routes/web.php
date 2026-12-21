@@ -40,6 +40,7 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     // Transaction History
     Route::prefix('transactions')->name('transactions.')->group(function () {
         Route::get('/', [TransactionController::class, 'index'])->name('index');
+        Route::get('/export', [TransactionController::class, 'export'])->name('export');
         Route::get('/{transaction}', [TransactionController::class, 'show'])->name('show');
     });
 

@@ -14,7 +14,11 @@ class Transaction extends Model
     protected $fillable = [
         'transaction_code',
         'user_id',
+        'discount_id',
+        'discount_code',
         'transaction_date',
+        'subtotal_amount',
+        'discount_amount',
         'total_amount',
         'paid_amount',
         'change_amount',
@@ -22,11 +26,12 @@ class Transaction extends Model
 
     protected $casts = [
         'transaction_date' => 'datetime',
+        'subtotal_amount'  => 'float',
+        'discount_amount'  => 'float',
         'total_amount'     => 'float',
         'paid_amount'      => 'float',
         'change_amount'    => 'float',
     ];
-
     // Relasi: Transaksi dibuat oleh satu kasir (user)
     public function user(): BelongsTo
     {
@@ -37,6 +42,12 @@ class Transaction extends Model
     public function details(): HasMany
     {
         return $this->hasMany(TransactionDetail::class);
+    }
+
+    // Relasi: Transaksi (opsional) menggunakan satu diskon
+    public function discount(): BelongsTo
+    {
+        return $this->belongsTo(Discount::class);
     }
 
     // Generator kode transaksi otomatis: TRX-YYYYMMDD-001

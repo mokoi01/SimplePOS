@@ -29,6 +29,8 @@
             </button>
         </section>
 
+        <div id="discount-feedback" class="hidden rounded-lg border px-4 py-3 text-sm font-medium" role="status"></div>
+
         <section class="simplepos-dt-wrap rounded-lg border border-[#dbe3ec] bg-white p-5 sm:p-6">
             <div class="mb-3 flex flex-col gap-3 border-b border-[#e7edf3] pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 class="text-[15px] font-semibold text-[#263e56]">Daftar Diskon</h2>
@@ -95,10 +97,10 @@
                 <input type="hidden" name="_method" id="discount-form-method" value="POST">
                 <input type="hidden" name="_edit_id" id="discount-edit-id" value="{{ old('_edit_id') }}">
 
+                <div id="discount-form-errors" class="hidden rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700"></div>
+
                 <div>
-                    <label for="discount-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                        Nama Diskon
-                    </label>
+                    <label for="discount-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Nama Diskon</label>
                     <input
                         id="discount-name"
                         name="name"
@@ -112,9 +114,7 @@
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="discount-code" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Kode Diskon
-                        </label>
+                        <label for="discount-code" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Kode Diskon</label>
                         <input
                             id="discount-code"
                             name="code"
@@ -127,9 +127,7 @@
                     </div>
 
                     <div>
-                        <label for="discount-type" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Tipe Diskon
-                        </label>
+                        <label for="discount-type" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Tipe Diskon</label>
                         <select
                             id="discount-type"
                             name="type"
@@ -144,35 +142,26 @@
 
                 <div class="grid gap-4 sm:grid-cols-3">
                     <div>
-                        <label for="discount-amount" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Jumlah
-                        </label>
+                        <label for="discount-value" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Jumlah</label>
                         <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#cbd7e3] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2b6da8]">
-                            <span
-                                id="discount-amount-prefix"
-                                class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]"
-                            >
-                                %
-                            </span>
+                            <span id="discount-value-prefix" class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]">%</span>
                             <input
-                                id="discount-amount"
-                                name="amount"
-                                type="number"
-                                min="0"
-                                step="1"
+                                id="discount-value"
+                                name="value"
+                                type="text"
+                                inputmode="numeric"
+                                autocomplete="off"
                                 required
-                                value="{{ old('amount') }}"
+                                value="{{ old('value') }}"
                                 placeholder="0"
                                 class="h-full w-full border-0 bg-transparent px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus:outline-none"
                             >
                         </div>
-                        <p id="discount-amount-hint" class="mt-1 text-[11px] text-[#7c90a5]">Maksimal 100 untuk persentase.</p>
+                        <p id="discount-value-hint" class="mt-1 text-[11px] text-[#7c90a5]">Maksimal 100 untuk persentase.</p>
                     </div>
 
                     <div>
-                        <label for="discount-quota" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Quota
-                        </label>
+                        <label for="discount-quota" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Quota</label>
                         <input
                             id="discount-quota"
                             name="quota"
@@ -187,9 +176,7 @@
                     </div>
 
                     <div>
-                        <label for="discount-status" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                            Status
-                        </label>
+                        <label for="discount-status" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Status</label>
                         <select
                             id="discount-status"
                             name="status"
@@ -206,14 +193,14 @@
                     <button
                         type="button"
                         data-close-modal="discount-form-modal"
-                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                        class="inline-flex min-h-11 items-center justify-center rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:bg-[#f3f7fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                     >
                         Batal
                     </button>
                     <button
                         type="submit"
                         id="discount-submit-btn"
-                        class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#163a63] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1e4a7d] active:bg-[#102d4d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                        class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#163a63] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1e4a7d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                     >
                         Simpan
                     </button>
@@ -238,13 +225,13 @@
                 <button
                     type="button"
                     data-close-modal="discount-delete-modal"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                    class="inline-flex min-h-11 items-center justify-center rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:bg-[#f3f7fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                 >
                     Batal
                 </button>
                 <button
                     type="submit"
-                    class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#b91c1c] px-4 text-xs font-semibold text-white transition-colors hover:bg-red-800 active:bg-red-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                    class="inline-flex min-h-11 items-center justify-center rounded-md bg-[#b91c1c] px-4 text-xs font-semibold text-white transition-colors hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
                 >
                     Ya, Hapus
                 </button>
@@ -258,11 +245,15 @@
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const indexUrl = @json(route('discounts.index'));
             const storeUrl = @json(route('discounts.store'));
             const updateUrlTpl = @json(route('discounts.update', ':id'));
             const destroyUrlTpl = @json(route('discounts.destroy', ':id'));
-            const useBackendApi = false; // Ubah ke true saat backend CRUD siap
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content
+                || @json(csrf_token());
 
+            const feedbackEl = document.getElementById('discount-feedback');
+            const formErrorsEl = document.getElementById('discount-form-errors');
             const typeFilter = document.getElementById('filter-discount-type');
             const statusFilter = document.getElementById('filter-discount-status');
 
@@ -278,9 +269,9 @@
             const nameInput = document.getElementById('discount-name');
             const codeInput = document.getElementById('discount-code');
             const typeInput = document.getElementById('discount-type');
-            const amountInput = document.getElementById('discount-amount');
-            const amountPrefix = document.getElementById('discount-amount-prefix');
-            const amountHint = document.getElementById('discount-amount-hint');
+            const valueInput = document.getElementById('discount-value');
+            const valuePrefix = document.getElementById('discount-value-prefix');
+            const valueHint = document.getElementById('discount-value-hint');
             const quotaInput = document.getElementById('discount-quota');
             const statusInput = document.getElementById('discount-status');
             const deleteNameText = document.getElementById('delete-discount-name');
@@ -289,30 +280,71 @@
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
             }[c]));
 
-            const formatAmount = (type, amount) => type === 'percentage'
-                ? `${esc(amount)}%`
-                : 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+            const digitsOnly = (v) => String(v ?? '').replace(/\D+/g, '');
 
-            let dummyRows = [
-                { id: 1, name: 'Promo Awal Tahun', code: 'NEWYEAR26', type: 'percentage', amount: 10, quota: 25, status: 'active' },
-                { id: 2, name: 'Potongan Belanja', code: 'HEMAT15K', type: 'fixed', amount: 15000, quota: 0, status: 'inactive' },
-            ];
-            let pendingDeleteId = null;
-
-            function syncAmountField() {
-                const isPct = typeInput.value === 'percentage';
-                amountPrefix.textContent = isPct ? '%' : 'Rp';
-                amountInput.max = isPct ? '100' : '';
-                amountHint.textContent = isPct ? 'Maksimal 100 untuk persentase.' : 'Nominal potongan dalam Rupiah.';
+            function formatRupiahInput(raw) {
+                const clean = digitsOnly(raw);
+                if (!clean) return '';
+                return Number(clean).toLocaleString('id-ID');
             }
-            typeInput.addEventListener('change', syncAmountField);
+
+            function showFeedback(message, isError = false) {
+                feedbackEl.textContent = message;
+                feedbackEl.className = isError
+                    ? 'rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
+                    : 'rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800';
+            }
+
+            function clearFormErrors() {
+                formErrorsEl.innerHTML = '';
+                formErrorsEl.classList.add('hidden');
+            }
+
+            function showFormErrors(errors) {
+                const messages = Object.values(errors || {}).flat();
+                if (!messages.length) return;
+                formErrorsEl.innerHTML = messages.map((m) => `<div>${esc(m)}</div>`).join('');
+                formErrorsEl.classList.remove('hidden');
+            }
+
+            function syncValueField() {
+                const isPct = typeInput.value === 'percentage';
+                valuePrefix.textContent = isPct ? '%' : 'Rp';
+                valueHint.textContent = isPct ? 'Maksimal 100 untuk persentase.' : 'Nominal potongan dalam Rupiah.';
+
+                if (isPct) {
+                    const num = digitsOnly(valueInput.value);
+                    valueInput.value = num ? String(Math.min(Number(num), 100)) : '';
+                } else {
+                    valueInput.value = formatRupiahInput(valueInput.value);
+                }
+            }
+
+            valueInput.addEventListener('input', () => {
+                if (typeInput.value === 'fixed') {
+                    valueInput.value = formatRupiahInput(valueInput.value);
+                } else {
+                    const num = digitsOnly(valueInput.value);
+                    valueInput.value = num ? String(Math.min(Number(num), 100)) : '';
+                }
+            });
+
+            typeInput.addEventListener('change', syncValueField);
             codeInput.addEventListener('input', () => {
                 codeInput.value = codeInput.value.toUpperCase();
             });
 
             const table = new DataTable('#discounts-table', {
-                data: useBackendApi ? [] : dummyRows,
+                processing: true,
+                serverSide: true,
                 order: [],
+                ajax: {
+                    url: indexUrl,
+                    data: (d) => {
+                        d.type = typeFilter.value;
+                        d.status = statusFilter.value;
+                    },
+                },
                 layout: {
                     topStart: 'pageLength',
                     topEnd: 'search',
@@ -328,7 +360,7 @@
                             ? '<span class="rounded bg-[#eef4fa] px-2 py-0.5 text-[11px] font-medium text-[#163a63]">Persentase</span>'
                             : '<span class="rounded bg-[#f3f6fa] px-2 py-0.5 text-[11px] font-medium text-[#344d65]">Harga</span>',
                     },
-                    { data: null, className: 'text-end font-medium', render: (r) => formatAmount(r.type, r.amount) },
+                    { data: 'value', className: 'text-end font-medium' },
                     {
                         data: 'quota',
                         className: 'text-center',
@@ -344,11 +376,11 @@
                             : '<span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#53677d]">Nonaktif</span>',
                     },
                     {
-                        data: null,
+                        data: 'action',
                         orderable: false,
                         searchable: false,
                         className: 'text-end',
-                        render: (r) => `
+                        render: (_, __, r) => `
                             <div class="inline-flex gap-2">
                                 <button type="button"
                                     class="btn-edit-discount rounded-md border border-[#cbd7e3] px-3 py-1 text-xs font-semibold text-[#53677d] hover:bg-[#f3f7fb]"
@@ -356,7 +388,7 @@
                                     data-name="${esc(r.name)}"
                                     data-code="${esc(r.code)}"
                                     data-type="${esc(r.type)}"
-                                    data-amount="${esc(r.amount)}"
+                                    data-raw-value="${esc(r.raw_value)}"
                                     data-quota="${esc(r.quota)}"
                                     data-status="${esc(r.status)}">Edit</button>
                                 <button type="button"
@@ -378,19 +410,8 @@
                 },
             });
 
-            function applyFilter() {
-                if (useBackendApi) {
-                    table.ajax.reload();
-                    return;
-                }
-                const t = typeFilter.value;
-                const s = statusFilter.value;
-                const rows = dummyRows.filter((r) => (!t || r.type === t) && (!s || r.status === s));
-                table.clear().rows.add(rows).draw();
-            }
-
-            typeFilter?.addEventListener('change', applyFilter);
-            statusFilter?.addEventListener('change', applyFilter);
+            typeFilter?.addEventListener('change', () => table.ajax.reload());
+            statusFilter?.addEventListener('change', () => table.ajax.reload());
 
             function openModal(modal) {
                 modal?.classList.remove('hidden');
@@ -403,6 +424,7 @@
             }
 
             function setCreateMode() {
+                clearFormErrors();
                 modalTitle.textContent = 'Tambah Diskon';
                 submitBtn.textContent = 'Simpan';
                 form.action = storeUrl;
@@ -411,6 +433,7 @@
             }
 
             function setEditMode(id) {
+                clearFormErrors();
                 modalTitle.textContent = 'Edit Diskon';
                 submitBtn.textContent = 'Simpan Perubahan';
                 form.action = updateUrlTpl.replace(':id', id);
@@ -435,7 +458,8 @@
                 typeInput.value = 'percentage';
                 statusInput.value = 'active';
                 quotaInput.value = '0';
-                syncAmountField();
+                valueInput.value = '';
+                syncValueField();
                 openModal(formModal);
                 nameInput.focus();
             });
@@ -447,10 +471,13 @@
                     nameInput.value = editBtn.dataset.name || '';
                     codeInput.value = (editBtn.dataset.code || '').toUpperCase();
                     typeInput.value = editBtn.dataset.type || 'percentage';
-                    amountInput.value = editBtn.dataset.amount || '';
+                    const rawVal = editBtn.dataset.rawValue ?? '';
+                    valueInput.value = typeInput.value === 'fixed'
+                        ? formatRupiahInput(rawVal)
+                        : rawVal;
                     quotaInput.value = editBtn.dataset.quota || '0';
                     statusInput.value = editBtn.dataset.status || 'active';
-                    syncAmountField();
+                    syncValueField();
                     openModal(formModal);
                     nameInput.focus();
                     return;
@@ -458,53 +485,94 @@
 
                 const deleteBtn = e.target.closest('.btn-delete-discount');
                 if (deleteBtn) {
-                    pendingDeleteId = Number(deleteBtn.dataset.id);
                     deleteForm.action = destroyUrlTpl.replace(':id', deleteBtn.dataset.id);
                     deleteNameText.textContent = deleteBtn.dataset.name || '';
                     openModal(deleteModal);
                 }
             });
 
-            // Simulasi submit UI saja selama backend belum aktif
-            form.addEventListener('submit', (e) => {
-                if (useBackendApi) return;
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                clearFormErrors();
+                submitBtn.disabled = true;
 
-                const payload = {
-                    name: nameInput.value.trim(),
-                    code: codeInput.value.trim().toUpperCase(),
-                    type: typeInput.value,
-                    amount: Number(amountInput.value || 0),
-                    quota: Number(quotaInput.value || 0),
-                    status: statusInput.value,
-                };
-
-                if (editIdInput.value) {
-                    const id = Number(editIdInput.value);
-                    dummyRows = dummyRows.map((r) => (r.id === id ? { ...r, ...payload } : r));
-                } else {
-                    const nextId = dummyRows.reduce((max, r) => Math.max(max, r.id), 0) + 1;
-                    dummyRows.push({ id: nextId, ...payload });
+                const formData = new FormData(form);
+                if (typeInput.value === 'fixed') {
+                    formData.set('value', digitsOnly(valueInput.value));
                 }
 
-                applyFilter();
-                closeModal(formModal);
+                try {
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                        body: formData,
+                    });
+
+                    const data = await response.json();
+                    if (response.status === 422) {
+                        showFormErrors(data.errors);
+                        return;
+                    }
+                    if (!response.ok) {
+                        showFeedback(data.message || 'Gagal menyimpan diskon.', true);
+                        return;
+                    }
+
+                    closeModal(formModal);
+                    table.ajax.reload(null, false);
+                    showFeedback(data.message || 'Data diskon tersimpan.');
+                } catch {
+                    showFeedback('Terjadi kesalahan jaringan saat menyimpan diskon.', true);
+                } finally {
+                    submitBtn.disabled = false;
+                }
             });
 
-            deleteForm.addEventListener('submit', (e) => {
-                if (useBackendApi) return;
+            deleteForm.addEventListener('submit', async (e) => {
                 e.preventDefault();
+                const btn = deleteForm.querySelector('button[type="submit"]');
+                btn.disabled = true;
 
-                dummyRows = dummyRows.filter((r) => r.id !== pendingDeleteId);
-                pendingDeleteId = null;
-                applyFilter();
-                closeModal(deleteModal);
+                try {
+                    const response = await fetch(deleteForm.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                        body: new FormData(deleteForm),
+                    });
+
+                    const data = await response.json();
+                    closeModal(deleteModal);
+
+                    if (!response.ok) {
+                        showFeedback(data.message || 'Gagal menghapus diskon.', true);
+                        return;
+                    }
+
+                    table.ajax.reload(null, false);
+                    showFeedback(data.message || 'Diskon berhasil dihapus.');
+                } catch {
+                    closeModal(deleteModal);
+                    showFeedback('Terjadi kesalahan jaringan saat menghapus diskon.', true);
+                } finally {
+                    btn.disabled = false;
+                }
             });
+
+            syncValueField();
 
             @if ($errors->any())
                 const oldEditId = @json(old('_edit_id'));
                 oldEditId ? setEditMode(oldEditId) : setCreateMode();
-                syncAmountField();
+                showFormErrors(@json($errors->toArray()));
+                syncValueField();
                 openModal(formModal);
             @endif
         });

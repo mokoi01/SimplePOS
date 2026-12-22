@@ -584,43 +584,6 @@
                 } finally {
                     exportBtn.disabled = false;
                 }
-            // Export Excel (.xlsx) mengikuti filter aktif
-            exportBtn.addEventListener('click', async () => {
-                const params = new URLSearchParams({
-                    export: '1',
-                    ...getFilters(),
-                });
-
-                const res = await fetch(`${indexUrl}?${params.toString()}`, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                });
-                const payload = await res.json().catch(() => ({}));
-
-                if (!res.ok) {
-                    alert(payload.message || 'Gagal mengekspor data transaksi.');
-                    return;
-                }
-
-                const sheetData = (payload.rows || []).map((r, idx) => ({
-                    No: idx + 1,
-                    'Kode Transaksi': r.transaction_code,
-                    Tanggal: r.transaction_date,
-                    Kasir: r.cashier_name,
-                    'Total Item': r.total_items,
-                    'Pakai Diskon': r.discount_status || 'Tidak',
-                    Kupon: r.discount_code || '-',
-                    'Potongan Diskon (Rp)': r.discount_amount ?? 0,
-                    'Total (Rp)': r.total_amount,
-                    'Bayar (Rp)': r.paid_amount,
-                    'Kembali (Rp)': r.change_amount,
-                }));
-
-                const wb = XLSX.utils.book_new();
-                const ws = XLSX.utils.json_to_sheet(sheetData);
-                XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Transaksi');
-
-                const stamp = new Date().toISOString().slice(0, 10);
-                XLSX.writeFile(wb, `riwayat-transaksi-${stamp}.xlsx`);
             });
         });
     </script>

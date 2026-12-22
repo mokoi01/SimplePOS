@@ -289,20 +289,31 @@
                 }
 
                 salesChart = new Chart(canvas, {
-                    type: 'bar',
+                    type: 'line',
                     data: {
                         labels,
                         datasets: [{
                             label: 'Omzet (Rp)',
                             data: totals,
-                            backgroundColor: '#163a63',
-                            borderRadius: 4,
-                            maxBarThickness: 44,
+                            borderColor: '#163a63',
+                            backgroundColor: 'rgba(22, 58, 99, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.3,
+                            pointBackgroundColor: '#163a63',
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
                         }],
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
                         plugins: {
                             legend: { display: false },
                             tooltip: {

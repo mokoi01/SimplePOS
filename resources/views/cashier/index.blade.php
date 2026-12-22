@@ -145,6 +145,37 @@
                     <span>Subtotal</span>
                     <span id="summary-subtotal" class="font-semibold tabular-nums text-[#20354a]">Rp 0</span>
                 </div>
+                <div class="space-y-2 rounded-md border border-[#e7edf3] bg-[#f7f9fc] p-3">
+                <div class="flex gap-2">
+                    <label for="discount-code-input" class="sr-only">Kode diskon</label>
+                    <input
+                        id="discount-code-input"
+                        type="text"
+                        placeholder="Masukkan kode diskon..."
+                        class="h-10 flex-1 rounded-md border border-[#cbd7e3] bg-white px-3 font-mono text-xs uppercase text-[#20354a] placeholder:font-sans placeholder:normal-case placeholder:text-[#7c90a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
+                    >
+                    <button
+                        id="apply-discount-btn"
+                        type="button"
+                        class="h-10 shrink-0 rounded-md border border-[#163a63] bg-white px-3.5 text-xs font-semibold text-[#163a63] transition-colors hover:bg-[#eef4fa] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Pakai
+                    </button>
+                </div>
+
+                <div id="applied-discount-badge" class="hidden items-center justify-between gap-2 text-xs text-[#163a63]">
+                    <span id="applied-discount-label" class="font-medium"></span>
+                    <button id="remove-discount-btn" type="button" class="font-semibold text-[#b91c1c] hover:underline">
+                        Lepas
+                    </button>
+                </div>
+                <p id="discount-feedback" class="hidden text-[11px] font-medium"></p>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
+                <span>Potongan diskon</span>
+                <span id="summary-discount" class="font-semibold tabular-nums text-[#2f6a47]">-Rp 0</span>
+            </div>
                 <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                     <label class="grid gap-2 text-xs font-semibold text-[#344d65]" for="paid-amount">
                         <span>Uang yang dibayarkan</span>
@@ -392,6 +423,12 @@
         function renderCart() {
             const entries = cartState.items || [];
             const itemCount = Number(cartState.total_items ?? entries.reduce((total, item) => total + Number(item.quantity), 0));
+            const discountAmount = getDiscountAmount(finalTotal);
+            const payableTotal = Math.max(0, finalTotal - discountAmount);
+
+            summarySubtotal.textContent = formatRupiah(finalTotal);
+            summaryDiscount.textContent = '-' + formatRupiah(discountAmount);
+            summaryTotal.textContent = formatRupiah(payableTotal);
             cartCount.textContent = String(itemCount);
             cartOpenBtn.setAttribute('aria-label', `Buka keranjang, ${itemCount} item`);
 
@@ -401,6 +438,7 @@
                 clearCartBtn.classList.add('hidden');
                 summaryQty.textContent = '0 pcs';
                 summarySubtotal.textContent = 'Rp 0';
+                summaryDiscount.textContent = 'Rp 0';
                 summaryTotal.textContent = 'Rp 0';
                 calculatePaymentBtn.disabled = true;
                 checkoutBtn.disabled = true;
@@ -761,5 +799,17 @@
         renderCart();
         requestCart(urls.getCart, 'GET');
     });
+
+    const applyDiscountUrl = @json(route('discounts.apply'));
+    let appliedDiscount = null; // { code, name, type, amount, discount_amount }
+
+    function getDiscountAmount(subtotal) {
+        if (!appliedDiscount || subtotal <= 0) return 0;
+        if (appliedDiscount.type === 'percentage') {
+            const pct = Math.min(100, Math.max(0, Number(appliedDiscount.amount || 0)));
+            return Math.round((subtotal * pct) / 100);
+        }
+        return Math.min(subtotal, Math.max(0, Number(appliedDiscount.amount || 0)));
+    }
 </script>
 @endpush

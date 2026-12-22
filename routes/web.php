@@ -4,10 +4,10 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\DiscountController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -22,9 +22,13 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::get('/kategori', [CategoryController::class, 'index'])->name('kategori');
     Route::get('/produk', [ProductController::class, 'index'])->name('produk');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
     Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
+
+    // Discount CRUD (resource menghasilkan index, create, store, edit, update, destroy)
     Route::resource('discounts', DiscountController::class)->except(['show']);
+    Route::post('discounts/apply', [TransactionController::class, 'applyDiscount'])->name('discounts.apply');
 
     // Transaction History
     Route::prefix('transactions')->name('transactions.')->group(function () {
@@ -52,5 +56,4 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
         Route::post('/checkout', [CashierController::class, 'checkout'])->name('checkout');
         Route::post('/discount/check', [CashierController::class, 'checkDiscount'])->name('discount.check');
     });
-
 });

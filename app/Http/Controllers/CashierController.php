@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Discount;
 use App\Models\Transaction;
 use App\Models\TransactionDetail;
 use Illuminate\Http\Request;
@@ -257,32 +258,49 @@ class CashierController extends Controller
         }
 
         $validated = $request->validate([
-            'paid_amount' => 'required|numeric|min:0',
+            'paid_amount'   => 'required|numeric|min:0',
+            'discount_code' => 'nullable|string|max:50',
         ], [
             'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
             'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
             'paid_amount.min'      => 'Nominal pembayaran tidak boleh negatif.',
         ]);
 
-        $summary    = $this->formatCartResponse($cart);
-        $totalPrice = (float) $summary['total_price'];
-        $paidAmount = (float) $validated['paid_amount'];
+        $summary        = $this->formatCartResponse($cart);
+        $subtotalAmount = (float) $summary['total_price'];
 
-        // Validasi sesuai aturan modul: uang bayar >= total transaksi
+        $discountResult = $this->resolveDiscount($validated['discount_code'] ?? null, $subtotalAmount);
+
+        if ($discountResult['error']) {
+            return response()->json([
+                'message' => $discountResult['error'],
+            ], 422);
+        }
+
+        $discount       = $discountResult['discount'];
+        $discountAmount = (float) $discountResult['amount'];
+        $totalPrice     = max(0, $subtotalAmount - $discountAmount);
+        $paidAmount     = (float) $validated['paid_amount'];
+
         if ($paidAmount < $totalPrice) {
             $shortage = $totalPrice - $paidAmount;
 
             return response()->json([
-                'message'      => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
-                'total_amount' => $totalPrice,
-                'paid_amount'  => $paidAmount,
-                'shortage'     => $shortage,
+                'message'         => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                'subtotal_amount' => $subtotalAmount,
+                'discount_amount' => $discountAmount,
+                'total_amount'    => $totalPrice,
+                'paid_amount'     => $paidAmount,
+                'shortage'        => $shortage,
             ], 422);
         }
 
         return response()->json([
             'message'          => 'Pembayaran valid dan siap diproses.',
-            'transaction_code' => Transaction::generateCode(), // Sekadar preview sebelum checkout final
+            'transaction_code' => Transaction::generateCode(),
+            'discount_code'    => $discount?->code,
+            'subtotal_amount'  => $subtotalAmount,
+            'discount_amount'  => $discountAmount,
             'total_amount'     => $totalPrice,
             'paid_amount'      => $paidAmount,
             'change_amount'    => $paidAmount - $totalPrice,
@@ -295,7 +313,8 @@ class CashierController extends Controller
     public function checkout(Request $request)
     {
         $validated = $request->validate([
-            'paid_amount' => 'required|numeric|min:0',
+            'paid_amount'   => 'required|numeric|min:0',
+            'discount_code' => 'nullable|string|max:50',
         ], [
             'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
             'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
@@ -315,14 +334,13 @@ class CashierController extends Controller
         DB::beginTransaction();
 
         try {
-            // Kunci baris produk selama transaksi berlangsung agar stok aman dari bentrok
             $products = Product::whereIn('id', array_keys($cart))
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
 
-            $preparedItems = [];
-            $totalAmount   = 0;
+            $preparedItems  = [];
+            $subtotalAmount = 0;
 
             foreach ($cart as $productId => $item) {
                 $product = $products->get($productId);
@@ -350,9 +368,9 @@ class CashierController extends Controller
                     ], 422);
                 }
 
-                $price       = (float) $product->price;
-                $subtotal    = $price * $qty;
-                $totalAmount += $subtotal;
+                $price          = (float) $product->price;
+                $subtotal       = $price * $qty;
+                $subtotalAmount += $subtotal;
 
                 $preparedItems[] = [
                     'product'      => $product,
@@ -365,32 +383,51 @@ class CashierController extends Controller
                 ];
             }
 
-            // Validasi ulang nominal pembayaran menggunakan total harga terbaru dari database
+            // Validasi ulang diskon dengan lockForUpdate() agar kuota aman dari bentrok
+            $discountResult = $this->resolveDiscount($validated['discount_code'] ?? null, $subtotalAmount, true);
+
+            if ($discountResult['error']) {
+                DB::rollBack();
+                return response()->json([
+                    'message' => $discountResult['error'],
+                ], 422);
+            }
+
+            $discount       = $discountResult['discount'];
+            $discountAmount = (float) $discountResult['amount'];
+            $totalAmount    = max(0, $subtotalAmount - $discountAmount);
+
             if ($paidAmount < $totalAmount) {
                 DB::rollBack();
                 $shortage = $totalAmount - $paidAmount;
 
                 return response()->json([
-                    'message'      => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
-                    'total_amount' => $totalAmount,
-                    'paid_amount'  => $paidAmount,
-                    'shortage'     => $shortage,
+                    'message'         => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                    'subtotal_amount' => $subtotalAmount,
+                    'discount_amount' => $discountAmount,
+                    'total_amount'    => $totalAmount,
+                    'paid_amount'     => $paidAmount,
+                    'shortage'        => $shortage,
                 ], 422);
             }
 
             $changeAmount = $paidAmount - $totalAmount;
 
-            // 1. Simpan data induk transaksi
+            // 1. Simpan transaksi beserta info diskon
             $transaction = Transaction::create([
                 'transaction_code' => Transaction::generateCode(),
                 'user_id'          => Auth::id(),
+                'discount_id'      => $discount?->id,
+                'discount_code'    => $discount?->code,
                 'transaction_date' => now(),
+                'subtotal_amount'  => $subtotalAmount,
+                'discount_amount'  => $discountAmount,
                 'total_amount'     => $totalAmount,
                 'paid_amount'      => $paidAmount,
                 'change_amount'    => $changeAmount,
             ]);
 
-            // 2. Simpan setiap rincian produk dan kurangi stok
+            // 2. Simpan detail & kurangi stok produk
             $responseItems = [];
 
             foreach ($preparedItems as $item) {
@@ -414,10 +451,12 @@ class CashierController extends Controller
                 ];
             }
 
-            // Semua query sukses -> simpan permanen ke database
-            DB::commit();
+            // 3. Kurangi kuota diskon jika transaksi memakai diskon
+            if ($discount) {
+                $discount->decrement('quota', 1);
+            }
 
-            // Bersihkan session keranjang SETELAH commit berhasil
+            DB::commit();
             session()->forget('cart');
 
             return response()->json([
@@ -427,6 +466,9 @@ class CashierController extends Controller
                     'transaction_code' => $transaction->transaction_code,
                     'transaction_date' => $transaction->transaction_date->format('Y-m-d H:i:s'),
                     'cashier'          => Auth::user()->name,
+                    'discount_code'    => $transaction->discount_code,
+                    'subtotal_amount'  => (float) $transaction->subtotal_amount,
+                    'discount_amount'  => (float) $transaction->discount_amount,
                     'total_amount'     => (float) $transaction->total_amount,
                     'paid_amount'      => (float) $transaction->paid_amount,
                     'change_amount'    => (float) $transaction->change_amount,
@@ -434,7 +476,6 @@ class CashierController extends Controller
                 ],
             ], 201);
         } catch (\Throwable $e) {
-            // Jika ada satu error pun di tengah proses, batalkan semua perubahan
             DB::rollBack();
             report($e);
 
@@ -442,5 +483,106 @@ class CashierController extends Controller
                 'message' => 'Terjadi kesalahan saat memproses transaksi. Silakan coba lagi.',
             ], 500);
         }
+    }
+
+    // Helper: cari, validasi status & kuota, lalu hitung potongan diskon
+    private function resolveDiscount(?string $rawCode, float $subtotal, bool $lock = false): array
+    {
+        $code = strtoupper(trim((string) $rawCode));
+
+        if ($code === '') {
+            return [
+                'discount' => null,
+                'amount'   => 0.0,
+                'error'    => null,
+            ];
+        }
+
+        $query = Discount::where('code', $code);
+
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+
+        $discount = $query->first();
+
+        if (!$discount) {
+            return [
+                'discount' => null,
+                'amount'   => 0.0,
+                'error'    => 'Kode diskon "' . $code . '" tidak ditemukan.',
+            ];
+        }
+
+        if ($discount->status !== 'active') {
+            return [
+                'discount' => null,
+                'amount'   => 0.0,
+                'error'    => 'Kode diskon "' . $discount->code . '" sedang tidak aktif.',
+            ];
+        }
+
+        if ($discount->quota <= 0) {
+            return [
+                'discount' => null,
+                'amount'   => 0.0,
+                'error'    => 'Kuota kode diskon "' . $discount->code . '" sudah habis.',
+            ];
+        }
+
+        return [
+            'discount' => $discount,
+            'amount'   => $discount->calculateAmount($subtotal),
+            'error'    => null,
+        ];
+    }
+
+    // Cek validitas kode diskon dan kirim preview nominal potongan ke frontend
+    public function checkDiscount(Request $request)
+    {
+        $validated = $request->validate([
+            'discount_code' => 'required|string|max:50',
+        ], [
+            'discount_code.required' => 'Kode diskon wajib diisi.',
+        ]);
+
+        $cart = $this->syncCartWithDatabase(session('cart', []));
+        session(['cart' => $cart]);
+
+        if (empty($cart)) {
+            return response()->json([
+                'message' => 'Keranjang masih kosong. Tambahkan produk terlebih dahulu.',
+            ], 422);
+        }
+
+        $summary        = $this->formatCartResponse($cart);
+        $subtotalAmount = (float) $summary['total_price'];
+
+        $result = $this->resolveDiscount($validated['discount_code'], $subtotalAmount);
+
+        if ($result['error']) {
+            return response()->json([
+                'message' => $result['error'],
+            ], 422);
+        }
+
+        $discount       = $result['discount'];
+        $discountAmount = (float) $result['amount'];
+        $totalAmount    = max(0, $subtotalAmount - $discountAmount);
+
+        return response()->json([
+            'message' => 'Kode diskon berhasil diterapkan!',
+            'data'    => [
+                'discount_id'     => $discount->id,
+                'discount_code'   => $discount->code,
+                'discount_name'   => $discount->name,
+                'type'            => $discount->type,
+                'value'           => (float) $discount->value,
+                'quota'           => (int) $discount->quota,
+                'subtotal_amount' => $subtotalAmount,
+                'discount_amount' => $discountAmount,
+                'total_amount'    => $totalAmount,
+            ],
+        ]);
     }
 }

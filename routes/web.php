@@ -26,9 +26,8 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
 
-    // Discount CRUD (resource menghasilkan index, create, store, edit, update, destroy)
+    // Discount CRUD
     Route::resource('discounts', DiscountController::class)->except(['show']);
-    Route::post('discounts/apply', [TransactionController::class, 'applyDiscount'])->name('discounts.apply');
 
     // Transaction History
     Route::prefix('transactions')->name('transactions.')->group(function () {

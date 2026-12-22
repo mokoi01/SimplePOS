@@ -47,59 +47,60 @@
             <span id="cart-count" aria-live="polite" class="grid min-h-6 min-w-6 place-items-center rounded-full bg-white/15 px-1.5 text-[11px] tabular-nums">0</span>
         </button>
 
-        <a href="#" class="inline-flex h-11 items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#315675] transition-colors hover:border-[#8da9c3] hover:bg-[#f3f7fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+        <a href="{{ route('transactions.index') }}" class="inline-flex h-11 items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#315675] transition-colors hover:border-[#8da9c3] hover:bg-[#f3f7fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
             <span>Riwayat Transaksi</span>
         </a>
     </div>
 </div>
 
-
     {{-- Pesan Error / Feedback API Keranjang --}}
     <div id="cart-alert" role="alert" class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-[#b91c1c]"></div>
 
     <section class="@container min-w-0 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <label class="flex h-11 w-full items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-3.5 text-[#53677d] focus-within:border-[#2b6da8] focus-within:ring-2 focus-within:ring-[#2b6da8]/15 sm:w-80">
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input
-                        id="search-product"
-                        type="text"
-                        placeholder="Cari nama atau kode produk..."
-                        class="w-full bg-transparent text-sm text-[#20354a] placeholder:text-[#8496a9] focus:outline-none"
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex h-11 w-full items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-3.5 text-[#53677d] focus-within:border-[#2b6da8] focus-within:ring-2 focus-within:ring-[#2b6da8]/15 sm:w-80">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input
+                    id="search-product"
+                    type="text"
+                    placeholder="Cari nama atau kode produk..."
+                    class="w-full bg-transparent text-sm text-[#20354a] placeholder:text-[#8496a9] focus:outline-none"
+                >
+            </label>
+
+            <div id="category-filters" class="flex flex-wrap gap-2">
+                @foreach ($categoriesList as $cat)
+                    <button
+                        type="button"
+                        data-category="{{ $cat }}"
+                        class="category-btn h-11 rounded-full border px-4 text-xs font-semibold transition-colors {{ $cat === 'Semua' ? 'border-[#163a63] bg-[#163a63] text-white' : 'border-[#cbd7e3] bg-white text-[#53677d] hover:border-[#8da9c3] hover:text-[#20354a]' }}"
                     >
-                </label>
-
-                <div id="category-filters" class="flex flex-wrap gap-2">
-                    @foreach ($categoriesList as $cat)
-                        <button
-                            type="button"
-                            data-category="{{ $cat }}"
-                            class="category-btn h-11 rounded-full border px-4 text-xs font-semibold transition-colors {{ $cat === 'Semua' ? 'border-[#163a63] bg-[#163a63] text-white' : 'border-[#cbd7e3] bg-white text-[#53677d] hover:border-[#8da9c3] hover:text-[#20354a]' }}"
-                        >
-                            {{ $cat }}
-                        </button>
-                    @endforeach
-                </div>
+                        {{ $cat }}
+                    </button>
+                @endforeach
             </div>
+        </div>
 
-            <div id="product-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {{-- Dirender via JavaScript --}}
-            </div>
+        <div id="product-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {{-- Dirender via JavaScript --}}
+        </div>
 
-            <div id="product-empty" class="hidden rounded-lg border border-[#dbe3ec] bg-white px-6 py-12 text-center">
-                <p class="text-sm font-semibold text-[#344d65]">Produk tidak ditemukan</p>
-                <p class="mt-1.5 text-xs text-[#53677d]">Coba gunakan kata kunci atau kategori lain.</p>
-            </div>
+        <div id="product-empty" class="hidden rounded-lg border border-[#dbe3ec] bg-white px-6 py-12 text-center">
+            <p class="text-sm font-semibold text-[#344d65]">Produk tidak ditemukan</p>
+            <p class="mt-1.5 text-xs text-[#53677d]">Coba gunakan kata kunci atau kategori lain.</p>
+        </div>
     </section>
 
     <dialog
         id="cart-dialog"
         aria-labelledby="cart-dialog-title"
-        class="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-none overflow-hidden border-0 bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55 sm:h-auto sm:max-h-[90dvh] sm:max-w-2xl sm:rounded-lg"
+        class="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-none overflow-hidden border-0 bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55 sm:h-auto sm:max-h-[90dvh] sm:max-w-5xl sm:rounded-lg"
     >
-        <form id="payment-form" method="POST" action="{{ route('cashier.checkout') }}" class="flex max-h-dvh flex-col sm:max-h-[90dvh]">
+        <form id="payment-form" method="POST" action="{{ route('cashier.checkout') }}" class="flex h-dvh flex-col sm:h-[86dvh] sm:max-h-[90dvh]">
             @csrf
+
+            {{-- Header Dialog --}}
             <div class="flex items-center justify-between gap-4 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-[#53677d]">Keranjang belanja</p>
@@ -124,71 +125,118 @@
                 </div>
             </div>
 
-            <div id="payment-alert" role="alert" class="mx-5 mt-4 hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-[#b91c1c] sm:mx-6"></div>
-            <div id="checkout-success" role="status" class="mx-5 mt-4 hidden rounded-md border border-green-200 bg-green-50 px-4 py-3 text-xs font-medium text-green-800 sm:mx-6"></div>
-
-            <div id="cart-items" class="min-h-0 flex-1 divide-y divide-[#e7edf3] overflow-y-auto px-5 sm:px-6">
-                {{-- Dirender via JavaScript --}}
-            </div>
-
-            <div id="cart-empty" class="mx-5 my-4 rounded-md bg-[#f7f9fc] px-4 py-8 text-center sm:mx-6">
-                <p class="text-xs font-semibold text-[#344d65]">Keranjang masih kosong</p>
-                <p class="mt-1.5 text-[11px] text-[#53677d]">Tambahkan produk untuk memulai transaksi.</p>
-            </div>
-
-            <div class="min-h-0 space-y-4 overflow-y-auto border-t border-[#e7edf3] px-5 py-4 sm:px-6">
-                <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
-                    <span>Jumlah item</span>
-                    <span id="summary-qty" class="font-semibold tabular-nums text-[#20354a]">0 pcs</span>
-                </div>
-                <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
-                    <span>Subtotal</span>
-                    <span id="summary-subtotal" class="font-semibold tabular-nums text-[#20354a]">Rp 0</span>
-                </div>
-                <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-                    <label class="grid gap-2 text-xs font-semibold text-[#344d65]" for="paid-amount">
-                        <span>Uang yang dibayarkan</span>
-                        <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#cbd7e3] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2b6da8]">
-                            <span class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]">
-                                Rp
-                            </span>
-                            <input
-                                id="paid-amount"
-                                name="paid_amount"
-                                type="text"
-                                inputmode="numeric"
-                                required
-                                value="{{ old('paid_amount') }}"
-                                placeholder="0"
-                                class="h-full w-full border-0 bg-transparent px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus:outline-none"
-                            >
+            {{-- Body 2 Kolom Seimbang (50:50): Kiri (Daftar Produk), Kanan (Pembayaran & Diskon) --}}
+            <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+                {{-- Kolom Kiri: Daftar Produk yang Dibeli --}}
+                <div class="flex min-h-0 flex-col border-b border-[#e7edf3] lg:border-b-0 lg:border-r">
+                    <div class="flex items-center justify-between border-b border-[#e7edf3] bg-[#f7f9fc] px-5 py-2.5 sm:px-6">
+                        <span class="text-xs font-semibold text-[#344d65]">Produk dibeli</span>
+                        <span id="summary-qty" class="text-xs font-semibold tabular-nums text-[#53677d]">0 pcs</span>
+                    </div>
+                        <div id="cart-empty" class="m-5 rounded-md bg-[#f7f9fc] px-4 py-10 text-center sm:m-6">
+                            <p class="text-xs font-semibold text-[#344d65]">Keranjang masih kosong</p>
+                            <p class="mt-1.5 text-[11px] text-[#53677d]">Tambahkan produk untuk memulai transaksi.</p>
                         </div>
-                    </label>
+                    <div id="cart-items" class="min-h-0 flex-1 divide-y divide-[#e7edf3] overflow-y-auto px-5 sm:px-6">
+                        {{-- Dirender via JavaScript --}}
+                    </div>
+                </div>
+
+                {{-- Kolom Kanan: Pembayaran, Diskon & Ringkasan --}}
+                <div class="flex min-h-0 flex-col justify-between gap-4 overflow-y-auto bg-[#fafcfe] px-5 py-4 sm:px-6">
+                    <div class="space-y-4">
+                        <div id="payment-alert" role="alert" class="hidden rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-[#b91c1c]"></div>
+                        <div id="checkout-success" role="status" class="hidden rounded-md border border-green-200 bg-green-50 px-3.5 py-2.5 text-xs font-medium text-green-800"></div>
+
+                        {{-- 1. Input Uang yang Dibayarkan --}}
+                        <label class="grid gap-1.5 text-xs font-semibold text-[#344d65]" for="paid-amount">
+                            <span>Uang yang dibayarkan</span>
+                            <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#cbd7e3] bg-white focus-within:border-[#2b6da8] focus-within:ring-2 focus-within:ring-[#2b6da8]/15">
+                                <span class="inline-flex select-none items-center border-r border-[#cbd7e3] bg-[#f7f9fc] px-3 text-xs font-semibold text-[#53677d]">
+                                    Rp
+                                </span>
+                                <input
+                                    id="paid-amount"
+                                    name="paid_amount"
+                                    type="text"
+                                    inputmode="numeric"
+                                    required
+                                    value="{{ old('paid_amount') }}"
+                                    placeholder="0"
+                                    class="h-full w-full border-0 bg-transparent px-3 text-sm font-semibold tabular-nums text-[#20354a] placeholder:font-normal placeholder:text-[#7c90a5] focus:outline-none"
+                                >
+                            </div>
+                        </label>
+
+                        {{-- 2. Input Kode Diskon (di bawah input uang bayar) --}}
+                        <div class="space-y-2 rounded-md border border-[#e7edf3] bg-white p-3">
+                            <div class="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+                                <label class="grid gap-1 text-xs font-semibold text-[#344d65]" for="discount-code">
+                                    <span>Kode diskon (opsional)</span>
+                                    <input
+                                        id="discount-code"
+                                        name="discount_code"
+                                        type="text"
+                                        maxlength="50"
+                                        placeholder="Contoh: HEMAT10"
+                                        class="h-10 w-full rounded-md border border-[#cbd7e3] bg-[#fafcfe] px-3 text-sm uppercase text-[#20354a] placeholder:normal-case placeholder:text-[#7c90a5] focus:border-[#2b6da8] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2b6da8]/15"
+                                    >
+                                </label>
+                                <button
+                                    id="apply-discount-btn"
+                                    type="button"
+                                    disabled
+                                    class="h-10 rounded-md bg-[#163a63] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#1e4b7e] active:bg-[#102d4e] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]"
+                                >
+                                    Terapkan
+                                </button>
+                                <button
+                                    id="remove-discount-btn"
+                                    type="button"
+                                    class="hidden h-10 rounded-md border border-red-200 bg-white px-3 text-xs font-semibold text-[#b91c1c] transition-colors hover:bg-red-50"
+                                >
+                                    Hapus
+                                </button>
+                            </div>
+                            <p id="discount-feedback" class="hidden text-xs font-medium"></p>
+                        </div>
+
+                        {{-- 3. Rincian Subtotal, Potongan, Total Setelah Diskon & Kembalian --}}
+                        <div class="space-y-2.5 rounded-md border border-[#e7edf3] bg-white p-3.5">
+                            <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
+                                <span>Subtotal (sebelum diskon)</span>
+                                <span id="summary-subtotal" class="font-semibold tabular-nums text-[#20354a]">Rp 0</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
+                                <span class="flex flex-wrap items-center gap-2">
+                                    <span>Potongan diskon</span>
+                                    <span id="discount-badge" class="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700"></span>
+                                </span>
+                                <span id="summary-discount" class="font-semibold tabular-nums text-emerald-700">- Rp 0</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-t border-dashed border-[#cbd7e3] pt-3 font-semibold text-[#173653]">
+                                <div>
+                                    <span class="block text-base">Total Pembayaran</span>
+                                    <span class="text-[11px] font-normal text-[#53677d]">Setelah diskon</span>
+                                </div>
+                                <span id="summary-total" class="text-xl tabular-nums">Rp 0</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 border-t border-[#e7edf3] pt-2.5 text-sm">
+                                <span class="text-[#53677d]">Kembalian</span>
+                                <span id="change-amount" class="font-semibold tabular-nums text-[#20354a]">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
                     <button
-                        id="calculate-payment-btn"
-                        type="button"
+                        id="checkout-btn"
+                        type="submit"
                         disabled
-                        class="h-11 rounded-md border border-[#cbd7e3] px-4 text-xs font-semibold text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-50"
+                        class="h-11 w-full shrink-0 rounded-md bg-[#163a63] text-sm font-semibold text-white transition-colors hover:bg-[#1e4b7e] active:bg-[#102d4e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]"
                     >
-                        Hitung kembalian
+                        Selesaikan transaksi
                     </button>
                 </div>
-                <div class="flex items-center justify-between gap-4 border-t border-dashed border-[#cbd7e3] pt-3 font-semibold text-[#173653]">
-                    <span class="text-base">Total Pembayaran</span>
-                    <span id="summary-total" class="text-xl tabular-nums">Rp 0</span>
-                </div>
-                <div class="flex items-center justify-between gap-4 text-sm text-[#53677d]">
-                    <span>Kembalian</span>
-                    <span id="change-amount" class="font-semibold tabular-nums text-[#20354a]">Belum dihitung</span>
-                </div>
-                <button
-                    id="checkout-btn"
-                    type="submit"
-                    disabled
-                    class="h-11 w-full rounded-md bg-[#163a63] text-sm font-semibold text-white transition-colors hover:bg-[#1e4b7e] active:bg-[#102d4e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]"
-                >
-                    Selesaikan transaksi
-                </button>
             </div>
         </form>
     </dialog>
@@ -210,20 +258,16 @@
             updateCart: @json(route('cashier.cart.update', ['productId' => '__ID__'])),
             removeCart: @json(route('cashier.cart.remove', ['productId' => '__ID__'])),
             clearCart: @json(route('cashier.cart.clear')),
-            calculatePayment: @json(route('cashier.checkout.calculate')),
+            checkDiscount: @json(route('cashier.discount.check')),
             checkout: @json(route('cashier.checkout')),
         };
 
         let activeCategory = 'Semua';
         let searchQuery = '';
-        let cartState = {
-            items: [],
-            total_items: 0,
-            total_price: 0,
-        };
+        let cartState = { items: [], total_items: 0, total_price: 0 };
+        let discountState = { code: '', name: '', type: null, value: 0, amount: 0 };
         let isBusy = false;
         let isPaymentBusy = false;
-        let isPaymentCalculated = false;
 
         const productGrid = document.getElementById('product-grid');
         const productEmpty = document.getElementById('product-empty');
@@ -240,13 +284,18 @@
         const clearCartBtn = document.getElementById('clear-cart-btn');
         const summaryQty = document.getElementById('summary-qty');
         const summarySubtotal = document.getElementById('summary-subtotal');
+        const summaryDiscount = document.getElementById('summary-discount');
+        const discountBadge = document.getElementById('discount-badge');
         const summaryTotal = document.getElementById('summary-total');
         const checkoutBtn = document.getElementById('checkout-btn');
         const paymentForm = document.getElementById('payment-form');
         const paymentInput = document.getElementById('paid-amount');
+        const discountInput = document.getElementById('discount-code');
+        const applyDiscountBtn = document.getElementById('apply-discount-btn');
+        const removeDiscountBtn = document.getElementById('remove-discount-btn');
+        const discountFeedback = document.getElementById('discount-feedback');
         const paymentAlert = document.getElementById('payment-alert');
         const checkoutSuccess = document.getElementById('checkout-success');
-        const calculatePaymentBtn = document.getElementById('calculate-payment-btn');
         const changeAmount = document.getElementById('change-amount');
 
         const formatRupiah = (angka) => 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
@@ -262,19 +311,14 @@
 
             let nextCursorPosition = 0;
             let digitsSeen = 0;
-
             while (nextCursorPosition < formattedValue.length && digitsSeen < digitsBeforeCursor) {
-                if (/\d/.test(formattedValue[nextCursorPosition])) {
-                    digitsSeen++;
-                }
-
+                if (/\d/.test(formattedValue[nextCursorPosition])) digitsSeen++;
                 nextCursorPosition++;
             }
-
             input.setSelectionRange(nextCursorPosition, nextCursorPosition);
         }
 
-        const getPaymentAmount = () => Number(paymentInput.value.replace(/\D/g, ''));
+        const getPaymentAmount = () => Number(paymentInput.value.replace(/\D/g, '') || 0);
 
         function esc(value) {
             return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -284,7 +328,6 @@
 
         function showAlert(message) {
             const alert = cartDialog.open ? paymentAlert : cartAlert;
-
             if (!message) {
                 alert.classList.add('hidden');
                 alert.textContent = '';
@@ -299,13 +342,95 @@
             paymentAlert.classList.toggle('hidden', !message);
         }
 
-        function resetPaymentState() {
-            isPaymentCalculated = false;
+        function setDiscountFeedback(message, isError = false) {
+            if (!message) {
+                discountFeedback.textContent = '';
+                discountFeedback.classList.add('hidden');
+                return;
+            }
+            discountFeedback.textContent = message;
+            discountFeedback.className = isError
+                ? 'text-xs font-medium text-[#b91c1c]'
+                : 'text-xs font-medium text-emerald-700';
+            discountFeedback.classList.remove('hidden');
+        }
+
+        function clearDiscountState(keepInput = false) {
+            discountState = { code: '', name: '', type: null, value: 0, amount: 0 };
+            if (!keepInput) discountInput.value = '';
+            removeDiscountBtn.classList.add('hidden');
+            discountBadge.classList.add('hidden');
+            discountBadge.textContent = '';
+            setDiscountFeedback('');
+        }
+
+        function resetPaymentState(keepSuccess = false) {
             paymentInput.value = '';
-            changeAmount.textContent = 'Belum dihitung';
+            clearDiscountState(false);
             showPaymentAlert('');
-            checkoutSuccess.textContent = '';
-            checkoutSuccess.classList.add('hidden');
+            if (!keepSuccess) {
+                checkoutSuccess.textContent = '';
+                checkoutSuccess.classList.add('hidden');
+            }
+        }
+
+        function computeDiscountAmount(subtotal) {
+            if (!discountState.code || subtotal <= 0) return 0;
+            if (discountState.type === 'percentage' || discountState.type === 'percent') {
+                return Math.min(subtotal, (subtotal * Number(discountState.value || 0)) / 100);
+            }
+            return Math.min(subtotal, Number(discountState.amount || discountState.value || 0));
+        }
+
+        function getCartTotals() {
+            const entries = cartState.items || [];
+            const fallbackSubtotal = entries.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
+            const subtotalAmount = Number(cartState.total_price ?? fallbackSubtotal);
+            const discountAmount = discountState.code ? Math.min(subtotalAmount, computeDiscountAmount(subtotalAmount)) : 0;
+            const finalTotal = Math.max(0, subtotalAmount - discountAmount);
+            return { subtotalAmount, discountAmount, finalTotal };
+        }
+
+        function syncPaymentSummary() {
+            const entries = cartState.items || [];
+            const { subtotalAmount, discountAmount, finalTotal } = getCartTotals();
+            const paid = getPaymentAmount();
+            const hasPaidInput = paymentInput.value.replace(/\D/g, '').length > 0;
+
+            summarySubtotal.textContent = formatRupiah(subtotalAmount);
+
+            if (discountState.code) {
+                const label = (discountState.type === 'percentage' || discountState.type === 'percent')
+                    ? `${discountState.code} · ${discountState.value}%`
+                    : discountState.code;
+                discountBadge.textContent = label;
+                discountBadge.classList.remove('hidden');
+                summaryDiscount.textContent = `- ${formatRupiah(discountAmount)}`;
+            } else {
+                discountBadge.classList.add('hidden');
+                summaryDiscount.textContent = '- Rp 0';
+            }
+
+            summaryTotal.textContent = formatRupiah(finalTotal);
+
+            if (entries.length === 0 || !hasPaidInput) {
+                changeAmount.textContent = 'Rp 0';
+                changeAmount.className = 'font-semibold tabular-nums text-[#20354a]';
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            if (paid < finalTotal) {
+                const shortage = finalTotal - paid;
+                changeAmount.textContent = `Kurang ${formatRupiah(shortage)}`;
+                changeAmount.className = 'font-semibold tabular-nums text-[#b91c1c]';
+                checkoutBtn.disabled = true;
+                return;
+            }
+
+            changeAmount.textContent = formatRupiah(paid - finalTotal);
+            changeAmount.className = 'font-semibold tabular-nums text-emerald-700';
+            checkoutBtn.disabled = isBusy || isPaymentBusy;
         }
 
         function getCartItemMap() {
@@ -354,15 +479,7 @@
                 return `
                     <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-lg border transition-colors ${cardClass}">
                         <div class="relative">
-                            <img
-                                data-kasir-thumb
-                                src="${esc(imgSrc)}"
-                                alt="${esc(p.name)}"
-                                width="400"
-                                height="320"
-                                loading="lazy"
-                                class="aspect-[5/4] w-full bg-[#f7f9fc] object-cover"
-                            >
+                            <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="400" height="320" loading="lazy" class="aspect-[5/4] w-full bg-[#f7f9fc] object-cover">
                             ${inCartQty > 0 ? `<span class="absolute right-3 top-3 grid h-7 min-w-7 place-items-center rounded-full bg-[#163a63] px-2 text-xs font-semibold text-white">${inCartQty}</span>` : ''}
                         </div>
                         <div class="flex flex-1 flex-col gap-3 p-3.5">
@@ -400,10 +517,8 @@
                 cartEmptyEl.classList.remove('hidden');
                 clearCartBtn.classList.add('hidden');
                 summaryQty.textContent = '0 pcs';
-                summarySubtotal.textContent = 'Rp 0';
-                summaryTotal.textContent = 'Rp 0';
-                calculatePaymentBtn.disabled = true;
-                checkoutBtn.disabled = true;
+                applyDiscountBtn.disabled = true;
+                syncPaymentSummary();
                 return;
             }
 
@@ -411,8 +526,6 @@
             clearCartBtn.classList.remove('hidden');
 
             let totalQty = 0;
-            let subtotal = 0;
-
             cartItemsEl.innerHTML = entries.map((item) => {
                 const pid = Number(item.product_id);
                 const qty = Number(item.quantity);
@@ -420,22 +533,13 @@
                 const maxStock = Number(item.stock ?? 999999);
                 const lineSubtotal = Number(item.subtotal ?? (price * qty));
                 totalQty += qty;
-                subtotal += lineSubtotal;
                 const imgSrc = item.image_url || noImage;
 
                 return `
-                    <div class="space-y-3 py-4 first:pt-1 last:pb-2">
+                    <div class="space-y-3 py-4 first:pt-2 last:pb-4">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex min-w-0 items-center gap-3">
-                                <img
-                                    data-kasir-thumb
-                                    src="${esc(imgSrc)}"
-                                    alt=""
-                                    width="80"
-                                    height="80"
-                                    loading="lazy"
-                                    class="h-10 w-10 shrink-0 rounded-md border border-[#dbe3ec] bg-[#f7f9fc] object-cover"
-                                >
+                                <img data-kasir-thumb src="${esc(imgSrc)}" alt="" width="80" height="80" loading="lazy" class="h-10 w-10 shrink-0 rounded-md border border-[#dbe3ec] bg-[#f7f9fc] object-cover">
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-semibold leading-snug text-[#173653]">${esc(item.product_name)}</p>
                                     <p class="mt-0.5 text-xs text-[#53677d]">${formatRupiah(price)} / pcs</p>
@@ -454,23 +558,9 @@
 
                         <div class="flex items-center justify-between gap-3 pl-[52px]">
                             <div class="inline-flex h-8 items-center overflow-hidden rounded-md border border-[#cbd7e3] bg-white">
-                                <button
-                                    type="button"
-                                    data-dec-id="${pid}"
-                                    data-current-qty="${qty}"
-                                    ${isBusy || isPaymentBusy ? 'disabled' : ''}
-                                    aria-label="Kurangi jumlah ${esc(item.product_name)}"
-                                    class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
-                                >−</button>
+                                <button type="button" data-dec-id="${pid}" data-current-qty="${qty}" ${isBusy || isPaymentBusy ? 'disabled' : ''} aria-label="Kurangi jumlah ${esc(item.product_name)}" class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40">−</button>
                                 <span class="min-w-7 border-x border-[#e7edf3] px-1 text-center text-xs font-semibold tabular-nums text-[#20354a]">${qty}</span>
-                                <button
-                                    type="button"
-                                    data-inc-id="${pid}"
-                                    data-current-qty="${qty}"
-                                    ${qty >= maxStock || isBusy || isPaymentBusy ? 'disabled' : ''}
-                                    aria-label="Tambah jumlah ${esc(item.product_name)}"
-                                    class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40"
-                                >+</button>
+                                <button type="button" data-inc-id="${pid}" data-current-qty="${qty}" ${qty >= maxStock || isBusy || isPaymentBusy ? 'disabled' : ''} aria-label="Tambah jumlah ${esc(item.product_name)}" class="grid h-7 w-7 shrink-0 place-items-center text-sm font-medium text-[#315675] transition-colors hover:bg-[#f3f7fb] active:bg-[#e7edf3] disabled:cursor-not-allowed disabled:opacity-40">+</button>
                             </div>
                             <span class="text-sm font-semibold tabular-nums text-[#163a63]">${formatRupiah(lineSubtotal)}</span>
                         </div>
@@ -478,14 +568,9 @@
                 `;
             }).join('');
 
-            const finalQty = Number(cartState.total_items ?? totalQty);
-            const finalTotal = Number(cartState.total_price ?? subtotal);
-
-            summaryQty.textContent = `${finalQty} pcs`;
-            summarySubtotal.textContent = formatRupiah(finalTotal);
-            summaryTotal.textContent = formatRupiah(finalTotal);
-            calculatePaymentBtn.disabled = isBusy || isPaymentBusy || entries.length === 0;
-            checkoutBtn.disabled = isBusy || isPaymentBusy || entries.length === 0 || !isPaymentCalculated;
+            summaryQty.textContent = `${Number(cartState.total_items ?? totalQty)} pcs`;
+            applyDiscountBtn.disabled = isBusy || isPaymentBusy || entries.length === 0;
+            syncPaymentSummary();
         }
 
         async function requestCart(url, method = 'GET', payload = null) {
@@ -496,16 +581,9 @@
             try {
                 const options = {
                     method,
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 };
-
-                if (method !== 'GET') {
-                    options.headers['X-CSRF-TOKEN'] = csrfToken;
-                }
-
+                if (method !== 'GET') options.headers['X-CSRF-TOKEN'] = csrfToken;
                 if (payload !== null) {
                     options.headers['Content-Type'] = 'application/json';
                     options.body = JSON.stringify(payload);
@@ -538,47 +616,42 @@
         function addToCart(productId) {
             const product = products.find((p) => Number(p.id) === Number(productId));
             if (!product || product.stock <= 0) return;
-
             const existing = getCartItemMap()[Number(productId)];
-            if (!existing) {
-                return requestCart(urls.addCart, 'POST', { product_id: Number(productId), quantity: 1 });
-            }
-
+            if (!existing) return requestCart(urls.addCart, 'POST', { product_id: Number(productId), quantity: 1 });
             const nextQty = Number(existing.quantity) + 1;
             if (nextQty > product.stock) return;
-
-            const url = urls.updateCart.replace('__ID__', encodeURIComponent(productId));
-            return requestCart(url, 'PATCH', { quantity: nextQty });
+            return requestCart(urls.updateCart.replace('__ID__', encodeURIComponent(productId)), 'PATCH', { quantity: nextQty });
         }
 
         function updateQuantity(productId, nextQty) {
-            if (nextQty <= 0) {
-                return removeFromCart(productId);
-            }
-            const url = urls.updateCart.replace('__ID__', encodeURIComponent(productId));
-            return requestCart(url, 'PATCH', { quantity: Number(nextQty) });
+            if (nextQty <= 0) return removeFromCart(productId);
+            return requestCart(urls.updateCart.replace('__ID__', encodeURIComponent(productId)), 'PATCH', { quantity: Number(nextQty) });
         }
 
         function removeFromCart(productId) {
-            const url = urls.removeCart.replace('__ID__', encodeURIComponent(productId));
-            return requestCart(url, 'DELETE');
+            return requestCart(urls.removeCart.replace('__ID__', encodeURIComponent(productId)), 'DELETE');
         }
 
         function clearCart() {
             return requestCart(urls.clearCart, 'DELETE');
         }
 
-        async function calculatePayment() {
-            if (!paymentInput.reportValidity()) {
+        async function applyDiscount() {
+            const rawCode = discountInput.value.trim().toUpperCase();
+            if (!rawCode) {
+                setDiscountFeedback('Masukkan kode diskon terlebih dahulu.', true);
+                return;
+            }
+            if ((cartState.items || []).length === 0) {
+                setDiscountFeedback('Keranjang masih kosong.', true);
                 return;
             }
 
             isPaymentBusy = true;
-            renderProducts();
             renderCart();
 
             try {
-                const response = await fetch(urls.calculatePayment, {
+                const response = await fetch(urls.checkDiscount, {
                     method: 'POST',
                     headers: {
                         'Accept': 'application/json',
@@ -586,36 +659,52 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify({ paid_amount: getPaymentAmount() }),
+                    body: JSON.stringify({ discount_code: rawCode }),
                 });
-                const data = await response.json();
+                const result = await response.json();
 
                 if (!response.ok) {
-                    isPaymentCalculated = false;
-                    changeAmount.textContent = 'Belum dihitung';
-                    showPaymentAlert(data.message || 'Pembayaran belum dapat dihitung.');
+                    clearDiscountState(true);
+                    showPaymentAlert('');
+                    setDiscountFeedback(result.message || 'Kode diskon tidak valid.', true);
                     return;
                 }
 
-                isPaymentCalculated = true;
-                changeAmount.textContent = formatRupiah(data.change_amount);
+                const d = result.data;
+                discountState = {
+                    code: d.discount_code,
+                    name: d.discount_name || '',
+                    type: d.type,
+                    value: Number(d.value ?? 0),
+                    amount: Number(d.discount_amount ?? 0),
+                };
+                discountInput.value = d.discount_code;
+                removeDiscountBtn.classList.remove('hidden');
                 showPaymentAlert('');
+                setDiscountFeedback(
+                    `${result.message || 'Kode diskon diterapkan'} (${d.discount_name ? d.discount_name + ' · ' : ''}Potongan ${formatRupiah(d.discount_amount)})`,
+                    false
+                );
             } catch (error) {
-                isPaymentCalculated = false;
-                changeAmount.textContent = 'Belum dihitung';
-                showPaymentAlert('Terjadi kesalahan koneksi saat menghitung pembayaran.');
+                setDiscountFeedback('Terjadi kesalahan koneksi saat memeriksa kode diskon.', true);
             } finally {
                 isPaymentBusy = false;
-                renderProducts();
                 renderCart();
             }
         }
 
         async function submitCheckout(event) {
             event.preventDefault();
+            const { finalTotal } = getCartTotals();
+            const paid = getPaymentAmount();
 
-            if (!isPaymentCalculated) {
-                showPaymentAlert('Hitung kembalian terlebih dahulu sebelum menyelesaikan transaksi.');
+            if ((cartState.items || []).length === 0) {
+                showPaymentAlert('Keranjang masih kosong.');
+                return;
+            }
+
+            if (paid < finalTotal) {
+                showPaymentAlert('Nominal pembayaran kurang dari total setelah diskon.');
                 return;
             }
 
@@ -632,13 +721,14 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'X-Requested-With': 'XMLHttpRequest',
                     },
-                    body: JSON.stringify({ paid_amount: getPaymentAmount() }),
+                    body: JSON.stringify({
+                        paid_amount: paid,
+                        discount_code: discountState.code || null,
+                    }),
                 });
                 const result = await response.json();
 
                 if (!response.ok) {
-                    isPaymentCalculated = false;
-                    changeAmount.textContent = 'Belum dihitung';
                     showPaymentAlert(result.message || 'Transaksi tidak dapat diselesaikan.');
                     return;
                 }
@@ -646,21 +736,14 @@
                 const transaction = result.data;
                 for (const soldItem of transaction.items) {
                     const product = products.find((item) => Number(item.id) === Number(soldItem.product_id));
-                    if (product) {
-                        product.stock = Math.max(0, product.stock - Number(soldItem.quantity));
-                    }
+                    if (product) product.stock = Math.max(0, product.stock - Number(soldItem.quantity));
                 }
 
                 cartState = { items: [], total_items: 0, total_price: 0 };
-                isPaymentCalculated = false;
-                paymentInput.value = '';
-                changeAmount.textContent = formatRupiah(transaction.change_amount);
-                showPaymentAlert('');
+                resetPaymentState(true);
                 checkoutSuccess.textContent = `Transaksi ${transaction.transaction_code} berhasil disimpan. Kembalian ${formatRupiah(transaction.change_amount)}.`;
                 checkoutSuccess.classList.remove('hidden');
             } catch (error) {
-                isPaymentCalculated = false;
-                changeAmount.textContent = 'Belum dihitung';
                 showPaymentAlert('Terjadi kesalahan koneksi saat menyelesaikan transaksi.');
             } finally {
                 isPaymentBusy = false;
@@ -676,10 +759,7 @@
             img.src = noImage;
         }, true);
 
-        searchInput.addEventListener('input', (e) => {
-            searchQuery = e.target.value;
-            renderProducts();
-        });
+        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderProducts(); });
 
         categoryBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -704,56 +784,43 @@
             const incBtn = e.target.closest('[data-inc-id]');
             const decBtn = e.target.closest('[data-dec-id]');
             const remBtn = e.target.closest('[data-remove-id]');
-
-            if (incBtn) {
-                const pid = Number(incBtn.dataset.incId);
-                const curr = Number(incBtn.dataset.currentQty);
-                updateQuantity(pid, curr + 1);
-            }
-            if (decBtn) {
-                const pid = Number(decBtn.dataset.decId);
-                const curr = Number(decBtn.dataset.currentQty);
-                updateQuantity(pid, curr - 1);
-            }
-            if (remBtn) {
-                removeFromCart(Number(remBtn.dataset.removeId));
-            }
+            if (incBtn) updateQuantity(Number(incBtn.dataset.incId), Number(incBtn.dataset.currentQty) + 1);
+            if (decBtn) updateQuantity(Number(decBtn.dataset.decId), Number(decBtn.dataset.currentQty) - 1);
+            if (remBtn) removeFromCart(Number(remBtn.dataset.removeId));
         });
 
-        clearCartBtn.addEventListener('click', () => {
-            clearCart();
-        });
+        clearCartBtn.addEventListener('click', clearCart);
+        cartOpenBtn.addEventListener('click', () => cartDialog.showModal());
+        cartCloseBtn.addEventListener('click', () => cartDialog.close());
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cartDialog.open) cartDialog.close(); });
+        cartDialog.addEventListener('click', (e) => { if (e.target === cartDialog) cartDialog.close(); });
 
-        cartOpenBtn.addEventListener('click', () => {
-            cartDialog.showModal();
-        });
-
-        cartCloseBtn.addEventListener('click', () => {
-            cartDialog.close();
-        });
-
-        document.addEventListener('keydown', (event) => {
-            if (event.key === 'Escape' && cartDialog.open) {
-                cartDialog.close();
-            }
-        });
-
-        cartDialog.addEventListener('click', (event) => {
-            if (event.target === cartDialog) {
-                cartDialog.close();
-            }
-        });
-
-        calculatePaymentBtn.addEventListener('click', calculatePayment);
-
-        paymentInput.addEventListener('input', () => {
-            formatAmountInput(paymentInput);
-            isPaymentCalculated = false;
-            changeAmount.textContent = 'Belum dihitung';
+        applyDiscountBtn.addEventListener('click', applyDiscount);
+        removeDiscountBtn.addEventListener('click', () => {
+            clearDiscountState(false);
             showPaymentAlert('');
             renderCart();
         });
+        discountInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                applyDiscount();
+            }
+        });
+        discountInput.addEventListener('input', () => {
+            const normalized = discountInput.value.trim().toUpperCase();
+            if (discountState.code && normalized !== discountState.code) {
+                clearDiscountState(true);
+                showPaymentAlert('');
+                renderCart();
+            }
+        });
 
+        paymentInput.addEventListener('input', () => {
+            formatAmountInput(paymentInput);
+            showPaymentAlert('');
+            syncPaymentSummary();
+        });
         paymentForm.addEventListener('submit', submitCheckout);
 
         formatAmountInput(paymentInput);

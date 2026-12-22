@@ -239,10 +239,10 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const indexUrl = @json(route('transactions.index'));
+            const exportUrl = @json(route('transactions.export'));
             const detailUrlTpl = @json(route('transactions.show', ':id'));
 
             const searchInput = document.getElementById('filter-search');
@@ -549,6 +549,41 @@
                 openModal(detailModal);
             });
 
+            // Export Excel (.xlsx) menggunakan export server agar format dan filter sama.
+            exportBtn.addEventListener('click', async () => {
+                const params = new URLSearchParams(getFilters());
+                exportBtn.disabled = true;
+
+                try {
+                    const res = await fetch(`${exportUrl}?${params.toString()}`, {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    });
+
+                    if (!res.ok) {
+                        const payload = await res.json().catch(() => ({}));
+                        alert(payload.message || 'Gagal mengekspor data transaksi.');
+                        return;
+                    }
+
+                    const blob = await res.blob();
+                    const downloadUrl = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    const disposition = res.headers.get('Content-Disposition') || '';
+                    const fileNameMatch = disposition.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+                    const fileName = decodeURIComponent(fileNameMatch?.[1] || fileNameMatch?.[2] || 'Riwayat_Transaksi.xlsx');
+
+                    link.href = downloadUrl;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    URL.revokeObjectURL(downloadUrl);
+                } catch (error) {
+                    console.error(error);
+                    alert('Gagal mengunduh file Excel.');
+                } finally {
+                    exportBtn.disabled = false;
+                }
             // Export Excel (.xlsx) mengikuti filter aktif
             exportBtn.addEventListener('click', async () => {
                 const params = new URLSearchParams({

@@ -91,7 +91,7 @@
                         <input
                             type="search"
                             id="filter-search"
-                            placeholder="Kode TRX atau kasir..."
+                            placeholder="Kode TRX, kupon, atau kasir..."
                             class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] lg:w-56 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                         >
                     </div>
@@ -136,6 +136,7 @@
                             <th>Tanggal</th>
                             <th>Kasir</th>
                             <th class="text-center">Item</th>
+                            <th>Diskon</th>
                             <th class="text-end">Total</th>
                             <th class="text-end">Bayar</th>
                             <th class="text-end">Kembali</th>
@@ -202,13 +203,23 @@
                     <p class="border-b border-[#dbe3ec] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#53677d]">
                         Informasi Pembayaran
                     </p>
-                    <dl class="grid text-sm sm:grid-cols-3 sm:divide-x sm:divide-[#dbe3ec]">
-                        <div class="flex flex-col border-b border-[#dbe3ec] sm:border-b-0">
+                    <dl class="grid text-sm sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-[#dbe3ec]">
+                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
+                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal</dt>
+                            <dd id="detail-subtotal" class="flex-1 bg-white px-4 py-3 text-sm font-semibold text-[#20354a]">Rp 0</dd>
+                        </div>
+
+                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
+                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Diskon / Kupon</dt>
+                            <dd id="detail-discount" class="flex-1 bg-white px-4 py-3 text-sm font-semibold text-emerald-700">-</dd>
+                        </div>
+
+                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Total Transaksi</dt>
                             <dd id="detail-total" class="flex-1 bg-white px-4 py-3 text-base font-bold text-[#173653]">Rp 0</dd>
                         </div>
 
-                        <div class="flex flex-col border-b border-[#dbe3ec] sm:border-b-0">
+                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Dibayar</dt>
                             <dd id="detail-paid" class="flex-1 bg-white px-4 py-3 text-base font-semibold text-[#20354a]">Rp 0</dd>
                         </div>
@@ -390,6 +401,24 @@
                         className: 'text-center font-medium',
                     },
                     {
+                        data: 'discount_code',
+                        name: 'discount_code',
+                        defaultContent: '',
+                        render: (data, type, row) => {
+                            const amount = Number(row.discount_amount || 0);
+                            if (!data && amount <= 0) {
+                                return '<span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[#7c90a5]">Tidak pakai</span>';
+                            }
+                            const codeHtml = data
+                                ? `<span class="font-mono font-semibold">${esc(data)}</span>`
+                                : '<span class="font-semibold">Diskon</span>';
+                            const amtHtml = amount > 0
+                                ? ` <span class="text-[10px] text-emerald-800">(-${formatRupiah(amount)})</span>`
+                                : '';
+                            return `<span class="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">${codeHtml}${amtHtml}</span>`;
+                        },
+                    },
+                    {
                         data: 'total_amount',
                         name: 'total_amount',
                         className: 'text-end font-semibold text-[#173653]',
@@ -478,10 +507,28 @@
                 if (!res.ok) return;
 
                 const { data } = await res.json();
+                const discountCode = data.discount_code || null;
+                const discountAmount = Number(data.discount_amount || 0);
+                const subtotal = Number(data.subtotal_amount || data.total_amount || 0);
+
                 document.getElementById('detail-code').textContent = data.transaction_code;
                 document.getElementById('detail-date').textContent = data.transaction_date;
                 document.getElementById('detail-cashier').textContent = data.cashier_name || '-';
                 document.getElementById('detail-items-count').textContent = `${data.total_items} item`;
+                document.getElementById('detail-subtotal').textContent = formatRupiah(subtotal);
+
+                const discountEl = document.getElementById('detail-discount');
+                if (discountCode || discountAmount > 0) {
+                    const labelCode = discountCode ? `${discountCode}` : 'Diskon';
+                    discountEl.textContent = discountAmount > 0
+                        ? `${labelCode} (-${formatRupiah(discountAmount)})`
+                        : labelCode;
+                    discountEl.className = 'flex-1 bg-white px-4 py-3 text-sm font-semibold text-emerald-700';
+                } else {
+                    discountEl.textContent = 'Tidak pakai diskon';
+                    discountEl.className = 'flex-1 bg-white px-4 py-3 text-sm font-medium text-[#7c90a5]';
+                }
+
                 document.getElementById('detail-total').textContent = formatRupiah(data.total_amount);
                 document.getElementById('detail-paid').textContent = formatRupiah(data.paid_amount);
                 document.getElementById('detail-change').textContent = formatRupiah(data.change_amount);
@@ -537,6 +584,43 @@
                 } finally {
                     exportBtn.disabled = false;
                 }
+            // Export Excel (.xlsx) mengikuti filter aktif
+            exportBtn.addEventListener('click', async () => {
+                const params = new URLSearchParams({
+                    export: '1',
+                    ...getFilters(),
+                });
+
+                const res = await fetch(`${indexUrl}?${params.toString()}`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                const payload = await res.json().catch(() => ({}));
+
+                if (!res.ok) {
+                    alert(payload.message || 'Gagal mengekspor data transaksi.');
+                    return;
+                }
+
+                const sheetData = (payload.rows || []).map((r, idx) => ({
+                    No: idx + 1,
+                    'Kode Transaksi': r.transaction_code,
+                    Tanggal: r.transaction_date,
+                    Kasir: r.cashier_name,
+                    'Total Item': r.total_items,
+                    'Pakai Diskon': r.discount_status || 'Tidak',
+                    Kupon: r.discount_code || '-',
+                    'Potongan Diskon (Rp)': r.discount_amount ?? 0,
+                    'Total (Rp)': r.total_amount,
+                    'Bayar (Rp)': r.paid_amount,
+                    'Kembali (Rp)': r.change_amount,
+                }));
+
+                const wb = XLSX.utils.book_new();
+                const ws = XLSX.utils.json_to_sheet(sheetData);
+                XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Transaksi');
+
+                const stamp = new Date().toISOString().slice(0, 10);
+                XLSX.writeFile(wb, `riwayat-transaksi-${stamp}.xlsx`);
             });
         });
     </script>

@@ -306,9 +306,16 @@
                         data: 'stock',
                         name: 'stock',
                         className: 'text-center',
-                        render: (data) => Number(data) <= 5
-                            ? `<span class="inline-block rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">${esc(data)} (Menipis)</span>`
-                            : `<span class="font-medium text-[#20354a]">${esc(data)}</span>`
+                        render: (data) => {
+                            const stock = Number(data);
+                            if (stock <= 0) {
+                                return `<span class="inline-block rounded border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">Habis</span>`;
+                            }
+                            if (stock <= 5) {
+                                return `<span class="inline-block rounded border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800">${esc(stock)} (Menipis)</span>`;
+                            }
+                            return `<span class="font-medium text-[#20354a]">${esc(stock)}</span>`;
+                        },
                     },
                     {
                         data: null,

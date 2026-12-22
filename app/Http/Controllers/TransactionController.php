@@ -149,6 +149,9 @@ class TransactionController extends Controller
                     'paid_amount'      => (float) $transaction->paid_amount,
                     'change_amount'    => (float) $transaction->change_amount,
                     'items'            => $items,
+                    'discount_code'   => $transaction->discount_code,
+                    'subtotal_amount' => (float) $transaction->subtotal_amount,
+                    'discount_amount' => (float) $transaction->discount_amount,
                 ],
             ]);
         }

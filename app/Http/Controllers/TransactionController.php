@@ -46,7 +46,6 @@ class TransactionController extends Controller
                 ->when(! empty($customSearch), function ($q) use ($customSearch) {
                     $q->where(function ($sub) use ($customSearch) {
                         $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
-                            ->orWhere('transactions.discount_code', 'like', "%{$customSearch}%")
                             ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$customSearch}%"));
                     });
                 });
@@ -86,12 +85,10 @@ class TransactionController extends Controller
 
             return DataTables::of($tableQuery)
                 ->addColumn('cashier_name', fn ($row) => $row->user?->username ?? '-')
-                ->addColumn('discount_status', fn ($row) => !empty($row->discount_code) || (float) $row->discount_amount > 0 ? 'Ya' : 'Tidak')
                 ->orderColumn('cashier_name', function ($query, $order) {
                     $query->leftJoin('users', 'users.id', '=', 'transactions.user_id')
                         ->orderBy('users.username', $order);
                 })
-                ->orderColumn('discount_code', 'transactions.discount_code $1')
                 ->editColumn('transaction_date', fn ($row) => $row->transaction_date?->format('d M Y H:i') ?? '-')
                 ->filterColumn('cashier_name', function ($query, $keyword) {
                     $query->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$keyword}%"));
@@ -126,15 +123,15 @@ class TransactionController extends Controller
                     'id' => $transaction->id,
                     'transaction_code' => $transaction->transaction_code,
                     'transaction_date' => $transaction->transaction_date?->format('d M Y H:i') ?? '-',
-                    'cashier_name'     => $transaction->user?->username ?? '-',
-                    'total_items'      => (int) $transaction->details->sum('quantity'),
-                    'total_amount'     => (float) $transaction->total_amount,
-                    'paid_amount'      => (float) $transaction->paid_amount,
-                    'change_amount'    => (float) $transaction->change_amount,
-                    'items'            => $items,
-                    'discount_code'    => $transaction->discount_code,
-                    'subtotal_amount'  => (float) $transaction->subtotal_amount,
-                    'discount_amount'  => (float) $transaction->discount_amount,
+                    'cashier_name' => $transaction->user?->username ?? '-',
+                    'total_items' => (int) $transaction->details->sum('quantity'),
+                    'total_amount' => (float) $transaction->total_amount,
+                    'paid_amount' => (float) $transaction->paid_amount,
+                    'change_amount' => (float) $transaction->change_amount,
+                    'items' => $items,
+                    'discount_code' => $transaction->discount_code,
+                    'subtotal_amount' => (float) $transaction->subtotal_amount,
+                    'discount_amount' => (float) $transaction->discount_amount,
                 ],
             ]);
         }
@@ -172,54 +169,6 @@ class TransactionController extends Controller
                 $q->where(function ($sub) use ($customSearch) {
                     $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
                         ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$customSearch}%"));
-        $query = Transaction::with('user')
-            ->withSum('details as total_items', 'quantity');
-
-        if (!empty($validated['date_from'])) {
-            $query->where('transaction_date', '>=', Carbon::parse($validated['date_from'])->startOfDay());
-        }
-
-        if (!empty($validated['date_to'])) {
-            $query->where('transaction_date', '<=', Carbon::parse($validated['date_to'])->endOfDay());
-        }
-
-        if (!empty($validated['transaction_code'])) {
-            $query->where('transaction_code', 'like', '%' . $validated['transaction_code'] . '%');
-        }
-
-        $fileName = 'riwayat-transaksi-' . now()->format('Ymd-His') . '.csv';
-
-        return response()->streamDownload(function () use ($query) {
-            $handle = fopen('php://output', 'w');
-            fwrite($handle, "\xEF\xBB\xBF");
-
-            fputcsv($handle, [
-                'No', 'Kode Transaksi', 'Tanggal Transaksi', 'Kasir',
-                'Total Item', 'Pakai Diskon', 'Kupon', 'Potongan Diskon',
-                'Total Transaksi', 'Nominal Bayar', 'Kembalian',
-            ], ';', '"', '');
-
-            $rowNumber = 0;
-
-            $query->orderBy('transaction_date', 'desc')
-                ->orderBy('id', 'desc')
-                ->chunk(500, function ($transactions) use ($handle, &$rowNumber) {
-                    foreach ($transactions as $transaction) {
-                        $usesDiscount = !empty($transaction->discount_code) || (float) $transaction->discount_amount > 0;
-                        fputcsv($handle, [
-                            ++$rowNumber,
-                            $transaction->transaction_code,
-                            $transaction->transaction_date?->format('d/m/Y H:i') ?? '-',
-                            $transaction->user?->username ?? '-',
-                            (int) ($transaction->total_items ?? 0),
-                            $usesDiscount ? 'Ya' : 'Tidak',
-                            $transaction->discount_code ?: '-',
-                            (float) ($transaction->discount_amount ?? 0),
-                            (float) $transaction->total_amount,
-                            (float) $transaction->paid_amount,
-                            (float) $transaction->change_amount,
-                        ], ';', '"', '');
-                    }
                 });
             })
             ->orderByDesc('transactions.transaction_date')

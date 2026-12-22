@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CashierController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\CashierController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\DiscountController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -22,6 +24,19 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
+
+    // Transaction History
+    Route::prefix('transactions')->name('transactions.')->group(function () {
+        Route::get('/', [TransactionController::class, 'index'])->name('index');
+        Route::get('/export', [TransactionController::class, 'export'])->name('export');
+        Route::get('/{transaction}', [TransactionController::class, 'show'])->name('show');
+    });
+
+    // Sales Report
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
+    });
 
     // Cashier
     Route::prefix('cashier')->name('cashier.')->group(function () {
@@ -40,5 +55,14 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::prefix('transactions')->name('transactions.')->group(function () {
         Route::get('/', [TransactionController::class, 'index'])->name('index');
         Route::get('/{transaction}', [TransactionController::class, 'show'])->name('show');
+    });
+
+    // Discount
+    Route::prefix('discounts')->name('discounts.')->group(function () {
+        Route::get('/', [DiscountController::class, 'index'])->name('index');
+        Route::post('/', [DiscountController::class, 'store'])->name('store');
+        Route::put('/{discount}', [DiscountController::class, 'update'])->name('update');
+        Route::delete('/{discount}', [DiscountController::class, 'destroy'])->name('destroy');
+        Route::post('/apply', [TransactionController::class, 'applyDiscount'])->name('apply');
     });
 });

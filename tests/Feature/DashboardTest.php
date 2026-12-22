@@ -129,7 +129,7 @@ class DashboardTest extends TestCase
             ->assertSeeText('Belum tersedia')
             ->assertSeeText('Data transaksi belum lengkap')
             ->assertSeeText('Grafik belum tersedia')
-            ->assertDontSee('id="sales-overview"', false);
+            ->assertSee('id="sales-overview-empty"', false);
     }
 
     public function test_dashboard_handles_a_missing_transactions_table(): void
@@ -173,6 +173,142 @@ class DashboardTest extends TestCase
                 && $chart['totals'] === array_fill(0, 7, 0.0))
             ->assertSeeText('Belum ada transaksi')
             ->assertSeeText('Grafik belum tersedia');
+    }
+
+    public function test_dashboard_filters_sales_transactions_chart_and_recent_activity_by_date_and_product(): void
+    {
+        $this->travelTo('2026-12-14 12:00:00');
+
+        $user = User::factory()->create();
+        $timestamp = now();
+        $categoryId = DB::table('categories')->insertGetId([
+            'name' => 'Kategori Filter',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+        $selectedProductId = DB::table('products')->insertGetId([
+            'product_code' => 'PRD-FILTER-001',
+            'category_id' => $categoryId,
+            'product_name' => 'Produk Filter',
+            'price' => 10000,
+            'stock' => 10,
+            'description' => null,
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+        $otherProductId = DB::table('products')->insertGetId([
+            'product_code' => 'PRD-FILTER-002',
+            'category_id' => $categoryId,
+            'product_name' => 'Produk Lain',
+            'price' => 10000,
+            'stock' => 10,
+            'description' => null,
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+
+        $transactionRecords = [
+            ['TRX-FILTER-001', $timestamp, 12000, $selectedProductId, 3000],
+            ['TRX-FILTER-001', $timestamp, 12000, $otherProductId, 9000],
+            ['TRX-FILTER-002', $timestamp, 4000, $otherProductId, 4000],
+            ['TRX-FILTER-003', $timestamp->copy()->subDay(), 5000, $selectedProductId, 5000],
+        ];
+
+        foreach ($transactionRecords as [$transactionCode, $transactionDate, $totalAmount, $productId, $subtotal]) {
+            $transactionId = DB::table('transactions')->where('transaction_code', $transactionCode)->value('id');
+
+            if ($transactionId === null) {
+                $transactionId = DB::table('transactions')->insertGetId([
+                    'transaction_code' => $transactionCode,
+                    'user_id' => $user->id,
+                    'transaction_date' => $transactionDate,
+                    'total_amount' => $totalAmount,
+                    'paid_amount' => $totalAmount,
+                    'change_amount' => 0,
+                    'created_at' => $transactionDate,
+                    'updated_at' => $transactionDate,
+                ]);
+            }
+
+            DB::table('transaction_details')->insert([
+                'transaction_id' => $transactionId,
+                'product_id' => $productId,
+                'quantity' => 1,
+                'price' => $subtotal,
+                'subtotal' => $subtotal,
+                'created_at' => $transactionDate,
+                'updated_at' => $transactionDate,
+            ]);
+        }
+
+        $response = $this->actingAs($user)->get(route('dashboard', [
+            'date_from' => '2026-12-14',
+            'date_to' => '2026-12-14',
+            'product_id' => $selectedProductId,
+        ]));
+
+        $response->assertOk()
+            ->assertViewHas('metrics', fn (array $metrics): bool => $metrics['totalTransactions'] === 1
+                && $metrics['totalSales'] === 3000.0)
+            ->assertViewHas('salesOverview', fn (array $chart): bool => count($chart['labels']) === 1
+                && $chart['totals'] === [3000.0])
+            ->assertViewHas('recentTransactions', fn ($transactions): bool => $transactions->pluck('transaction_code')->all() === [
+                'TRX-FILTER-001',
+            ] && (float) $transactions->first()->total_amount === 3000.0)
+            ->assertSee('name="date_from"', false)
+            ->assertSee('name="date_to"', false)
+            ->assertSeeText('Dari Tanggal:')
+            ->assertSeeText('Sampai Tanggal:')
+            ->assertDontSee('id="date-filter-button"', false)
+            ->assertSee('value="2026-12-14"', false)
+            ->assertSee('value="'.$selectedProductId.'" selected', false)
+            ->assertSeeText('Produk Filter')
+            ->assertDontSeeText('TRX-FILTER-002')
+            ->assertDontSeeText('TRX-FILTER-003');
+
+        $this->actingAs($user)
+            ->getJson(route('dashboard', [
+                'date_from' => '2026-12-13',
+                'date_to' => '2026-12-14',
+                'product_id' => $selectedProductId,
+            ]))
+            ->assertOk()
+            ->assertJsonPath('metrics.totalTransactions', 2)
+            ->assertJsonPath('metrics.totalSales', 8000)
+            ->assertJsonPath('selectedProductName', 'Produk Filter')
+            ->assertJsonPath('filters.date_from', '2026-12-13')
+            ->assertJsonPath('filters.date_to', '2026-12-14')
+            ->assertJsonPath('salesOverview.totals', [5000, 3000])
+            ->assertJsonPath('recentTransactions.0.transaction_code', 'TRX-FILTER-001')
+            ->assertJsonPath('recentTransactions.0.total_amount', 3000);
+    }
+
+    public function test_dashboard_rejects_invalid_filter_values(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('dashboard'))
+            ->get(route('dashboard', [
+                'date_from' => 'not-a-date',
+                'product_id' => 999,
+            ]))
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHasErrors(['date_from', 'product_id']);
+    }
+
+    public function test_dashboard_rejects_a_date_range_with_end_before_start(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('dashboard'))
+            ->get(route('dashboard', [
+                'date_from' => '2026-12-14',
+                'date_to' => '2026-12-13',
+            ]))
+            ->assertRedirect(route('dashboard'))
+            ->assertSessionHasErrors('date_to');
     }
 
     public function test_guest_is_redirected_to_login_from_dashboard(): void

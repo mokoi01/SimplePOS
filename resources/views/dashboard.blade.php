@@ -13,49 +13,25 @@
                 <p class="mt-1 text-sm text-[#53677d]">Pantau penjualan, transaksi, dan persediaan toko.</p>
             </div>
 
-            <div class="w-full sm:w-auto">
+            <form id="dashboard-filters" method="GET" action="{{ route('dashboard') }}" class="w-full sm:w-auto">
                 <div class="mb-2 flex items-center gap-2 sm:justify-end">
                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-filter text-[#53677d]">
                         <path d="M3 6h18" />
                         <path d="M7 12h10" />
                         <path d="M10 18h4" />
                     </svg>
-                    <p class="text-xs font-semibold text-[#53677d]">Filter per:</p>
+                    <p id="dashboard-filter-note" class="text-xs font-semibold text-[#53677d]">Filter per:</p>
                 </div>
 
-                <div class="flex gap-2">
-                    <div id="date-filter-container" class="relative">
-                        <button
-                            id="date-filter-button"
-                            type="button"
-                            aria-label="Filter tanggal"
-                            aria-controls="date-filter-panel"
-                            aria-describedby="dashboard-filter-note"
-                            aria-expanded="false"
-                            class="inline-flex min-h-11 items-center justify-between gap-3 rounded-md border border-[#cbd7e3] bg-white px-3 text-xs font-medium text-[#53677d] transition-colors hover:bg-[#f3f7fb] active:bg-[#e9f1f9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
-                        >
-                            <span class="inline-flex items-center gap-2">
-                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days">
-                                    <path d="M8 2v4" />
-                                    <path d="M16 2v4" />
-                                    <rect width="18" height="18" x="3" y="4" rx="2" />
-                                    <path d="M3 10h18" />
-                                    <path d="M8 14h.01" />
-                                    <path d="M12 14h.01" />
-                                    <path d="M16 14h.01" />
-                                    <path d="M8 18h.01" />
-                                    <path d="M12 18h.01" />
-                                    <path d="M16 18h.01" />
-                                </svg>
-                                <span id="date-filter-label">Tanggal</span>
-                            </span>
-                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down">
-                                <path d="m6 9 6 6 6-6" />
-                            </svg>
-                        </button>
-                        <div id="date-filter-panel" hidden role="group" aria-labelledby="date-filter-button" class="absolute left-0 top-full z-30 mt-2 w-64 rounded-md border border-[#dbe3ec] bg-white p-3 shadow-sm sm:left-auto sm:right-0">
-                            <label for="date-filter-input" class="mb-2 block text-xs font-medium text-[#344d65]">Pilih tanggal</label>
-                            <input id="date-filter-input" type="date" class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                <div class="flex flex-wrap items-end gap-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="date-filter-from" class="mb-1 block text-xs font-semibold text-[#344d65]">Dari Tanggal:</label>
+                            <input id="date-filter-from" name="date_from" type="date" value="{{ old('date_from', $filters['date_from']) }}" @disabled(! $dateFilterAvailable) aria-describedby="dashboard-filter-note" class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8] sm:w-44">
+                        </div>
+                        <div>
+                            <label for="date-filter-to" class="mb-1 block text-xs font-semibold text-[#344d65]">Sampai Tanggal:</label>
+                            <input id="date-filter-to" name="date_to" type="date" value="{{ old('date_to', $filters['date_to']) }}" @disabled(! $dateFilterAvailable) aria-describedby="dashboard-filter-note" class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8] sm:w-44">
                         </div>
                     </div>
 
@@ -76,31 +52,57 @@
                                     <polyline points="3.29 7 12 12 20.71 7" />
                                     <path d="m7.5 4.27 9 5.15" />
                                 </svg>
-                                Produk
+                                <span id="product-filter-label">{{ $selectedProduct->product_name ?? 'Produk' }}</span>
                             </span>
                             <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down">
                                 <path d="m6 9 6 6 6-6" />
                             </svg>
                         </button>
-                        <div id="product-filter-panel" hidden role="group" aria-labelledby="product-filter-button" class="absolute right-0 top-full z-30 mt-2 w-56 rounded-md border border-[#dbe3ec] bg-white p-4 shadow-sm">
-                            <p class="text-xs font-medium text-[#344d65]">Belum ada produk tersedia.</p>
+                        <div id="product-filter-panel" hidden role="group" aria-labelledby="product-filter-button" class="absolute right-0 top-full z-30 mt-2 w-64 rounded-md border border-[#dbe3ec] bg-white p-4 shadow-sm">
+                            @if ($productFilterAvailable)
+                                <label for="product-filter-input" class="mb-2 block text-xs font-medium text-[#344d65]">Pilih produk</label>
+                                <select id="product-filter-input" name="product_id" class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]">
+                                    <option value="">Semua produk</option>
+                                    @foreach ($products as $product)
+                                        <option value="{{ $product->id }}" @selected((string) old('product_id', $filters['product_id']) === (string) $product->id)>
+                                            {{ $product->product_code ?? '' }}{{ $product->product_code ? ' - ' : '' }}{{ $product->product_name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <p class="text-xs font-medium text-[#344d65]">Filter produk belum tersedia.</p>
+                            @endif
                         </div>
                     </div>
+                    <button id="dashboard-filter-reset" type="button" @class([
+                        'inline-flex min-h-11 items-center rounded-md border border-[#cbd7e3] bg-white px-3 text-xs font-medium text-[#53677d] transition-colors hover:bg-[#f3f7fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]',
+                        'hidden' => ! $hasActiveFilters,
+                    ])>Reset</button>
                 </div>
-            </div>
+                <p id="dashboard-filter-error" role="alert" hidden class="mt-2 text-xs text-red-700"></p>
+                @error('date_from')
+                    <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                @enderror
+                @error('date_to')
+                    <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                @enderror
+                @error('product_id')
+                    <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                @enderror
+            </form>
         </section>
 
         <section class="grid gap-4 lg:grid-cols-[minmax(280px,1.15fr)_minmax(0,1.85fr)]" aria-label="Metrik toko">
             <article class="flex min-h-44 flex-col justify-between rounded-lg bg-[#163a63] p-5 text-white sm:p-6">
-                <p class="text-sm font-medium text-[#d0deec]">Total Sales</p>
+                <p class="text-sm font-medium text-[#d0deec]">{{ $selectedProduct ? 'Penjualan Produk' : 'Total Sales' }}</p>
                 @if ($metrics['totalSales'] !== null)
-                    <p class="mt-5 text-[34px] font-semibold leading-none tracking-[-0.04em] sm:text-[40px]">
+                    <p id="dashboard-total-sales" class="mt-5 text-[34px] font-semibold leading-none tracking-[-0.04em] sm:text-[40px]">
                         Rp {{ number_format((float) $metrics['totalSales'], 0, ',', '.') }}
                     </p>
                 @else
-                    <p class="mt-5 text-xl font-semibold text-[#d0deec]">Belum tersedia</p>
+                    <p id="dashboard-total-sales" class="mt-5 text-xl font-semibold text-[#d0deec]">Belum tersedia</p>
                 @endif
-                <p class="mt-3 text-xs text-[#d0deec]">Akumulasi dari transaksi tersimpan</p>
+                <p class="mt-3 text-xs text-[#d0deec]">{{ $hasActiveFilters ? 'Sesuai filter penjualan aktif' : 'Akumulasi dari transaksi tersimpan' }}</p>
             </article>
 
             <div class="grid gap-3 sm:grid-cols-3">
@@ -114,7 +116,7 @@
 
                 <article class="rounded-lg border border-[#dbe3ec] bg-white p-5">
                     <p class="text-xs font-medium text-[#53677d]">Total Transactions</p>
-                    <p class="mt-4 text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#203e5b]">
+                    <p id="dashboard-total-transactions" class="mt-4 text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#203e5b]">
                         {{ $metrics['totalTransactions'] !== null ? number_format($metrics['totalTransactions'], 0, ',', '.') : 'Belum tersedia' }}
                     </p>
                     <p class="mt-2 text-xs text-[#53677d]">Transaksi tersimpan</p>
@@ -135,29 +137,29 @@
                 <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                     <div>
                         <h2 class="text-[15px] font-semibold text-[#263e56]">Sales Overview</h2>
-                        <p class="mt-1 text-xs text-[#53677d]">Penjualan selama 7 hari terakhir</p>
+                        <p id="sales-overview-period" class="mt-1 text-xs text-[#53677d]">{{ $hasActiveFilters && ($filters['date_from'] || $filters['date_to']) ? 'Penjualan sesuai rentang tanggal' : 'Penjualan selama 7 hari terakhir' }}</p>
                     </div>
                     <span class="text-xs text-[#53677d]">Rupiah</span>
                 </div>
 
                 <div class="p-5 sm:p-6">
-                    @if ($hasSalesOverview)
-                        <div class="relative h-64 sm:h-72">
-                            <canvas
-                                id="sales-overview"
-                                data-chart="{{ json_encode($salesOverview, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
-                                role="img"
-                                aria-label="Grafik penjualan tujuh hari terakhir"
-                            ></canvas>
-                        </div>
-                    @else
-                        <div class="flex min-h-64 flex-col justify-center rounded-md bg-[#f7f9fc] px-5 py-8">
-                            <p class="text-sm font-semibold text-[#344d65]">Grafik belum tersedia</p>
-                            <p class="mt-1.5 max-w-lg text-xs leading-5 text-[#53677d]">
-                                belum ada transaksi
-                            </p>
-                        </div>
-                    @endif
+                    <div id="sales-overview-chart-container" @class(['relative h-64 sm:h-72', 'hidden' => ! $hasSalesOverview])>
+                        <canvas
+                            id="sales-overview"
+                            data-chart="{{ json_encode($salesOverview, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) }}"
+                            role="img"
+                            aria-label="Grafik penjualan"
+                        ></canvas>
+                    </div>
+                    <div id="sales-overview-empty" @class([
+                        'flex min-h-64 flex-col justify-center rounded-md bg-[#f7f9fc] px-5 py-8',
+                        'hidden' => $hasSalesOverview,
+                    ])>
+                        <p class="text-sm font-semibold text-[#344d65]">Grafik belum tersedia</p>
+                        <p id="sales-overview-empty-message" class="mt-1.5 max-w-lg text-xs leading-5 text-[#53677d]">
+                            {{ $hasActiveFilters ? 'tidak ada transaksi yang sesuai filter' : 'belum ada transaksi' }}
+                        </p>
+                    </div>
                 </div>
             </article>
 
@@ -167,8 +169,7 @@
                     <p class="mt-1 text-xs text-[#53677d]">Lima transaksi terakhir</p>
                 </div>
 
-                @if ($recentTransactions->isNotEmpty())
-                    <div class="overflow-x-auto">
+                <div id="recent-transactions-table-container" @class(['overflow-x-auto', 'hidden' => $recentTransactions->isEmpty()])>
                         <table class="w-full min-w-[360px] text-left">
                             <caption class="sr-only">Lima transaksi terbaru</caption>
                             <thead class="bg-[#f7f9fc] text-[11px] font-semibold text-[#53677d]">
@@ -178,7 +179,7 @@
                                     <th scope="col" class="px-5 py-3 text-right sm:px-6">Total</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-[#e7edf3] text-xs">
+                            <tbody id="recent-transactions-body" class="divide-y divide-[#e7edf3] text-xs">
                                 @foreach ($recentTransactions as $transaction)
                                     <tr>
                                         <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6">{{ $transaction->transaction_code ?? '#'.$transaction->id }}</td>
@@ -192,17 +193,18 @@
                                 @endforeach
                             </tbody>
                         </table>
+                </div>
+                <div id="recent-transactions-empty" @class([
+                    'px-5 py-10 text-center sm:px-6',
+                    'hidden' => $recentTransactions->isNotEmpty(),
+                ])>
+                    <p id="recent-transactions-empty-title" class="text-sm font-semibold text-[#344d65]">
+                        {{ $metrics['totalTransactions'] === null
+                            ? 'Tabel transaksi belum tersedia'
+                            : ($hasTransactionData ? ($hasActiveFilters ? 'Tidak ada transaksi yang sesuai filter' : 'Belum ada transaksi') : 'Data transaksi belum lengkap') }}
+                    </p>
+                    <p class="mt-1.5 text-xs leading-5 text-[#53677d]">Transaksi yang tersimpan akan muncul di sini.</p>
                     </div>
-                @else
-                    <div class="px-5 py-10 text-center sm:px-6">
-                        <p class="text-sm font-semibold text-[#344d65]">
-                            {{ $metrics['totalTransactions'] === null
-                                ? 'Tabel transaksi belum tersedia'
-                                : ($hasTransactionData ? 'Belum ada transaksi' : 'Data transaksi belum lengkap') }}
-                        </p>
-                        <p class="mt-1.5 text-xs leading-5 text-[#53677d]">Transaksi yang tersimpan akan muncul di sini.</p>
-                    </div>
-                @endif
             </article>
         </section>
     </div>

@@ -165,6 +165,29 @@
                         <span data-sidebar-label>Riwayat Transaksi</span>
                     </span>
                 </a>
+
+                <a
+                    href="{{ route('discounts.index') }}"
+                    @if (request()->routeIs('discounts.*')) aria-current="page" @endif
+                    aria-label="Discount"
+                    title="Discount"
+                    class="{{ \Illuminate\Support\Arr::toCssClasses([
+                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('discounts.*'),
+                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('discounts.*'),
+                    ]) }}"
+                >
+                    <span class="flex items-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ticket-percent preview-icon"><path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 9h.01"/><path d="m15 9-6 6"/><path d="M15 15h.01"/></svg>
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                            <path d="M3 3v5h5" />
+                            <path d="M12 7v5l4 2" />
+                        </svg>
+                        <span data-sidebar-label>Discount</span>
+                    </span>
+                </a>
+
+
             </nav>
 
             <div class="flex-1"></div>

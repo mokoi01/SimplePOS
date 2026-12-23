@@ -473,6 +473,7 @@ class CashierController extends Controller
                     'paid_amount'      => (float) $transaction->paid_amount,
                     'change_amount'    => (float) $transaction->change_amount,
                     'items'            => $responseItems,
+                    'receipt_url'      => route('transactions.receipt', $transaction->id),
                 ],
             ], 201);
         } catch (\Throwable $e) {

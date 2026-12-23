@@ -132,6 +132,7 @@ class TransactionController extends Controller
                     'discount_code' => $transaction->discount_code,
                     'subtotal_amount' => (float) $transaction->subtotal_amount,
                     'discount_amount' => (float) $transaction->discount_amount,
+                    'receipt_url' => route('transactions.receipt', $transaction->id),
                 ],
             ]);
         }
@@ -182,5 +183,13 @@ class TransactionController extends Controller
             $fileName,
             ExcelWriter::XLSX
         );
+    }
+
+    // Menampilkan halaman struk belanja ukuran 57mm siap cetak
+    public function receipt(Transaction $transaction)
+    {
+        $transaction->load(['user', 'details.product']);
+
+        return view('transactions.receipt', compact('transaction'));
     }
 }

@@ -1,4 +1,6 @@
 import Chart from 'chart.js/auto';
+import DataTable from 'datatables.net-bs5';
+import 'datatables.net-bs5/css/dataTables.bootstrap5.css';
 
 const salesOverviewCanvas = document.querySelector('#sales-overview');
 const salesOverviewChartContainer = document.querySelector('#sales-overview-chart-container');
@@ -8,6 +10,10 @@ let dashboardSalesChart = null;
 
 function formatDashboardRupiah(value) {
     return `Rp ${Number(value || 0).toLocaleString('id-ID')}`;
+}
+
+function formatDashboardTransactionAmount(value) {
+    return `Rp ${Math.round(Number(value || 0)).toLocaleString('id-ID')}`;
 }
 
 function renderDashboardSalesOverview(salesOverview, hasSalesOverview) {
@@ -117,6 +123,36 @@ const recentTransactionsBody = document.querySelector('#recent-transactions-body
 const recentTransactionsEmpty = document.querySelector('#recent-transactions-empty');
 const recentTransactionsEmptyTitle = document.querySelector('#recent-transactions-empty-title');
 
+const dashboardTableLanguage = {
+    search: 'Cari:',
+    lengthMenu: 'Tampilkan _MENU_ data',
+    info: 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+    infoEmpty: 'Tidak ada data',
+    zeroRecords: 'Data tidak ditemukan',
+    emptyTable: 'Belum ada data',
+    paginate: { first: 'Awal', last: 'Akhir', next: 'Berikutnya', previous: 'Sebelumnya' },
+};
+
+const recapTableElement = document.querySelector('#daily-recap-table');
+const recentTableElement = document.querySelector('#recent-transactions-table');
+if (recapTableElement) {
+    window.dashboardRecapTable = new DataTable(recapTableElement, {
+        pageLength: 10,
+        lengthMenu: [5, 10, 25, 50],
+        order: [[0, 'desc']],
+        language: dashboardTableLanguage,
+    });
+}
+if (recentTableElement) {
+    window.dashboardRecentTable = new DataTable(recentTableElement, {
+        paging: false,
+        searching: false,
+        info: false,
+        ordering: false,
+        language: dashboardTableLanguage,
+    });
+}
+
 function renderDashboardTransactions(transactions, hasTransactionData, hasActiveFilters) {
     if (
         !(recentTransactionsTableContainer instanceof HTMLDivElement)
@@ -127,9 +163,21 @@ function renderDashboardTransactions(transactions, hasTransactionData, hasActive
         return;
     }
 
-    recentTransactionsBody.replaceChildren();
+    const recentTable = window.dashboardRecentTable;
+    if (recentTable) {
+        recentTable.clear();
+    } else {
+        recentTransactionsBody.replaceChildren();
+    }
 
-    transactions.forEach((transaction) => {
+    const rows = transactions.map((transaction) => {
+        if (recentTable) {
+            return [
+                transaction.transaction_code || `#${transaction.id}`,
+                transaction.transaction_date,
+                formatDashboardTransactionAmount(transaction.total_amount),
+            ];
+        }
         const row = document.createElement('tr');
         const code = document.createElement('td');
         const date = document.createElement('td');
@@ -144,7 +192,12 @@ function renderDashboardTransactions(transactions, hasTransactionData, hasActive
 
         row.append(code, date, total);
         recentTransactionsBody.append(row);
+        return null;
     });
+
+    if (recentTable) {
+        recentTable.rows.add(rows).draw();
+    }
 
     const hasTransactions = transactions.length > 0;
     recentTransactionsTableContainer.classList.toggle('hidden', !hasTransactions);
@@ -152,6 +205,20 @@ function renderDashboardTransactions(transactions, hasTransactionData, hasActive
     recentTransactionsEmptyTitle.textContent = !hasTransactionData
         ? 'Data transaksi belum lengkap'
         : (hasActiveFilters ? 'Tidak ada transaksi yang sesuai filter' : 'Belum ada transaksi');
+}
+
+function renderDashboardRecap(rows) {
+    const recapTable = window.dashboardRecapTable;
+    if (!recapTable) return;
+
+    recapTable.clear();
+    recapTable.rows.add((rows || []).map((row) => [
+        row.date ? new Date(`${row.date}T00:00:00`).toLocaleDateString('id-ID') : '-',
+        Number(row.transactions_count || 0).toLocaleString('id-ID'),
+        Number(row.products_sold || 0).toLocaleString('id-ID'),
+        formatDashboardRupiah(Math.round(Number(row.avg_transaction || 0))),
+        formatDashboardRupiah(row.total_sales),
+    ])).draw();
 }
 
 function updateDashboard(data) {
@@ -232,6 +299,7 @@ function updateDashboard(data) {
     }
 
     renderDashboardSalesOverview(data.salesOverview, data.hasSalesOverview);
+    renderDashboardRecap(data.dailyRecap);
     renderDashboardTransactions(data.recentTransactions, data.hasTransactionData, data.hasActiveFilters);
 }
 

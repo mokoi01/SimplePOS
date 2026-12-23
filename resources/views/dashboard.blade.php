@@ -1,7 +1,29 @@
 @extends('layouts.app')
 
-@section('title', 'Dasbor | SimplePOS')
-@section('page-heading', 'Dasbor')
+@section('title', 'Dashboard | SimplePOS')
+@section('page-heading', 'Dashboard')
+
+@push('styles')
+    @include('partials.datatable-styles')
+    <style>
+        .simplepos-dt-wrap .dt-layout-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+        .simplepos-dt-wrap .dt-layout-row:first-child { margin-bottom: 1rem; }
+        .simplepos-dt-wrap .dt-layout-row:last-child { margin-top: 1rem; }
+        .simplepos-dt-wrap table.dataTable tbody tr:hover { background-color: #f7f9fc; }
+        .simplepos-dt-wrap .dt-paging .dt-paging-button.current {
+            background: #163a63 !important;
+            color: #fff !important;
+            border-color: #163a63 !important;
+            border-radius: 0.375rem;
+        }
+    </style>
+@endpush
 
 @section('content')
     @php
@@ -26,7 +48,7 @@
         <section class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
                 <p class="text-xs font-semibold text-[#53677d]">Ringkasan usaha</p>
-                <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dasbor</h1>
+                <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dashboard</h1>
                 <p class="mt-1 text-sm text-[#53677d]">Pantau penjualan, transaksi, dan persediaan toko.</p>
             </div>
 
@@ -38,7 +60,7 @@
                             <path d="M7 12h10" />
                             <path d="M10 18h4" />
                         </svg>
-                        <p id="dashboard-filter-note" class="text-xs font-semibold text-[#53677d]">Saring berdasarkan:</p>
+                        <p id="dashboard-filter-note" class="text-xs font-semibold text-[#53677d]">Filter berdasarkan:</p>
                     </div>
 
                     <div class="flex flex-wrap items-end gap-2">
@@ -104,7 +126,7 @@
                             href="{{ $exportUrl }}"
                             class="inline-flex min-h-11 items-center gap-2 rounded-md bg-[#163a63] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1f4d80] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                         >
-                           <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                 <polyline points="7 10 12 15 17 10" />
                                 <line x1="12" x2="12" y1="15" y2="3" />
@@ -114,22 +136,15 @@
                     </div>
 
                     <p id="dashboard-filter-error" role="alert" hidden class="mt-2 text-xs text-red-700"></p>
-                    @error('date_from')
-                        <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
-                    @enderror
-                    @error('date_to')
-                        <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
-                    @enderror
-                    @error('product_id')
-                        <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p>
-                    @enderror
+                    @error('date_from') <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p> @enderror
+                    @error('date_to') <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p> @enderror
+                    @error('product_id') <p role="alert" class="mt-2 text-xs text-red-700">{{ $message }}</p> @enderror
                 </form>
             </div>
         </section>
 
-        {{-- 4 Card Metrik: Total Utama + Sub-label Laporan Hari Ini --}}
+        {{-- 4 Card Metrik --}}
         <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan metrik">
-            {{-- 1. Total Sales --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg bg-[#163a63] p-5 text-white">
                 <p class="text-xs font-medium text-[#d0deec]">
                     {{ $selectedProduct ? 'Penjualan Produk' : 'Total Penjualan' }}
@@ -145,7 +160,6 @@
                 </div>
             </article>
 
-            {{-- 2. Total Transactions --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
                 <p class="text-xs font-medium text-[#53677d]">Total Transaksi</p>
                 <div class="mt-4">
@@ -159,7 +173,6 @@
                 </div>
             </article>
 
-            {{-- 3. Products Sold --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
                 <p class="text-xs font-medium text-[#53677d]">Produk Terjual</p>
                 <div class="mt-4">
@@ -173,7 +186,6 @@
                 </div>
             </article>
 
-            {{-- 4. Average Transaction --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
                 <p class="text-xs font-medium text-[#53677d]">Rata-rata Transaksi</p>
                 <div class="mt-4">
@@ -222,8 +234,8 @@
             <article class="min-w-0 rounded-lg border border-[#dbe3ec] bg-white">
                 <div class="flex items-center justify-between gap-3 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                     <div>
-                    <h2 class="text-[15px] font-semibold text-[#263e56]">5 Produk Terlaris</h2>
-                    <p class="mt-1 text-xs text-[#53677d]">Berdasarkan jumlah unit terjual</p>
+                        <h2 class="text-[15px] font-semibold text-[#263e56]">5 Produk Terlaris</h2>
+                        <p class="mt-1 text-xs text-[#53677d]">Berdasarkan jumlah unit terjual</p>
                     </div>
                     <a id="top-products-total-toggle" href="{{ route('dashboard', array_merge($exportParams, ['top_total' => !($topProductsTotal ?? false) ? 1 : null])) }}" aria-pressed="{{ ($topProductsTotal ?? false) ? 'true' : 'false' }}" class="inline-flex min-h-9 items-center rounded-md border border-[#cbd7e3] px-3 text-xs font-semibold text-[#315675] hover:bg-[#f3f7fb]">
                         {{ ($topProductsTotal ?? false) ? 'Total' : ($hasActiveFilters ? 'Filter' : 'Hari ini') }}
@@ -268,8 +280,8 @@
             </article>
         </section>
 
-        {{-- Tabel Rekap Penjualan Harian --}}
-        <section class="rounded-lg border border-[#dbe3ec] bg-white">
+        {{-- 1. Tabel Rekap Penjualan Harian (DataTables) --}}
+        <section id="daily-recap-wrap" class="simplepos-dt-wrap overflow-hidden rounded-lg border border-[#dbe3ec] bg-white shadow-[0_4px_18px_rgba(22,58,99,0.04)]">
             <div class="flex flex-wrap items-end justify-between gap-3 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                 <div>
                     <h2 class="text-[15px] font-semibold text-[#263e56]">Rekap Penjualan Harian</h2>
@@ -278,33 +290,35 @@
             </div>
 
             @if ($dailyRecap->isNotEmpty())
-                <div class="overflow-x-auto">
-                    <table class="w-full min-w-[640px] text-left">
-                        <thead class="bg-[#f7f9fc] text-[11px] font-semibold text-[#53677d]">
+                <div class="overflow-x-auto px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
+                    <table id="daily-recap-table" class="w-full min-w-[680px] border-collapse text-left align-middle">
+                        <thead class="bg-[#f7f9fc] text-[11px] font-semibold uppercase tracking-wide text-[#53677d]">
                             <tr>
-                                <th scope="col" class="px-5 py-3 sm:px-6">Tanggal</th>
-                                <th scope="col" class="px-5 py-3 text-right">Transaksi</th>
-                                <th scope="col" class="px-5 py-3 text-right">Produk Terjual</th>
-                                <th scope="col" class="px-5 py-3 text-right">Rata-rata / Transaksi</th>
-                                <th scope="col" class="px-5 py-3 text-right sm:px-6">Total Penjualan</th>
+                                <th scope="col" class="px-4 py-3">Tanggal</th>
+                                <th scope="col" class="px-4 py-3 text-end">Transaksi</th>
+                                <th scope="col" class="px-4 py-3 text-end">Produk Terjual</th>
+                                <th scope="col" class="px-4 py-3 text-end">Rata-rata / Transaksi</th>
+                                <th scope="col" class="px-4 py-3 text-end">Total Penjualan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#e7edf3] text-xs">
                             @foreach ($dailyRecap as $row)
                                 <tr>
-                                    <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6">
-                                        {{ \Illuminate\Support\Carbon::parse(data_get($row, 'date'))->format('d/m/Y') }}
+                                    <td class="whitespace-nowrap px-4 py-3.5 font-medium text-[#20354a]">
+                                        <span class="inline-block rounded border border-[#e7edf3] bg-[#f7f9fc] px-2 py-0.5 font-mono text-[11px] text-[#344d65]">
+                                            {{ \Illuminate\Support\Carbon::parse(data_get($row, 'date'))->format('d/m/Y') }}
+                                        </span>
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3.5 text-right text-[#53677d]">
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-end text-[#53677d] tabular-nums">
                                         {{ number_format((int) data_get($row, 'transactions_count', 0), 0, ',', '.') }}
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3.5 text-right text-[#53677d]">
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-end text-[#53677d] tabular-nums">
                                         {{ number_format((int) data_get($row, 'products_sold', 0), 0, ',', '.') }}
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3.5 text-right text-[#53677d]">
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-end text-[#53677d] tabular-nums">
                                         Rp {{ number_format((float) data_get($row, 'avg_transaction', 0), 0, ',', '.') }}
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-3.5 text-right font-semibold text-[#203e5b] sm:px-6">
+                                    <td class="whitespace-nowrap px-4 py-3.5 text-end font-semibold text-[#163a63] tabular-nums">
                                         Rp {{ number_format((float) data_get($row, 'total_sales', 0), 0, ',', '.') }}
                                     </td>
                                 </tr>
@@ -313,38 +327,42 @@
                     </table>
                 </div>
             @else
-                <div class="px-5 py-10 text-center sm:px-6">
+                <div class="rounded-md bg-[#f7f9fc] px-5 py-10 text-center sm:px-6">
                     <p class="text-sm font-semibold text-[#344d65]">Belum ada rekap penjualan harian</p>
                     <p class="mt-1.5 text-xs text-[#53677d]">Rekap akan tampil sesuai periode atau filter yang dipilih.</p>
                 </div>
             @endif
         </section>
 
-        {{-- Recent Transactions (dipindahkan ke bawah agar fokus rekap di atas) --}}
-        <article class="min-w-0 rounded-lg border border-[#dbe3ec] bg-white">
+        {{-- 2. Tabel Transaksi Terbaru (DataTables) --}}
+        <article id="recent-transactions-wrap" class="simplepos-dt-wrap min-w-0 overflow-hidden rounded-lg border border-[#dbe3ec] bg-white shadow-[0_4px_18px_rgba(22,58,99,0.04)]">
             <div class="border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                 <h2 class="text-[15px] font-semibold text-[#263e56]">Transaksi Terbaru</h2>
-                <p class="mt-1 text-xs text-[#53677d]">Lima transaksi terakhir</p>
+                <p class="mt-1 text-xs text-[#53677d]">Lima transaksi terakhir yang tercatat</p>
             </div>
 
-            <div id="recent-transactions-table-container" @class(['overflow-x-auto', 'hidden' => $recentTransactions->isEmpty()])>
-                <table class="w-full min-w-[360px] text-left">
+            <div id="recent-transactions-table-container" @class(['overflow-x-auto px-5 pb-5 pt-4 sm:px-6 sm:pb-6', 'hidden' => $recentTransactions->isEmpty()])>
+                <table id="recent-transactions-table" class="w-full min-w-[460px] border-collapse text-left align-middle">
                     <caption class="sr-only">Lima transaksi terbaru</caption>
-                    <thead class="bg-[#f7f9fc] text-[11px] font-semibold text-[#53677d]">
+                    <thead class="bg-[#f7f9fc] text-[11px] font-semibold uppercase tracking-wide text-[#53677d]">
                         <tr>
-                            <th scope="col" class="px-5 py-3 sm:px-6">Transaksi</th>
-                            <th scope="col" class="px-5 py-3">Tanggal</th>
-                            <th scope="col" class="px-5 py-3 text-right sm:px-6">Total</th>
+                            <th scope="col" class="px-4 py-3">Transaksi</th>
+                            <th scope="col" class="px-4 py-3">Tanggal</th>
+                            <th scope="col" class="px-4 py-3 text-end">Total</th>
                         </tr>
                     </thead>
                     <tbody id="recent-transactions-body" class="divide-y divide-[#e7edf3] text-xs">
                         @foreach ($recentTransactions as $transaction)
                             <tr>
-                                <td class="whitespace-nowrap px-5 py-3.5 font-medium text-[#344d65] sm:px-6">{{ $transaction->transaction_code ?? '#'.$transaction->id }}</td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-[#53677d]">
+                                <td class="whitespace-nowrap px-4 py-3.5 font-medium text-[#20354a]">
+                                    <span class="inline-block rounded bg-[#eef4fa] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#163a63]">
+                                        {{ $transaction->transaction_code ?? '#'.$transaction->id }}
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3.5 text-[#53677d]">
                                     {{ \Illuminate\Support\Carbon::parse($transaction->transaction_date)->format('d/m/Y') }}
                                 </td>
-                                <td class="whitespace-nowrap px-5 py-3.5 text-right text-[#315675] sm:px-6">
+                                <td class="whitespace-nowrap px-4 py-3.5 text-end font-semibold text-[#163a63] tabular-nums">
                                     {{ 'Rp '.number_format((float) $transaction->total_amount, 0, ',', '.') }}
                                 </td>
                             </tr>
@@ -353,7 +371,7 @@
                 </table>
             </div>
             <div id="recent-transactions-empty" @class([
-                'px-5 py-10 text-center sm:px-6',
+                'rounded-md bg-[#f7f9fc] px-5 py-10 text-center sm:px-6',
                 'hidden' => $recentTransactions->isNotEmpty(),
             ])>
                 <p id="recent-transactions-empty-title" class="text-sm font-semibold text-[#344d65]">
@@ -365,17 +383,18 @@
             </div>
         </article>
     </div>
+@endsection
+
+@push('scripts')
     <script>
         (() => {
             const form = document.querySelector('#dashboard-filters');
             const toggle = document.querySelector('#top-products-total-toggle');
             const exportLink = document.querySelector('#dashboard-export-excel');
             const error = document.querySelector('#dashboard-filter-error');
-            if (!(form instanceof HTMLFormElement) || !(toggle instanceof HTMLAnchorElement)) return;
 
             function syncExportLink() {
-                if (!(exportLink instanceof HTMLAnchorElement)) return;
-
+                if (!(form instanceof HTMLFormElement) || !(exportLink instanceof HTMLAnchorElement)) return;
                 const exportUrl = new URL(exportLink.href, location.origin);
                 exportUrl.search = new URLSearchParams(new FormData(form)).toString();
                 exportLink.href = exportUrl.href;
@@ -392,7 +411,6 @@
                     if (sold) sold.textContent = data.metrics.productsSold == null ? 'Belum tersedia' : Number(data.metrics.productsSold).toLocaleString('id-ID');
                     if (average) average.textContent = data.metrics.averageTransaction == null ? 'Belum tersedia' : `Rp ${Math.round(Number(data.metrics.averageTransaction)).toLocaleString('id-ID')}`;
                     const body = document.querySelector('#top-products-body');
-                    const table = body?.closest('table');
                     if (body) {
                         body.replaceChildren();
                         data.topProducts.forEach((item, index) => {
@@ -403,8 +421,10 @@
                             body.append(row);
                         });
                     }
-                    toggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');
-                    toggle.textContent = data.topProductsTotal ? 'Total' : (data.hasActiveFilters ? 'Filter' : 'Hari ini');
+                    if (toggle) {
+                        toggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');
+                        toggle.textContent = data.topProductsTotal ? 'Total' : (data.hasActiveFilters ? 'Filter' : 'Hari ini');
+                    }
                     if (pushHistory) history.pushState({}, '', url);
                     if (error) error.hidden = true;
                 } catch (exception) {
@@ -413,14 +433,86 @@
             }
 
             exportLink?.addEventListener('click', syncExportLink);
-
-            toggle.addEventListener('click', (event) => {
+            toggle?.addEventListener('click', (event) => {
+                if (!(form instanceof HTMLFormElement)) return;
                 event.preventDefault();
                 const url = new URL(form.action, location.origin);
                 url.search = new URLSearchParams(new FormData(form)).toString();
                 if (toggle.getAttribute('aria-pressed') !== 'true') url.searchParams.set('top_total', '1');
                 loadDashboard(url);
             });
+
+            // Inisialisasi DataTables utama ditangani oleh resources/js/app.js.
+            // Hentikan skrip legacy ini agar kontrol tabel tidak dibuat dua kali.
+            return;
+
+            const dtLanguage = {
+                search: 'Cari:',
+                lengthMenu: 'Tampilkan _MENU_ data',
+                info: 'Menampilkan _START_–_END_ dari _TOTAL_ data',
+                infoEmpty: 'Tidak ada data',
+                infoFiltered: '(disaring dari _MAX_ data)',
+                zeroRecords: 'Data tidak ditemukan',
+                emptyTable: 'Belum ada data',
+                processing: 'Memuat...',
+                paginate: { first: 'Awal', last: 'Akhir', next: 'Berikutnya', previous: 'Sebelumnya' }
+            };
+
+            const styleDtControls = (wrapperSelector) => {
+                const wrapper = document.querySelector(wrapperSelector);
+                if (!wrapper) return;
+                wrapper.querySelectorAll('.dt-search input').forEach((input) => {
+                    input.classList.add('h-10', 'w-full', 'rounded-md', 'border', 'border-[#cbd7e3]', 'bg-white', 'px-3', 'text-sm', 'text-[#20354a]', 'shadow-sm', 'outline-none');
+                });
+                wrapper.querySelectorAll('.dt-length select').forEach((select) => {
+                    select.classList.add('h-10', 'rounded-md', 'border', 'border-[#cbd7e3]', 'bg-white', 'px-2.5', 'text-sm', 'text-[#20354a]', 'shadow-sm', 'outline-none');
+                });
+                wrapper.querySelectorAll('.dt-layout-row').forEach((row) => row.classList.add('items-center', 'gap-3', 'px-1', 'py-1'));
+                wrapper.querySelectorAll('.dt-info').forEach((info) => info.classList.add('text-xs', 'text-[#53677d]'));
+                wrapper.querySelectorAll('.dt-paging').forEach((paging) => paging.classList.add('text-xs'));
+            };
+
+            const recapEl = document.querySelector('#daily-recap-table');
+            if (recapEl && recapEl.querySelector('tbody tr')) {
+                new DataTable('#daily-recap-table', {
+                    autoWidth: false,
+                    pageLength: 10,
+                    order: [],
+                    layout: {
+                        topStart: { pageLength: { menu: [5, 10, 25, 50] } },
+                        topEnd: { search: { placeholder: 'Tanggal atau angka...' } },
+                        bottomStart: 'info',
+                        bottomEnd: 'paging'
+                    },
+                    language: dtLanguage,
+                    columnDefs: [
+                        { targets: [1, 2, 3, 4], className: 'text-end tabular-nums' },
+                        { targets: 0, className: 'whitespace-nowrap' }
+                    ],
+                    drawCallback() { styleDtControls('#daily-recap-wrap'); }
+                });
+            }
+
+            const recentEl = document.querySelector('#recent-transactions-table');
+            if (recentEl && recentEl.querySelector('tbody tr')) {
+                new DataTable('#recent-transactions-table', {
+                    autoWidth: false,
+                    pageLength: 5,
+                    order: [],
+                    layout: {
+                        topStart: null,
+                        topEnd: { search: { placeholder: 'Kode atau tanggal...' } },
+                        bottomStart: 'info',
+                        bottomEnd: 'paging'
+                    },
+                    language: dtLanguage,
+                    columnDefs: [
+                        { targets: 2, className: 'text-end tabular-nums' },
+                        { targets: [0, 1], className: 'whitespace-nowrap' }
+                    ],
+                    drawCallback() { styleDtControls('#recent-transactions-wrap'); }
+                });
+            }
         })();
     </script>
-@endsection
+@endpush

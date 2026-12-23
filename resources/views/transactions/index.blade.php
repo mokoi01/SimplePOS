@@ -51,16 +51,16 @@
                 <p class="mt-1 text-[11px] text-[#7c90a5]">Transaksi terfilter</p>
             </div>
 
+                <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
+                    <p class="text-xs font-semibold text-[#53677d]">Total Item Terjual</p>
+                    <p id="summary-items" class="mt-2 text-2xl font-semibold tracking-tight text-[#20354a]">0</p>
+                    <p class="mt-1 text-[11px] text-[#7c90a5]">Akumulasi kuantitas</p>
+                </div>
+
             <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
                 <p class="text-xs font-semibold text-[#53677d]">Rata-rata / Transaksi</p>
                 <p id="summary-avg" class="mt-2 text-2xl font-semibold tracking-tight text-[#20354a]">Rp 0</p>
                 <p class="mt-1 text-[11px] text-[#7c90a5]">Nilai keranjang rata-rata</p>
-            </div>
-
-            <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
-                <p class="text-xs font-semibold text-[#53677d]">Total Item Terjual</p>
-                <p id="summary-items" class="mt-2 text-2xl font-semibold tracking-tight text-[#20354a]">0</p>
-                <p class="mt-1 text-[11px] text-[#7c90a5]">Akumulasi kuantitas</p>
             </div>
         </section>
 

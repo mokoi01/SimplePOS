@@ -256,7 +256,7 @@
             let searchTimer = null;
 
             function formatRupiah(value) {
-                return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+                return 'Rp ' + Math.round(Number(value || 0)).toLocaleString('id-ID');
             }
 
             function esc(value) {

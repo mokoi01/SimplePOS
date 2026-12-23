@@ -224,7 +224,7 @@
                             <div class="flex items-center justify-between gap-4 border-t border-dashed border-[#cbd7e3] pt-3 font-semibold text-[#173653]">
                                 <div>
                                     <span class="block text-base">Total Pembayaran</span>
-                                    <span class="text-[11px] font-normal text-[#53677d]">Setelah diskon</span>
+                                    <span id="summary-total-discount-note" class="hidden text-[11px] font-normal text-[#53677d]">Setelah diskon</span>
                                 </div>
                                 <span id="summary-total" class="text-xl tabular-nums">Rp 0</span>
                             </div>
@@ -413,9 +413,11 @@
                 discountBadge.textContent = label;
                 discountBadge.classList.remove('hidden');
                 summaryDiscount.textContent = `- ${formatRupiah(discountAmount)}`;
+                document.getElementById('summary-total-discount-note')?.classList.remove('hidden');
             } else {
                 discountBadge.classList.add('hidden');
                 summaryDiscount.textContent = '- Rp 0';
+                document.getElementById('summary-total-discount-note')?.classList.add('hidden');
             }
 
             summaryTotal.textContent = formatRupiah(finalTotal);

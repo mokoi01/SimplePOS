@@ -33,45 +33,45 @@
             id="app-sidebar"
             class="fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 -translate-x-full flex-col bg-[#163a63] text-white transition-[width,transform] duration-200 ease-out motion-reduce:transition-none md:translate-x-0"
         >
-            <!-- Brand -->
-            <div class="sidebar-brand-row flex min-h-[68px] items-center justify-between border-b border-white/15 px-5">
-                <a
-                    href="{{ route('dashboard') }}"
-                    aria-label="SimplePOS, dashboard"
-                    class="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                >
-                    <span data-sidebar-label class="flex h-12 w-40 items-center justify-center overflow-hidden rounded-md bg-white p-1">
-                        <img
-                            src="{{ asset('logo.png') }}"
-                            alt="SimplePOS"
-                            width="2172"
-                            height="724"
-                            class="h-full w-full object-contain"
-                        >
-                    </span>
+        <!-- Brand -->
+        <div class="sidebar-brand-row relative flex min-h-[68px] items-center justify-center border-b border-white/15 px-5">
+            <a
+                href="{{ route('dashboard') }}"
+                aria-label="SimplePOS, dashboard"
+                class="inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+                <span data-sidebar-label class="flex h-12 w-40 items-center justify-center overflow-hidden rounded-md bg-white p-1">
                     <img
-                        src="{{ asset('icon.png') }}"
-                        alt=""
-                        aria-hidden="true"
-                        width="1236"
-                        height="1273"
-                        class="sidebar-logo-icon hidden h-10 w-10 shrink-0 rounded-md object-contain"
+                        src="{{ asset('logo.png') }}"
+                        alt="SimplePOS"
+                        width="2172"
+                        height="724"
+                        class="h-full w-full object-contain"
                     >
-                </a>
-
-                <!-- Tombol tutup sidebar di mobile -->
-                <button
-                    id="sidebar-close-btn"
-                    type="button"
-                    aria-label="Tutup menu navigasi"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-md text-[#d0deec] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden"
+                </span>
+                <img
+                    src="{{ asset('icon.png') }}"
+                    alt=""
+                    aria-hidden="true"
+                    width="1236"
+                    height="1273"
+                    class="sidebar-logo-icon hidden h-10 w-10 shrink-0 rounded-md object-contain"
                 >
-                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M18 6 6 18" />
-                        <path d="m6 6 12 12" />
-                    </svg>
-                </button>
-            </div>
+            </a>
+
+            <!-- Tombol tutup sidebar di mobile -->
+            <button
+                id="sidebar-close-btn"
+                type="button"
+                aria-label="Tutup menu navigasi"
+                class="absolute right-3 inline-flex h-11 w-11 items-center justify-center rounded-md text-[#d0deec] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:hidden"
+            >
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </div>
 
             <p data-sidebar-label class="px-5 pb-2 pt-6 text-[11px] font-semibold text-[#d0deec]">Daftar menu</p>
 
@@ -178,10 +178,11 @@
                     ]) }}"
                 >
                     <span class="flex items-center gap-3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ticket-percent preview-icon"><path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M9 9h.01"/><path d="m15 9-6 6"/><path d="M15 15h.01"/></svg>
-                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                            <path d="M3 3v5h5" />
-                            <path d="M12 7v5l4 2" />
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ticket-percent shrink-0">
+                            <path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                            <path d="M9 9h.01" />
+                            <path d="m15 9-6 6" />
+                            <path d="M15 15h.01" />
                         </svg>
                         <span data-sidebar-label>Discount</span>
                     </span>

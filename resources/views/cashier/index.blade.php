@@ -12,6 +12,7 @@
         'id' => $p->id,
         'code' => $p->product_code ?? '-',
         'name' => $p->product_name,
+        'description' => trim((string) ($p->description ?? '')),
         'category' => is_object($p->category ?? null) ? ($p->category->name ?? 'Umum') : ($p->category ?? 'Umum'),
         'price' => (float) $p->price,
         'stock' => (int) $p->stock,
@@ -20,7 +21,11 @@
             : (!empty($p->image) ? asset('storage/' . $p->image) : null),
     ])->values();
 
-    $categoriesList = $items->pluck('category')->unique()->prepend('Semua')->values();
+    // Diurutkan sesuai abjad (Makanan, Minuman, Sembako, dst.)
+    $categoriesList = $items->pluck('category')
+        ->unique()
+        ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+        ->values();
 @endphp
 
 <div class="space-y-6">
@@ -53,9 +58,10 @@
     <div id="cart-alert" role="alert" class="hidden rounded-md border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-[#b91c1c]"></div>
 
     <section class="@container min-w-0 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <label class="flex h-11 w-full items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-3.5 text-[#53677d] focus-within:border-[#2b6da8] focus-within:ring-2 focus-within:ring-[#2b6da8]/15 sm:w-80">
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        {{-- Baris Pencarian & Dropdown Kategori --}}
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <label class="flex h-10 w-full items-center gap-2.5 rounded-md border border-[#cbd7e3] bg-white px-3 text-[#53677d] focus-within:border-[#2b6da8] focus-within:ring-2 focus-within:ring-[#2b6da8]/15 sm:w-80">
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                 <input
                     id="search-product"
                     type="text"
@@ -64,19 +70,25 @@
                 >
             </label>
 
-            <div id="category-filters" class="flex flex-wrap gap-2">
-                @foreach ($categoriesList as $cat)
-                    <button
-                        type="button"
-                        data-category="{{ $cat }}"
-                        class="category-btn h-11 rounded-full border px-4 text-xs font-semibold transition-colors {{ $cat === 'Semua' ? 'border-[#163a63] bg-[#163a63] text-white' : 'border-[#cbd7e3] bg-white text-[#53677d] hover:border-[#8da9c3] hover:text-[#20354a]' }}"
+            <div class="flex items-center gap-2 sm:w-auto">
+                <label for="category-filter" class="shrink-0 text-xs font-semibold text-[#53677d]">Kategori:</label>
+                <div class="relative w-full sm:w-52">
+                    <select
+                        id="category-filter"
+                        aria-label="Filter kategori produk"
+                        class="h-10 w-full cursor-pointer appearance-none rounded-md border border-[#cbd7e3] bg-white pl-3 pr-9 text-sm font-medium text-[#20354a] transition-colors hover:border-[#8da9c3] focus:border-[#2b6da8] focus:outline-none focus:ring-2 focus:ring-[#2b6da8]/15"
                     >
-                        {{ $cat }}
-                    </button>
-                @endforeach
+                        <option value="Semua">Semua Kategori</option>
+                        @foreach ($categoriesList as $cat)
+                            <option value="{{ $cat }}">{{ $cat }}</option>
+                        @endforeach
+                    </select>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#53677d]"><path d="m6 9 6 6 6-6"/></svg>
+                </div>
             </div>
         </div>
 
+        {{-- Grid Card Produk Lebih Kompak --}}
         <div id="product-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {{-- Dirender via JavaScript --}}
         </div>
@@ -267,7 +279,7 @@
         const productGrid = document.getElementById('product-grid');
         const productEmpty = document.getElementById('product-empty');
         const searchInput = document.getElementById('search-product');
-        const categoryBtns = document.querySelectorAll('.category-btn');
+        const categoryFilter = document.getElementById('category-filter');
         const cartAlert = document.getElementById('cart-alert');
         const cartDialog = document.getElementById('cart-dialog');
         const cartOpenBtn = document.getElementById('cart-open-btn');
@@ -458,6 +470,7 @@
                 const inCartQty = Number(cartMap[Number(p.id)]?.quantity || 0);
                 const isLow = p.stock > 0 && p.stock <= 5;
                 const imgSrc = p.image_url || noImage;
+                const descriptionText = String(p.description || '').trim();
 
                 const cardClass = isHabis
                     ? 'border-[#dbe3ec] bg-[#f7f9fc] text-[#8496a9]'
@@ -466,35 +479,42 @@
                         : 'border-[#dbe3ec] bg-white hover:border-[#8da9c3]';
 
                 const stockBadge = isHabis
-                    ? '<span class="rounded-full bg-[#fbecee] px-2.5 py-1 text-[11px] font-semibold text-[#b91c1c]">Stok habis</span>'
+                    ? '<span class="rounded-full bg-[#fbecee] px-2 py-0.5 text-[10px] font-semibold text-[#b91c1c]">Habis</span>'
                     : isLow
-                        ? `<span class="rounded-full bg-[#fff4e5] px-2.5 py-1 text-[11px] font-semibold text-[#b45309]">Sisa ${p.stock}</span>`
-                        : `<span class="text-[11px] font-medium text-[#53677d]">Stok: ${p.stock}</span>`;
+                        ? `<span class="rounded-full bg-[#fff4e5] px-2 py-0.5 text-[10px] font-semibold text-[#b45309]">Sisa ${p.stock}</span>`
+                        : `<span class="text-[10px] font-medium text-[#53677d]">Stok: ${p.stock}</span>`;
 
                 return `
                     <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-lg border transition-colors ${cardClass}">
                         <div class="relative">
-                            <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="400" height="320" loading="lazy" class="aspect-[5/4] w-full bg-[#f7f9fc] object-cover">
-                            ${inCartQty > 0 ? `<span class="absolute right-3 top-3 grid h-7 min-w-7 place-items-center rounded-full bg-[#163a63] px-2 text-xs font-semibold text-white">${inCartQty}</span>` : ''}
+                            <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="320" height="240" loading="lazy" class="aspect-[4/3] w-full bg-[#f7f9fc] object-cover">
+                            <span class="pointer-events-none absolute left-2 top-2 max-w-[65%] truncate rounded bg-[#163a63]/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-[2px]">${esc(p.code)}</span>
+                            ${inCartQty > 0 ? `<span class="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#163a63] px-1.5 text-[11px] font-semibold text-white">${inCartQty}</span>` : ''}
                         </div>
-                        <div class="flex flex-1 flex-col gap-3 p-3.5">
+                        <div class="flex flex-1 flex-col p-3">
                             <div class="min-w-0">
-                                <p class="truncate text-[11px] font-medium text-[#53677d]">${esc(p.code)} · ${esc(p.category)}</p>
-                                <h2 class="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug ${isHabis ? 'text-[#8496a9]' : 'text-[#173653]'}">${esc(p.name)}</h2>
+                                <p class="truncate text-[10px] font-medium text-[#53677d]">${esc(p.category)}</p>
+                                <h2 class="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-tight ${isHabis ? 'text-[#8496a9]' : 'text-[#173653]'}">${esc(p.name)}</h2>
+                                ${descriptionText
+                                    ? `<p class="mt-0.5 line-clamp-2 text-[11px] leading-snug ${isHabis ? 'text-[#9aaabe]' : 'text-[#64788c]'}">${esc(descriptionText)}</p>`
+                                    : `<p class="mt-0.5 text-[11px] leading-snug text-[#9aaabe]">Tidak ada deskripsi</p>`
+                                }
                             </div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-sm font-semibold tabular-nums ${isHabis ? 'text-[#8496a9]' : 'text-[#163a63]'}">${formatRupiah(p.price)}</span>
-                                ${stockBadge}
+                            <div class="mt-auto space-y-2 pt-2.5">
+                                <div class="flex items-center justify-between gap-1.5">
+                                    <span class="text-[13px] font-semibold tabular-nums ${isHabis ? 'text-[#8496a9]' : 'text-[#163a63]'}">${formatRupiah(p.price)}</span>
+                                    ${stockBadge}
+                                </div>
+                                <button
+                                    type="button"
+                                    data-add-id="${p.id}"
+                                    aria-label="Tambah ${esc(p.name)} ke keranjang"
+                                    ${isHabis || isBusy || isPaymentBusy ? 'disabled' : ''}
+                                    class="h-9 w-full rounded-md bg-[#163a63] px-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1e4b7e] active:bg-[#102d4e] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]"
+                                >
+                                    Tambah
+                                </button>
                             </div>
-                            <button
-                                type="button"
-                                data-add-id="${p.id}"
-                                aria-label="Tambah ${esc(p.name)} ke keranjang"
-                                ${isHabis || isBusy || isPaymentBusy ? 'disabled' : ''}
-                                class="mt-auto h-11 w-full rounded-md bg-[#163a63] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1e4b7e] active:bg-[#102d4e] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]"
-                            >
-                                Tambah ke keranjang
-                            </button>
                         </div>
                     </article>
                 `;
@@ -756,17 +776,9 @@
 
         searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderProducts(); });
 
-        categoryBtns.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                activeCategory = btn.dataset.category;
-                categoryBtns.forEach((b) => {
-                    const isActive = b === btn;
-                    b.className = isActive
-                        ? 'category-btn h-11 rounded-full border border-[#163a63] bg-[#163a63] px-4 text-xs font-semibold text-white transition-colors'
-                        : 'category-btn h-11 rounded-full border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:border-[#8da9c3] hover:text-[#20354a]';
-                });
-                renderProducts();
-            });
+        categoryFilter.addEventListener('change', (e) => {
+            activeCategory = e.target.value;
+            renderProducts();
         });
 
         productGrid.addEventListener('click', (e) => {

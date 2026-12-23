@@ -32,16 +32,21 @@ class DashboardController extends Controller
         $totalAmountColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'total_amount');
         $transactionDateColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'transaction_date');
         $transactionCodeColumnExists = $transactionsTableExists && Schema::hasColumn('transactions', 'transaction_code');
+
         $transactionDetailsTableExists = Schema::hasTable('transaction_details');
+        $detailsQtyColumnExists = $transactionDetailsTableExists && Schema::hasColumn('transaction_details', 'quantity');
+        $detailsSubtotalColumnExists = $transactionDetailsTableExists && Schema::hasColumn('transaction_details', 'subtotal');
+
         $productFilterAvailable = $productColumnsExist
             && $transactionsTableExists
             && $transactionDateColumnExists
             && $transactionDetailsTableExists
             && Schema::hasColumn('transaction_details', 'transaction_id')
             && Schema::hasColumn('transaction_details', 'product_id')
-            && Schema::hasColumn('transaction_details', 'subtotal');
+            && $detailsSubtotalColumnExists;
 
         $hasTransactionData = $totalAmountColumnExists && $transactionDateColumnExists;
+
         $validationRules = [
             'date_from' => $transactionDateColumnExists
                 ? ['nullable', 'date_format:Y-m-d']
@@ -53,10 +58,12 @@ class DashboardController extends Controller
                 ? ['nullable', 'integer', Rule::exists('products', 'id')]
                 : ['prohibited'],
         ];
+
         $filters = $request->validate($validationRules);
         $dateFrom = $filters['date_from'] ?? null;
         $dateTo = $filters['date_to'] ?? null;
         $productId = isset($filters['product_id']) ? (int) $filters['product_id'] : null;
+        $topProductsTotal = $request->boolean('top_total');
 
         $products = $productColumnsExist && $productFilterAvailable
             ? DB::table('products')
@@ -68,6 +75,7 @@ class DashboardController extends Controller
                 ->orderBy('product_name')
                 ->get()
             : collect();
+
         $selectedProduct = $productId === null
             ? null
             : $products->firstWhere('id', $productId);
@@ -78,16 +86,50 @@ class DashboardController extends Controller
         $rangeEnd = $dateTo !== null
             ? Carbon::createFromFormat('Y-m-d', $dateTo)->endOfDay()
             : null;
+
+        // 1. Laporan Hari Ini (selalu mengacu ke tanggal hari ini)
+        $today = today();
+        $todayStart = $today->copy()->startOfDay();
+        $todayEnd = $today->copy()->endOfDay();
+
+        $todayMetrics = [
+            'totalSales' => null,
+            'totalTransactions' => null,
+            'productsSold' => null,
+            'averageTransaction' => null,
+        ];
+
+        if ($hasTransactionData) {
+            $todayTxQuery = DB::table('transactions')
+                ->whereBetween('transaction_date', [$todayStart, $todayEnd]);
+
+            $todayTxCount = (int) (clone $todayTxQuery)->count();
+            $todaySales = (float) (clone $todayTxQuery)->sum('total_amount');
+
+            $todayProductsSold = ($transactionDetailsTableExists && $detailsQtyColumnExists)
+                ? (int) DB::table('transaction_details')
+                    ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                    ->whereBetween('transactions.transaction_date', [$todayStart, $todayEnd])
+                    ->sum('transaction_details.quantity')
+                : null;
+
+            $todayMetrics = [
+                'totalSales' => $todaySales,
+                'totalTransactions' => $todayTxCount,
+                'productsSold' => $todayProductsSold,
+                'averageTransaction' => $todayTxCount > 0 ? $todaySales / $todayTxCount : 0,
+            ];
+        }
+
+        // Query transaksi terfilter (untuk metrik akumulasi, recent, grafik, rekap)
         $transactionsQuery = DB::table('transactions');
 
         if ($rangeStart !== null) {
             $transactionsQuery->where('transaction_date', '>=', $rangeStart);
         }
-
         if ($rangeEnd !== null) {
             $transactionsQuery->where('transaction_date', '<=', $rangeEnd);
         }
-
         if ($productId !== null && $productFilterAvailable) {
             $transactionsQuery->whereExists(function ($query) use ($productId): void {
                 $query->selectRaw('1')
@@ -106,30 +148,25 @@ class DashboardController extends Controller
                 ? (float) (clone $transactionsQuery)->sum('total_amount')
                 : (float) DB::table('transaction_details')
                     ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
-                    ->when($rangeStart !== null, function ($query) use ($rangeStart): void {
-                        $query->where('transactions.transaction_date', '>=', $rangeStart);
-                    })
-                    ->when($rangeEnd !== null, function ($query) use ($rangeEnd): void {
-                        $query->where('transactions.transaction_date', '<=', $rangeEnd);
-                    })
+                    ->when($rangeStart !== null, fn ($q) => $q->where('transactions.transaction_date', '>=', $rangeStart))
+                    ->when($rangeEnd !== null, fn ($q) => $q->where('transactions.transaction_date', '<=', $rangeEnd))
                     ->where('transaction_details.product_id', $productId)
                     ->sum('transaction_details.subtotal');
         } else {
             $totalSales = null;
         }
 
+        // 2. Recent Transactions
         $recentTransactionColumns = ['transactions.id', 'transactions.transaction_date'];
-
         if ($transactionCodeColumnExists) {
             $recentTransactionColumns[] = 'transactions.transaction_code';
         }
 
-        $recentTransactionQuery = (clone $transactionsQuery)
-            ->select($recentTransactionColumns);
+        $recentTransactionQuery = (clone $transactionsQuery)->select($recentTransactionColumns);
 
         if ($productId !== null && $productFilterAvailable) {
             $productTransactionTotal = DB::table('transaction_details')
-                ->selectRaw('SUM(subtotal)')
+                ->selectRaw('COALESCE(SUM(subtotal), 0)')
                 ->whereColumn('transaction_details.transaction_id', 'transactions.id')
                 ->where('transaction_details.product_id', $productId);
 
@@ -146,12 +183,13 @@ class DashboardController extends Controller
                 ->get()
             : collect();
 
-        $today = today();
+        // Rentang periode grafik & rekap harian
         $periodStart = $rangeStart ?? $today->copy()->subDays(6)->startOfDay();
         $periodEnd = $rangeEnd ?? ($rangeStart !== null
             ? $rangeStart->copy()->endOfDay()
             : $today->copy()->endOfDay());
 
+        // 3. Grafik Penjualan Harian
         $salesOverview = [
             'labels' => [],
             'totals' => [],
@@ -164,20 +202,6 @@ class DashboardController extends Controller
                     ->selectRaw('DATE(transaction_date) as sale_date, SUM(total_amount) as total')
                     ->groupByRaw('DATE(transaction_date)')
                     ->orderBy('sale_date');
-
-                if ($dateFrom !== null || $dateTo !== null) {
-                    if ($rangeStart !== null) {
-                        $dailyTotalsQuery->where('transaction_date', '>=', $rangeStart);
-                    }
-
-                    if ($rangeEnd !== null) {
-                        $dailyTotalsQuery->where('transaction_date', '<=', $rangeEnd);
-                    }
-                } else {
-                    $dailyTotalsQuery->whereBetween('transaction_date', [$periodStart, $periodEnd]);
-                }
-
-                $dailyTotals = $dailyTotalsQuery->pluck('total', 'sale_date');
             } else {
                 $dailyTotalsQuery = DB::table('transaction_details')
                     ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
@@ -185,21 +209,22 @@ class DashboardController extends Controller
                     ->selectRaw('DATE(transactions.transaction_date) as sale_date, SUM(transaction_details.subtotal) as total')
                     ->groupByRaw('DATE(transactions.transaction_date)')
                     ->orderBy('sale_date');
-
-                if ($dateFrom !== null || $dateTo !== null) {
-                    if ($rangeStart !== null) {
-                        $dailyTotalsQuery->where('transactions.transaction_date', '>=', $rangeStart);
-                    }
-
-                    if ($rangeEnd !== null) {
-                        $dailyTotalsQuery->where('transactions.transaction_date', '<=', $rangeEnd);
-                    }
-                } else {
-                    $dailyTotalsQuery->whereBetween('transactions.transaction_date', [$periodStart, $periodEnd]);
-                }
-
-                $dailyTotals = $dailyTotalsQuery->pluck('total', 'sale_date');
             }
+
+            $dateCol = $productId === null ? 'transaction_date' : 'transactions.transaction_date';
+
+            if ($dateFrom !== null || $dateTo !== null) {
+                if ($rangeStart !== null) {
+                    $dailyTotalsQuery->where($dateCol, '>=', $rangeStart);
+                }
+                if ($rangeEnd !== null) {
+                    $dailyTotalsQuery->where($dateCol, '<=', $rangeEnd);
+                }
+            } else {
+                $dailyTotalsQuery->whereBetween($dateCol, [$periodStart, $periodEnd]);
+            }
+
+            $dailyTotals = $dailyTotalsQuery->pluck('total', 'sale_date');
 
             if ($dateFrom !== null || $dateTo !== null) {
                 foreach ($dailyTotals as $date => $total) {
@@ -209,7 +234,6 @@ class DashboardController extends Controller
             } else {
                 for ($dayOffset = 0; $dayOffset < 7; $dayOffset++) {
                     $date = $periodStart->copy()->addDays($dayOffset);
-
                     $salesOverview['labels'][] = $date->locale('id')->translatedFormat('D, d M');
                     $salesOverview['totals'][] = (float) ($dailyTotals->get($date->toDateString()) ?? 0);
                 }
@@ -218,13 +242,154 @@ class DashboardController extends Controller
             $hasSalesOverview = $dailyTotals->isNotEmpty();
         }
 
+        // 4. Top 5 Selling Products
+        $topProducts = collect();
+        if ($productFilterAvailable && $detailsQtyColumnExists) {
+            $topProductsQuery = DB::table('transaction_details')
+                ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                ->join('products', 'products.id', '=', 'transaction_details.product_id')
+                ->selectRaw('
+                    products.id,
+                    products.product_name,
+                    COALESCE(SUM(transaction_details.quantity), 0) as qty_sold,
+                    COALESCE(SUM(transaction_details.subtotal), 0) as revenue
+                ')
+                ->groupBy('products.id', 'products.product_name')
+                ->orderByDesc('qty_sold')
+                ->limit(5);
+
+            if (!$topProductsTotal && $dateFrom === null && $dateTo === null) {
+                $topProductsQuery->whereBetween('transactions.transaction_date', [$today->copy()->startOfDay(), $today->copy()->endOfDay()]);
+            } elseif (!$topProductsTotal && ($rangeStart !== null || $rangeEnd !== null)) {
+                if ($rangeStart !== null) {
+                    $topProductsQuery->where('transactions.transaction_date', '>=', $rangeStart);
+                }
+                if ($rangeEnd !== null) {
+                    $topProductsQuery->where('transactions.transaction_date', '<=', $rangeEnd);
+                }
+            }
+            if (!$topProductsTotal && $productId !== null) {
+                $topProductsQuery->where('transaction_details.product_id', $productId);
+            }
+
+            $topProducts = $topProductsQuery->get();
+        }
+
+        // 5. Tabel Rekap Penjualan Harian
+        $dailyRecap = collect();
+        if ($hasTransactionData) {
+            $dailyProductsSold = collect();
+
+            if ($transactionDetailsTableExists && $detailsQtyColumnExists) {
+                $qtyQuery = DB::table('transaction_details')
+                    ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                    ->selectRaw('DATE(transactions.transaction_date) as sale_date, COALESCE(SUM(transaction_details.quantity), 0) as qty_sold')
+                    ->groupByRaw('DATE(transactions.transaction_date)');
+
+                if ($productId !== null) {
+                    $qtyQuery->where('transaction_details.product_id', $productId);
+                }
+
+                if ($dateFrom !== null || $dateTo !== null) {
+                    if ($rangeStart !== null) {
+                        $qtyQuery->where('transactions.transaction_date', '>=', $rangeStart);
+                    }
+                    if ($rangeEnd !== null) {
+                        $qtyQuery->where('transactions.transaction_date', '<=', $rangeEnd);
+                    }
+                } else {
+                    $qtyQuery->whereBetween('transactions.transaction_date', [$periodStart, $periodEnd]);
+                }
+
+                $dailyProductsSold = $qtyQuery->pluck('qty_sold', 'sale_date');
+            }
+
+            $recapQuery = DB::table('transactions')
+                ->selectRaw('
+                    DATE(transactions.transaction_date) as date,
+                    COUNT(DISTINCT transactions.id) as transactions_count,
+                    ' . ($productId !== null && $productFilterAvailable
+                        ? 'COALESCE(SUM(transaction_details.subtotal), 0)'
+                        : 'COALESCE(SUM(transactions.total_amount), 0)') . ' as total_sales
+                ');
+
+            if ($productId !== null && $productFilterAvailable) {
+                $recapQuery->join('transaction_details', function ($join) use ($productId): void {
+                    $join->on('transactions.id', '=', 'transaction_details.transaction_id')
+                        ->where('transaction_details.product_id', '=', $productId);
+                });
+            }
+
+            if ($dateFrom !== null || $dateTo !== null) {
+                if ($rangeStart !== null) {
+                    $recapQuery->where('transactions.transaction_date', '>=', $rangeStart);
+                }
+                if ($rangeEnd !== null) {
+                    $recapQuery->where('transactions.transaction_date', '<=', $rangeEnd);
+                }
+            } else {
+                $recapQuery->whereBetween('transactions.transaction_date', [$periodStart, $periodEnd]);
+            }
+
+            $dailyRecap = $recapQuery
+                ->groupByRaw('DATE(transactions.transaction_date)')
+                ->orderByDesc('date')
+                ->get()
+                ->map(function ($row) use ($dailyProductsSold) {
+                    $txCount = (int) $row->transactions_count;
+                    $total = (float) $row->total_sales;
+                    $dateKey = (string) $row->date;
+
+                    $row->products_sold = (int) ($dailyProductsSold->get($dateKey) ?? 0);
+                    $row->avg_transaction = $txCount > 0 ? $total / $txCount : 0;
+
+                    return $row;
+                });
+
+        }
+
+        $metricStart = $rangeStart ?? $today->copy()->subDays(6)->startOfDay();
+        $metricEnd = $rangeEnd ?? $todayEnd;
+        $metricTransactions = DB::table('transactions')->whereBetween('transaction_date', [$metricStart, $metricEnd]);
+        if ($productId !== null && $productFilterAvailable) {
+            $metricTransactions->whereExists(function ($query) use ($productId): void {
+                $query->selectRaw('1')->from('transaction_details')
+                    ->whereColumn('transaction_details.transaction_id', 'transactions.id')
+                    ->where('transaction_details.product_id', $productId);
+            });
+        }
+        $metricTransactionCount = (int) (clone $metricTransactions)->count();
+        $metricSales = $totalAmountColumnExists ? (float) (clone $metricTransactions)->sum('total_amount') : null;
+        if ($productId !== null && $productFilterAvailable && $detailsSubtotalColumnExists) {
+            $metricSales = (float) DB::table('transaction_details')->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                ->whereBetween('transactions.transaction_date', [$metricStart, $metricEnd])
+                ->where('transaction_details.product_id', $productId)->sum('transaction_details.subtotal');
+        }
+
+        $totalProductsSold = ($transactionDetailsTableExists && $detailsQtyColumnExists)
+            ? (int) DB::table('transaction_details')
+                ->join('transactions', 'transactions.id', '=', 'transaction_details.transaction_id')
+                ->whereBetween('transactions.transaction_date', [$metricStart, $metricEnd])
+                ->when($productId !== null, fn ($q) => $q->where('transaction_details.product_id', $productId))
+                ->sum('transaction_details.quantity')
+            : null;
+
+        $averageTransaction = ($metricSales !== null && $metricTransactionCount > 0)
+            ? $metricSales / $metricTransactionCount
+            : 0;
         $viewData = [
             'metrics' => [
                 'totalProducts' => $totalProducts,
                 'totalTransactions' => $totalTransactions,
                 'totalSales' => $totalSales,
+                'productsSold' => $totalProductsSold,
+                'averageTransaction' => $averageTransaction,
                 'lowStock' => $lowStock,
             ],
+            'todayMetrics' => $todayMetrics,
+            'topProducts' => $topProducts,
+            'topProductsTotal' => $topProductsTotal,
+            'dailyRecap' => $dailyRecap,
             'recentTransactions' => $recentTransactions,
             'products' => $products,
             'selectedProduct' => $selectedProduct,
@@ -244,6 +409,10 @@ class DashboardController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'metrics' => $viewData['metrics'],
+                'todayMetrics' => $todayMetrics,
+                'topProducts' => $topProducts,
+                'topProductsTotal' => $topProductsTotal,
+                'dailyRecap' => $dailyRecap,
                 'recentTransactions' => $recentTransactions->map(fn ($transaction): array => [
                     'id' => $transaction->id,
                     'transaction_code' => $transaction->transaction_code ?? null,

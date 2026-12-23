@@ -2,13 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\DashboardExport;
+use App\Models\Product;
+use App\Models\Transaction;
+use App\Models\TransactionDetail;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Excel as ExcelWriter;
+use Maatwebsite\Excel\Facades\Excel;
 
 class DashboardController extends Controller
 {
@@ -258,9 +265,9 @@ class DashboardController extends Controller
                 ->orderByDesc('qty_sold')
                 ->limit(5);
 
-            if (!$topProductsTotal && $dateFrom === null && $dateTo === null) {
+            if (! $topProductsTotal && $dateFrom === null && $dateTo === null) {
                 $topProductsQuery->whereBetween('transactions.transaction_date', [$today->copy()->startOfDay(), $today->copy()->endOfDay()]);
-            } elseif (!$topProductsTotal && ($rangeStart !== null || $rangeEnd !== null)) {
+            } elseif (! $topProductsTotal && ($rangeStart !== null || $rangeEnd !== null)) {
                 if ($rangeStart !== null) {
                     $topProductsQuery->where('transactions.transaction_date', '>=', $rangeStart);
                 }
@@ -268,7 +275,7 @@ class DashboardController extends Controller
                     $topProductsQuery->where('transactions.transaction_date', '<=', $rangeEnd);
                 }
             }
-            if (!$topProductsTotal && $productId !== null) {
+            if (! $topProductsTotal && $productId !== null) {
                 $topProductsQuery->where('transaction_details.product_id', $productId);
             }
 
@@ -308,9 +315,9 @@ class DashboardController extends Controller
                 ->selectRaw('
                     DATE(transactions.transaction_date) as date,
                     COUNT(DISTINCT transactions.id) as transactions_count,
-                    ' . ($productId !== null && $productFilterAvailable
+                    '.($productId !== null && $productFilterAvailable
                         ? 'COALESCE(SUM(transaction_details.subtotal), 0)'
-                        : 'COALESCE(SUM(transactions.total_amount), 0)') . ' as total_sales
+                        : 'COALESCE(SUM(transactions.total_amount), 0)').' as total_sales
                 ');
 
             if ($productId !== null && $productFilterAvailable) {
@@ -429,5 +436,207 @@ class DashboardController extends Controller
         }
 
         return view('dashboard', $viewData);
+    }
+
+    public function export(Request $request)
+    {
+        // Terima nama parameter dari frontend (date_from/date_to atau start_date/end_date)
+        $request->merge([
+            'date_from' => $request->input('date_from', $request->input('start_date')),
+            'date_to' => $request->input('date_to', $request->input('end_date')),
+        ]);
+
+        $validated = $request->validate([
+            'date_from' => 'nullable|date',
+            'date_to' => 'nullable|date|after_or_equal:date_from',
+            'product_id' => 'nullable|integer|exists:products,id',
+        ], [
+            'date_from.date' => 'Format tanggal awal tidak valid.',
+            'date_to.date' => 'Format tanggal akhir tidak valid.',
+            'date_to.after_or_equal' => 'Tanggal akhir tidak boleh lebih kecil dari tanggal awal.',
+            'product_id.exists' => 'Produk yang dipilih tidak ditemukan.',
+        ]);
+
+        $dateFrom = $validated['date_from'] ?? null;
+        $dateTo = $validated['date_to'] ?? null;
+        $productId = isset($validated['product_id']) ? (int) $validated['product_id'] : null;
+
+        $now = now('Asia/Jakarta')->locale('id');
+        $todayDate = $now->format('Y-m-d');
+        $todayLabel = $now->translatedFormat('d M Y');
+
+        // 1. Metrik KPI: Sesuai Filter & Hari Ini
+        $filteredMetrics = $this->calculateMetrics($dateFrom, $dateTo, $productId);
+        $todayMetrics = $this->calculateMetrics($todayDate, $todayDate, $productId);
+
+        // 2. Top 5 Selling Products (sesuai filter aktif)
+        $topProducts = TransactionDetail::query()
+            ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+            ->join('products', 'transaction_details.product_id', '=', 'products.id')
+            ->leftJoin('categories', 'products.category_id', '=', 'categories.id')
+            ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+            ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+            ->when($productId, fn ($q) => $q->where('transaction_details.product_id', $productId))
+            ->selectRaw('
+                products.id,
+                products.product_code,
+                products.product_name,
+                categories.name as category_name,
+                SUM(transaction_details.quantity) as total_qty,
+                SUM(transaction_details.subtotal) as total_sales
+            ')
+            ->groupBy('products.id', 'products.product_code', 'products.product_name', 'categories.name')
+            ->orderByDesc('total_qty')
+            ->orderByDesc('total_sales')
+            ->limit(5)
+            ->get();
+
+        // 3. Rekap Penjualan Harian (dipisah dari JOIN item saat tanpa filter produk agar nominal tidak dobel)
+        if ($productId) {
+            $dailySales = TransactionDetail::query()
+                ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+                ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+                ->where('transaction_details.product_id', $productId)
+                ->selectRaw('
+                    DATE(transactions.transaction_date) as trx_date,
+                    COUNT(DISTINCT transactions.id) as total_transactions,
+                    SUM(transaction_details.quantity) as total_items,
+                    SUM(transaction_details.subtotal) as total_sales
+                ')
+                ->groupByRaw('DATE(transactions.transaction_date)')
+                ->orderByDesc('trx_date')
+                ->get()
+                ->map(function ($row) {
+                    $trxCount = (int) $row->total_transactions;
+                    $sales = (float) $row->total_sales;
+
+                    return (object) [
+                        'date' => $row->trx_date,
+                        'total_transactions' => $trxCount,
+                        'total_items' => (int) $row->total_items,
+                        'average_transaction' => $trxCount > 0 ? $sales / $trxCount : 0.0,
+                        'total_sales' => $sales,
+                    ];
+                });
+        } else {
+            $dailyTransactions = Transaction::query()
+                ->when($dateFrom, fn ($q) => $q->where('transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+                ->selectRaw('
+                    DATE(transaction_date) as trx_date,
+                    COUNT(*) as total_transactions,
+                    SUM(total_amount) as total_sales
+                ')
+                ->groupByRaw('DATE(transaction_date)')
+                ->orderByDesc('trx_date')
+                ->get();
+
+            $dailyItemsByDate = TransactionDetail::query()
+                ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+                ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+                ->selectRaw('DATE(transactions.transaction_date) as trx_date, SUM(transaction_details.quantity) as total_items')
+                ->groupByRaw('DATE(transactions.transaction_date)')
+                ->pluck('total_items', 'trx_date');
+
+            $dailySales = $dailyTransactions->map(function ($row) use ($dailyItemsByDate) {
+                $trxCount = (int) $row->total_transactions;
+                $sales = (float) $row->total_sales;
+
+                return (object) [
+                    'date' => $row->trx_date,
+                    'total_transactions' => $trxCount,
+                    'total_items' => (int) ($dailyItemsByDate[$row->trx_date] ?? 0),
+                    'average_transaction' => $trxCount > 0 ? $sales / $trxCount : 0.0,
+                    'total_sales' => $sales,
+                ];
+            });
+        }
+
+        // Label periode & info export
+        if ($dateFrom && $dateTo) {
+            $periodLabel = Carbon::parse($dateFrom)->locale('id')->translatedFormat('d F Y')
+                .' - '
+                .Carbon::parse($dateTo)->locale('id')->translatedFormat('d F Y');
+        } elseif ($dateFrom) {
+            $periodLabel = 'Mulai '.Carbon::parse($dateFrom)->locale('id')->translatedFormat('d F Y');
+        } elseif ($dateTo) {
+            $periodLabel = 'Sampai '.Carbon::parse($dateTo)->locale('id')->translatedFormat('d F Y');
+        } else {
+            $periodLabel = 'Semua Periode';
+        }
+
+        $productLabel = 'Semua Produk';
+        if ($productId) {
+            $product = Product::find($productId);
+            $productLabel = $product ? "{$product->product_code} - {$product->product_name}" : '-';
+        }
+
+        $subtitle = $periodLabel.' | Hari Ini: '.$now->translatedFormat('l, d F Y');
+
+        $metaInfo = [
+            'period' => $periodLabel,
+            'product' => $productLabel,
+            'exported_at' => $now->translatedFormat('l, d F Y H:i').' WIB',
+            'exported_by' => Auth::user()?->username ?? '-',
+        ];
+
+        $fileName = 'Laporan_Dashboard_'.$now->format('Ymd').'.xlsx';
+
+        return Excel::download(
+            new DashboardExport(
+                $subtitle,
+                $todayDate,
+                $todayLabel,
+                $filteredMetrics,
+                $todayMetrics,
+                $topProducts,
+                $dailySales,
+                $metaInfo
+            ),
+            $fileName,
+            ExcelWriter::XLSX
+        );
+    }
+
+    private function calculateMetrics(?string $dateFrom, ?string $dateTo, ?int $productId): array
+    {
+        if ($productId) {
+            $row = TransactionDetail::query()
+                ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+                ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+                ->where('transaction_details.product_id', $productId)
+                ->selectRaw('
+                    COALESCE(SUM(transaction_details.subtotal), 0) as total_sales,
+                    COUNT(DISTINCT transactions.id) as total_transactions,
+                    COALESCE(SUM(transaction_details.quantity), 0) as products_sold
+                ')
+                ->first();
+
+            $totalSales = (float) ($row->total_sales ?? 0);
+            $totalTransactions = (int) ($row->total_transactions ?? 0);
+            $productsSold = (int) ($row->products_sold ?? 0);
+        } else {
+            $trxQuery = Transaction::query()
+                ->when($dateFrom, fn ($q) => $q->where('transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()));
+
+            $totalSales = (float) (clone $trxQuery)->sum('total_amount');
+            $totalTransactions = (int) (clone $trxQuery)->count();
+            $productsSold = (int) TransactionDetail::query()
+                ->join('transactions', 'transaction_details.transaction_id', '=', 'transactions.id')
+                ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+                ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+                ->sum('transaction_details.quantity');
+        }
+
+        return [
+            'total_sales' => $totalSales,
+            'total_transactions' => $totalTransactions,
+            'products_sold' => $productsSold,
+            'average_transaction' => $totalTransactions > 0 ? $totalSales / $totalTransactions : 0.0,
+        ];
     }
 }

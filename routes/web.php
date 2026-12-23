@@ -26,6 +26,8 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     Route::resource('categories', CategoryController::class)->except(['create', 'edit', 'show']);
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
 
+    Route::get('/dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');
+
     // Discount CRUD
     Route::resource('discounts', DiscountController::class)->except(['show']);
 

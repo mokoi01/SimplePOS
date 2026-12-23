@@ -320,4 +320,20 @@ class DashboardTest extends TestCase
 
         $this->assertContains('auth', $dashboardRoute->gatherMiddleware());
     }
+
+    public function test_dashboard_export_button_downloads_an_excel_file(): void
+    {
+        $this->travelTo('2026-12-23 12:00:00');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('id="dashboard-export-excel"', false)
+            ->assertSee('href="'.route('dashboard.export').'"', false);
+
+        $this->actingAs($user)
+            ->get(route('dashboard.export'))
+            ->assertDownload('Laporan_Dashboard_20261223.xlsx');
+    }
 }

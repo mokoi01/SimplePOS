@@ -18,9 +18,7 @@
             'date_to' => $filters['date_to'] ?? null,
             'product_id' => $filters['product_id'] ?? null,
         ]);
-        $exportUrl = \Illuminate\Support\Facades\Route::has('dashboard.export')
-            ? route('dashboard.export', $exportParams)
-            : '#';
+        $exportUrl = route('dashboard.export', $exportParams);
     @endphp
 
     <div class="space-y-6">
@@ -100,7 +98,7 @@
                             'hidden' => ! $hasActiveFilters,
                         ])>Reset</button>
 
-                        {{-- Tombol Export Excel (backend menyusul dari tim) --}}
+                        {{-- Tombol Export Excel --}}
                         <a
                             id="dashboard-export-excel"
                             href="{{ $exportUrl }}"
@@ -371,14 +369,24 @@
         (() => {
             const form = document.querySelector('#dashboard-filters');
             const toggle = document.querySelector('#top-products-total-toggle');
+            const exportLink = document.querySelector('#dashboard-export-excel');
             const error = document.querySelector('#dashboard-filter-error');
             if (!(form instanceof HTMLFormElement) || !(toggle instanceof HTMLAnchorElement)) return;
+
+            function syncExportLink() {
+                if (!(exportLink instanceof HTMLAnchorElement)) return;
+
+                const exportUrl = new URL(exportLink.href, location.origin);
+                exportUrl.search = new URLSearchParams(new FormData(form)).toString();
+                exportLink.href = exportUrl.href;
+            }
 
             async function loadDashboard(url, pushHistory = true) {
                 try {
                     const response = await fetch(url, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
                     const data = await response.json();
                     if (!response.ok) throw new Error(data.message || 'Gagal memuat dashboard.');
+                    syncExportLink();
                     const sold = document.querySelector('#dashboard-products-sold');
                     const average = document.querySelector('#dashboard-average-transaction');
                     if (sold) sold.textContent = data.metrics.productsSold == null ? 'Belum tersedia' : Number(data.metrics.productsSold).toLocaleString('id-ID');
@@ -403,6 +411,8 @@
                     if (error) { error.textContent = exception.message; error.hidden = false; }
                 }
             }
+
+            exportLink?.addEventListener('click', syncExportLink);
 
             toggle.addEventListener('click', (event) => {
                 event.preventDefault();

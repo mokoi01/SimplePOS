@@ -707,6 +707,9 @@
             renderProducts();
             renderCart();
 
+            let receiptWindow = window.open('about:blank', '_blank');
+            if (receiptWindow) receiptWindow.opener = null;
+
             try {
                 const response = await fetch(urls.checkout, {
                     method: 'POST',
@@ -724,11 +727,25 @@
                 const result = await response.json();
 
                 if (!response.ok) {
+                    receiptWindow?.close();
                     showPaymentAlert(result.message || 'Transaksi tidak dapat diselesaikan.');
                     return;
                 }
 
                 const transaction = result.data;
+                const receiptUrl = transaction.receipt_url
+                    ? new URL(transaction.receipt_url, window.location.origin)
+                    : null;
+
+                if (receiptUrl && receiptUrl.origin === window.location.origin) {
+                    if (receiptWindow) {
+                        receiptWindow.location.href = receiptUrl.href;
+                    }
+                } else {
+                    receiptWindow?.close();
+                    receiptWindow = null;
+                }
+
                 for (const soldItem of transaction.items) {
                     const product = products.find((item) => Number(item.id) === Number(soldItem.product_id));
                     if (product) product.stock = Math.max(0, product.stock - Number(soldItem.quantity));
@@ -737,8 +754,18 @@
                 cartState = { items: [], total_items: 0, total_price: 0 };
                 resetPaymentState(true);
                 checkoutSuccess.textContent = `Transaksi ${transaction.transaction_code} berhasil disimpan. Kembalian ${formatRupiah(transaction.change_amount)}.`;
+                if (receiptUrl && receiptUrl.origin === window.location.origin) {
+                    const receiptLink = document.createElement('a');
+                    receiptLink.href = receiptUrl.href;
+                    receiptLink.target = '_blank';
+                    receiptLink.rel = 'noopener';
+                    // receiptLink.className = 'ml-2 inline-flex min-h-8 items-center rounded-md bg-[#163a63] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#1e4b7e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]';
+                    // receiptLink.textContent = 'Lihat struk';
+                    checkoutSuccess.append(' ', receiptLink);
+                }
                 checkoutSuccess.classList.remove('hidden');
             } catch (error) {
+                receiptWindow?.close();
                 showPaymentAlert('Terjadi kesalahan koneksi saat menyelesaikan transaksi.');
             } finally {
                 isPaymentBusy = false;

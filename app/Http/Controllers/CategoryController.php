@@ -10,19 +10,20 @@ class CategoryController extends Controller
 {
     // 1. Menampilkan daftar kategori
     public function index(Request $request)
-{
-    if ($request->ajax()) {
-        $categories = Category::withCount('products')
-            ->when(! $request->has('order'), fn ($q) => $q->latest('categories.id'));
+    {
+        if ($request->ajax()) {
+            $categories = Category::withCount('products')
+                ->when(! $request->has('order'), fn ($q) => $q->latest('categories.id'));
 
-        return DataTables::of($categories)
-            ->addIndexColumn()
-            ->orderColumn('products_count', 'products_count $1')
-            ->make(true);
+            return DataTables::of($categories)
+                ->addIndexColumn()
+                ->orderColumn('products_count', 'products_count $1')
+                ->rawColumns(['name', 'action'])
+                ->make(true);
+        }
+
+        return view('categories.index');
     }
-
-    return view('categories.index');
-}
 
     // 2. Menampilkan form tambah kategori
     public function create()

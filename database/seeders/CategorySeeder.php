@@ -7,25 +7,18 @@ use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
         $categories = [
-            [
-                'name' => 'Makanan'
-            ],
-            [
-                'name' => 'Minuman'
-            ],
-            [
-                'name' => 'Sembako'
-            ],
+            'Makanan',
+            'Minuman',
+            'Snack & Cemilan',
+            'Kebutuhan Rumah Tangga',
+            'Sembako',
         ];
 
-        foreach ($categories as $category) {
-            Category::create($category);
+        foreach ($categories as $name) {
+            Category::firstOrCreate(['name' => $name]);
         }
     }
 }

@@ -16,6 +16,7 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
+use PhpOffice\PhpSpreadsheet\Worksheet\Drawing;
 
 class TransactionsPerDateSheet implements
     FromCollection,
@@ -122,9 +123,10 @@ class TransactionsPerDateSheet implements
                 'wrapText'   => true,
             ],
         ]);
-        $sheet->getRowDimension(1)->setRowHeight(18);
-        $sheet->getRowDimension(2)->setRowHeight(18);
-        $sheet->getRowDimension(3)->setRowHeight(18);
+        // 3 baris × 20 pt = 60 pt (±80 px) agar logo 50 px pas di tengah vertikal
+        $sheet->getRowDimension(1)->setRowHeight(20);
+        $sheet->getRowDimension(2)->setRowHeight(20);
+        $sheet->getRowDimension(3)->setRowHeight(20);
 
         // 2. Header kolom (biru lembut senada dashboard, teks navy)
         $sheet->getStyle("A4:{$lastCol}4")->applyFromArray([
@@ -162,7 +164,7 @@ class TransactionsPerDateSheet implements
             $colWidths[$col] = mb_strlen($label);
         }
 
-        // Jika data kosong pada periode yang dipilih
+        // 3. Isi data atau pesan kosong
         if ($this->transactions->isEmpty()) {
             $sheet->mergeCells("A5:{$lastCol}5");
             $sheet->setCellValue('A5', 'Tidak ada data transaksi pada periode yang dipilih.');
@@ -182,71 +184,69 @@ class TransactionsPerDateSheet implements
                 ],
             ]);
             $sheet->getRowDimension(5)->setRowHeight(24);
-            $this->applyColumnWidths($sheet, $colWidths);
-            return;
-        }
+        } else {
+            $lastDataRow = 4 + $this->transactions->count();
 
-        $lastDataRow = 4 + $this->transactions->count();
-
-        // 3. Gaya umum baris data (A5:K...) tanpa baris TOTAL
-        $sheet->getStyle("A5:{$lastCol}{$lastDataRow}")->applyFromArray([
-            'font' => [
-                'name'  => 'Calibri',
-                'size'  => 11,
-                'color' => ['argb' => 'FF1E293B'],
-            ],
-            'alignment' => [
-                'vertical' => Alignment::VERTICAL_CENTER,
-            ],
-            'borders' => [
-                'allBorders' => [
-                    'borderStyle' => Border::BORDER_THIN,
-                    'color'       => ['argb' => 'FFB6C4D4'],
+            $sheet->getStyle("A5:{$lastCol}{$lastDataRow}")->applyFromArray([
+                'font' => [
+                    'name'  => 'Calibri',
+                    'size'  => 11,
+                    'color' => ['argb' => 'FF1E293B'],
                 ],
-            ],
-        ]);
-
-        $sheet->getStyle("A5:A{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle("E5:F{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->getStyle("E5:E{$lastDataRow}")->getNumberFormat()->setFormatCode('#,##0');
-        $sheet->getStyle("G5:K{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-        $sheet->getStyle("G5:K{$lastDataRow}")->getNumberFormat()->setFormatCode('"Rp "#,##0');
-
-        // Aksen badge diskon aktif & hitung lebar teks terpanjang tiap kolom
-        foreach ($this->transactions as $index => $trx) {
-            $row          = 5 + $index;
-            $discountCode = $trx->discount_code ?: '-';
-            $totalItems   = (int) ($trx->total_items ?? 0);
-
-            if ($trx->discount_code) {
-                $sheet->getStyle("F{$row}")->applyFromArray([
-                    'font' => [
-                        'bold'  => true,
-                        'color' => ['argb' => 'FF137333'],
+                'alignment' => [
+                    'vertical' => Alignment::VERTICAL_CENTER,
+                ],
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        'color'       => ['argb' => 'FFB6C4D4'],
                     ],
-                    'fill' => [
-                        'fillType'   => Fill::FILL_SOLID,
-                        'startColor' => ['argb' => 'FFE6F4EA'],
-                    ],
-                ]);
+                ],
+            ]);
+
+            $sheet->getStyle("A5:A{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("E5:F{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+            $sheet->getStyle("E5:E{$lastDataRow}")->getNumberFormat()->setFormatCode('#,##0');
+            $sheet->getStyle("G5:K{$lastDataRow}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
+            $sheet->getStyle("G5:K{$lastDataRow}")->getNumberFormat()->setFormatCode('"Rp "#,##0');
+
+            foreach ($this->transactions as $index => $trx) {
+                $row          = 5 + $index;
+                $discountCode = $trx->discount_code ?: '-';
+                $totalItems   = (int) ($trx->total_items ?? 0);
+
+                if ($trx->discount_code) {
+                    $sheet->getStyle("F{$row}")->applyFromArray([
+                        'font' => [
+                            'bold'  => true,
+                            'color' => ['argb' => 'FF137333'],
+                        ],
+                        'fill' => [
+                            'fillType'   => Fill::FILL_SOLID,
+                            'startColor' => ['argb' => 'FFE6F4EA'],
+                        ],
+                    ]);
+                }
+
+                $sheet->getRowDimension($row)->setRowHeight(20);
+
+                $this->trackWidth($colWidths, 'A', (string) ($index + 1));
+                $this->trackWidth($colWidths, 'B', (string) $trx->transaction_code);
+                $this->trackWidth($colWidths, 'C', $trx->transaction_date?->format('d-m-Y H:i:s') ?? '-');
+                $this->trackWidth($colWidths, 'D', (string) ($trx->user?->username ?? '-'));
+                $this->trackWidth($colWidths, 'E', number_format($totalItems, 0, ',', '.'));
+                $this->trackWidth($colWidths, 'F', $discountCode);
+                $this->trackWidth($colWidths, 'G', $this->formatRupiahText((float) $trx->subtotal_amount));
+                $this->trackWidth($colWidths, 'H', $this->formatRupiahText((float) $trx->discount_amount));
+                $this->trackWidth($colWidths, 'I', $this->formatRupiahText((float) $trx->total_amount));
+                $this->trackWidth($colWidths, 'J', $this->formatRupiahText((float) $trx->paid_amount));
+                $this->trackWidth($colWidths, 'K', $this->formatRupiahText((float) $trx->change_amount));
             }
-
-            $sheet->getRowDimension($row)->setRowHeight(20);
-
-            $this->trackWidth($colWidths, 'A', (string) ($index + 1));
-            $this->trackWidth($colWidths, 'B', (string) $trx->transaction_code);
-            $this->trackWidth($colWidths, 'C', $trx->transaction_date?->format('d-m-Y H:i:s') ?? '-');
-            $this->trackWidth($colWidths, 'D', (string) ($trx->user?->username ?? '-'));
-            $this->trackWidth($colWidths, 'E', number_format($totalItems, 0, ',', '.'));
-            $this->trackWidth($colWidths, 'F', $discountCode);
-            $this->trackWidth($colWidths, 'G', $this->formatRupiahText((float) $trx->subtotal_amount));
-            $this->trackWidth($colWidths, 'H', $this->formatRupiahText((float) $trx->discount_amount));
-            $this->trackWidth($colWidths, 'I', $this->formatRupiahText((float) $trx->total_amount));
-            $this->trackWidth($colWidths, 'J', $this->formatRupiahText((float) $trx->paid_amount));
-            $this->trackWidth($colWidths, 'K', $this->formatRupiahText((float) $trx->change_amount));
         }
 
-        $this->applyColumnWidths($sheet, $colWidths);
+        // 4. Terapkan lebar kolom terlebih dahulu, lalu pasang logo rata kanan di dalam banner
+        $appliedWidths = $this->applyColumnWidths($sheet, $colWidths);
+        $this->addLogo($sheet, $appliedWidths);
     }
 
     private function trackWidth(array &$widths, string $col, string $text): void
@@ -257,12 +257,68 @@ class TransactionsPerDateSheet implements
         }
     }
 
-    private function applyColumnWidths(Worksheet $sheet, array $colWidths): void
+    private function applyColumnWidths(Worksheet $sheet, array $colWidths): array
     {
+        $applied = [];
+
         foreach ($colWidths as $col => $maxLen) {
             $minWidth = $col === 'A' ? 6 : 12;
-            $sheet->getColumnDimension($col)->setWidth(max($minWidth, ($maxLen * 1.15) + 4));
+            $width    = max($minWidth, ($maxLen * 1.15) + 4);
+            $sheet->getColumnDimension($col)->setWidth($width);
+            $applied[$col] = $width;
         }
+
+        return $applied;
+    }
+
+    private function addLogo(Worksheet $sheet, array $appliedWidths): void
+    {
+        $logoPath = public_path('logo.png');
+
+        if (!is_file($logoPath)) {
+            return;
+        }
+
+        $imageSize = @getimagesize($logoPath);
+        if (!$imageSize || $imageSize[0] <= 0 || $imageSize[1] <= 0) {
+            return;
+        }
+
+        // Ukuran banner = 3 × 20 pt = 60 pt (±80 px)
+        $bannerHeightPx = 80;
+        $logoHeight     = 50;
+        $logoWidth      = (int) round($logoHeight * ($imageSize[0] / $imageSize[1]));
+        $paddingRight   = 12;
+
+        // Cari kolom anchor dari kanan ke kiri agar logo selalu menempel rapi di tepi kanan
+        $cols          = array_reverse(array_keys($appliedWidths));
+        $accumulatedPx = 0;
+        $anchorCol     = $cols[count($cols) - 1] ?? 'A';
+        $offsetX       = 0;
+
+        foreach ($cols as $col) {
+            $cellPx        = (int) round(($appliedWidths[$col] * 7) + 5);
+            $accumulatedPx += $cellPx;
+
+            if ($accumulatedPx >= ($logoWidth + $paddingRight)) {
+                $anchorCol = $col;
+                $offsetX   = $accumulatedPx - $logoWidth - $paddingRight;
+                break;
+            }
+        }
+
+        $offsetY = max(0, (int) round(($bannerHeightPx - $logoHeight) / 2));
+
+        $drawing = new Drawing();
+        $drawing->setName('SimplePOS Logo');
+        $drawing->setDescription('Logo SimplePOS');
+        $drawing->setPath($logoPath);
+        $drawing->setResizeProportional(true);
+        $drawing->setHeight($logoHeight);
+        $drawing->setCoordinates($anchorCol . '1');
+        $drawing->setOffsetX($offsetX);
+        $drawing->setOffsetY($offsetY);
+        $drawing->setWorksheet($sheet);
     }
 
     private function formatRupiahText(float $value): string

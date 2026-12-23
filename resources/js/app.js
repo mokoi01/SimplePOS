@@ -157,6 +157,8 @@ function renderDashboardTransactions(transactions, hasTransactionData, hasActive
 function updateDashboard(data) {
     const totalSales = document.querySelector('#dashboard-total-sales');
     const totalTransactions = document.querySelector('#dashboard-total-transactions');
+    const productsSold = document.querySelector('#dashboard-products-sold');
+    const averageTransaction = document.querySelector('#dashboard-average-transaction');
     const productName = document.querySelector('#product-filter-label');
     if (totalSales instanceof HTMLElement) {
         totalSales.textContent = data.metrics.totalSales === null
@@ -168,6 +170,51 @@ function updateDashboard(data) {
         totalTransactions.textContent = data.metrics.totalTransactions === null
             ? 'Belum tersedia'
             : Number(data.metrics.totalTransactions).toLocaleString('id-ID');
+    }
+
+    if (productsSold instanceof HTMLElement) {
+        productsSold.textContent = data.metrics.productsSold === null
+            ? 'Belum tersedia'
+            : Number(data.metrics.productsSold).toLocaleString('id-ID');
+    }
+
+    if (averageTransaction instanceof HTMLElement) {
+        averageTransaction.textContent = data.metrics.averageTransaction === null
+            ? 'Belum tersedia'
+            : `Rp ${Math.round(Number(data.metrics.averageTransaction)).toLocaleString('id-ID')}`;
+    }
+
+    const topProductsBody = document.querySelector('#top-products-body');
+    if (topProductsBody instanceof HTMLTableSectionElement) {
+        topProductsBody.replaceChildren();
+        (data.topProducts || []).forEach((item, index) => {
+            const row = document.createElement('tr');
+            const values = [
+                String(index + 1),
+                item.product_name || '-',
+                Number(item.qty_sold || 0).toLocaleString('id-ID'),
+                formatDashboardRupiah(item.revenue),
+            ];
+            const classes = [
+                'whitespace-nowrap px-5 py-3.5 font-semibold text-[#53677d]',
+                'px-3 py-3.5 font-medium text-[#344d65]',
+                'whitespace-nowrap px-3 py-3.5 text-right text-[#53677d]',
+                'whitespace-nowrap px-5 py-3.5 text-right font-medium text-[#315675]',
+            ];
+            values.forEach((value, cellIndex) => {
+                const cell = document.createElement('td');
+                cell.className = classes[cellIndex];
+                cell.textContent = value;
+                row.append(cell);
+            });
+            topProductsBody.append(row);
+        });
+    }
+
+    const topProductsToggle = document.querySelector('#top-products-total-toggle');
+    if (topProductsToggle instanceof HTMLAnchorElement) {
+        topProductsToggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');
+        topProductsToggle.textContent = data.topProductsTotal ? 'Hari ini' : 'Total';
     }
 
     if (productName instanceof HTMLElement) {

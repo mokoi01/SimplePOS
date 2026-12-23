@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard | SimplePOS')
-@section('page-heading', 'Dashboard')
+@section('title', 'Dasbor | SimplePOS')
+@section('page-heading', 'Dasbor')
 
 @section('content')
     @php
@@ -28,7 +28,7 @@
         <section class="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
             <div>
                 <p class="text-xs font-semibold text-[#53677d]">Ringkasan usaha</p>
-                <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dashboard</h1>
+                <h1 class="mt-1.5 text-[26px] font-semibold tracking-[-0.035em] text-[#173653] sm:text-[30px]">Dasbor</h1>
                 <p class="mt-1 text-sm text-[#53677d]">Pantau penjualan, transaksi, dan persediaan toko.</p>
             </div>
 
@@ -40,7 +40,7 @@
                             <path d="M7 12h10" />
                             <path d="M10 18h4" />
                         </svg>
-                        <p id="dashboard-filter-note" class="text-xs font-semibold text-[#53677d]">Filter per:</p>
+                        <p id="dashboard-filter-note" class="text-xs font-semibold text-[#53677d]">Saring berdasarkan:</p>
                     </div>
 
                     <div class="flex flex-wrap items-end gap-2">
@@ -111,7 +111,7 @@
                                 <polyline points="7 10 12 15 17 10" />
                                 <line x1="12" x2="12" y1="15" y2="3" />
                             </svg>
-                            <span>Export Excel</span>
+                            <span>Ekspor Excel</span>
                         </a>
                     </div>
 
@@ -134,7 +134,7 @@
             {{-- 1. Total Sales --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg bg-[#163a63] p-5 text-white">
                 <p class="text-xs font-medium text-[#d0deec]">
-                    {{ $selectedProduct ? 'Penjualan Produk' : 'Total Sales' }}
+                    {{ $selectedProduct ? 'Penjualan Produk' : 'Total Penjualan' }}
                 </p>
                 <div class="mt-4">
                     <p id="dashboard-total-sales" class="text-[28px] font-semibold leading-none tracking-[-0.04em] sm:text-[32px]">
@@ -149,7 +149,7 @@
 
             {{-- 2. Total Transactions --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
-                <p class="text-xs font-medium text-[#53677d]">Total Transactions</p>
+                <p class="text-xs font-medium text-[#53677d]">Total Transaksi</p>
                 <div class="mt-4">
                     <p id="dashboard-total-transactions" class="text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#203e5b]">
                         {{ $metrics['totalTransactions'] !== null ? number_format((int) $metrics['totalTransactions'], 0, ',', '.') : 'Belum tersedia' }}
@@ -163,7 +163,7 @@
 
             {{-- 3. Products Sold --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
-                <p class="text-xs font-medium text-[#53677d]">Products Sold</p>
+                <p class="text-xs font-medium text-[#53677d]">Produk Terjual</p>
                 <div class="mt-4">
                     <p id="dashboard-products-sold" data-period-metric="productsSold" class="text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#203e5b]">
                         {{ isset($metrics['productsSold']) && $metrics['productsSold'] !== null ? number_format((int) $metrics['productsSold'], 0, ',', '.') : 'Belum tersedia' }}
@@ -177,7 +177,7 @@
 
             {{-- 4. Average Transaction --}}
             <article class="flex min-h-36 flex-col justify-between rounded-lg border border-[#dbe3ec] bg-white p-5">
-                <p class="text-xs font-medium text-[#53677d]">Average Transaction</p>
+                <p class="text-xs font-medium text-[#53677d]">Rata-rata Transaksi</p>
                 <div class="mt-4">
                     <p id="dashboard-average-transaction" data-period-metric="averageTransaction" class="text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#203e5b]">
                         {{ isset($metrics['averageTransaction']) && $metrics['averageTransaction'] !== null ? 'Rp '.number_format((float) $metrics['averageTransaction'], 0, ',', '.') : 'Belum tersedia' }}
@@ -224,11 +224,11 @@
             <article class="min-w-0 rounded-lg border border-[#dbe3ec] bg-white">
                 <div class="flex items-center justify-between gap-3 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
                     <div>
-                    <h2 class="text-[15px] font-semibold text-[#263e56]">Top 5 Selling Products</h2>
-                    <p class="mt-1 text-xs text-[#53677d]">Produk terlaris berdasarkan unit terjual</p>
+                    <h2 class="text-[15px] font-semibold text-[#263e56]">5 Produk Terlaris</h2>
+                    <p class="mt-1 text-xs text-[#53677d]">Berdasarkan jumlah unit terjual</p>
                     </div>
                     <a id="top-products-total-toggle" href="{{ route('dashboard', array_merge($exportParams, ['top_total' => !($topProductsTotal ?? false) ? 1 : null])) }}" aria-pressed="{{ ($topProductsTotal ?? false) ? 'true' : 'false' }}" class="inline-flex min-h-9 items-center rounded-md border border-[#cbd7e3] px-3 text-xs font-semibold text-[#315675] hover:bg-[#f3f7fb]">
-                        {{ ($topProductsTotal ?? false) ? 'Hari ini' : 'Total' }}
+                        {{ ($topProductsTotal ?? false) ? 'Total' : ($hasActiveFilters ? 'Filter' : 'Hari ini') }}
                     </a>
                 </div>
 
@@ -264,7 +264,7 @@
                 @else
                     <div class="px-5 py-10 text-center sm:px-6">
                         <p class="text-sm font-semibold text-[#344d65]">Belum ada data produk terlaris</p>
-                        <p class="mt-1.5 text-xs text-[#53677d]">Top 5 produk akan muncul setelah transaksi tercatat.</p>
+                        <p class="mt-1.5 text-xs text-[#53677d]">Lima produk terlaris akan muncul setelah transaksi tercatat.</p>
                     </div>
                 @endif
             </article>
@@ -288,7 +288,7 @@
                                 <th scope="col" class="px-5 py-3 text-right">Transaksi</th>
                                 <th scope="col" class="px-5 py-3 text-right">Produk Terjual</th>
                                 <th scope="col" class="px-5 py-3 text-right">Rata-rata / Transaksi</th>
-                                <th scope="col" class="px-5 py-3 text-right sm:px-6">Total Sales</th>
+                                <th scope="col" class="px-5 py-3 text-right sm:px-6">Total Penjualan</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#e7edf3] text-xs">
@@ -325,7 +325,7 @@
         {{-- Recent Transactions (dipindahkan ke bawah agar fokus rekap di atas) --}}
         <article class="min-w-0 rounded-lg border border-[#dbe3ec] bg-white">
             <div class="border-b border-[#e7edf3] px-5 py-4 sm:px-6">
-                <h2 class="text-[15px] font-semibold text-[#263e56]">Recent Transactions</h2>
+                <h2 class="text-[15px] font-semibold text-[#263e56]">Transaksi Terbaru</h2>
                 <p class="mt-1 text-xs text-[#53677d]">Lima transaksi terakhir</p>
             </div>
 
@@ -396,7 +396,7 @@
                         });
                     }
                     toggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');
-                    toggle.textContent = data.topProductsTotal ? 'Hari ini' : 'Total';
+                    toggle.textContent = data.topProductsTotal ? 'Total' : (data.hasActiveFilters ? 'Filter' : 'Hari ini');
                     if (pushHistory) history.pushState({}, '', url);
                     if (error) error.hidden = true;
                 } catch (exception) {

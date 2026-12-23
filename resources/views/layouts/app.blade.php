@@ -170,7 +170,7 @@
                     href="{{ route('discounts.index') }}"
                     @if (request()->routeIs('discounts.*')) aria-current="page" @endif
                     aria-label="Discount"
-                    title="Discount"
+                    title="Diskon"
                     class="{{ \Illuminate\Support\Arr::toCssClasses([
                         'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
                         'border-white bg-white/12 font-semibold text-white' => request()->routeIs('discounts.*'),
@@ -184,7 +184,7 @@
                             <path d="m15 9-6 6" />
                             <path d="M15 15h.01" />
                         </svg>
-                        <span data-sidebar-label>Discount</span>
+                        <span data-sidebar-label>Diskon</span>
                     </span>
                 </a>
 

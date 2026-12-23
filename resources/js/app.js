@@ -214,7 +214,7 @@ function updateDashboard(data) {
     const topProductsToggle = document.querySelector('#top-products-total-toggle');
     if (topProductsToggle instanceof HTMLAnchorElement) {
         topProductsToggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');
-        topProductsToggle.textContent = data.topProductsTotal ? 'Hari ini' : 'Total';
+        topProductsToggle.textContent = data.topProductsTotal ? 'Total' : (data.hasActiveFilters ? 'Filter' : 'Hari ini');
     }
 
     if (productName instanceof HTMLElement) {

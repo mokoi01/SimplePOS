@@ -12,11 +12,16 @@
 </head>
 <body class="min-h-screen bg-[#f3f6fa] font-sans text-[#20354a] antialiased">
     @php
-        $navItems = [
-            ['route' => 'dashboard',        'active' => 'dashboard',    'label' => 'Dashboard', 'icon' => 'house'],
-            ['route' => 'categories.index', 'active' => 'categories.*', 'label' => 'Kategori',  'icon' => 'notebook-tabs'],
-            ['route' => 'products.index',   'active' => 'products.*',   'label' => 'Produk',    'icon' => 'package'],
-        ];
+        $currentUser = auth()->user();
+
+        $navItems = collect([
+            ['route' => 'dashboard',          'active' => 'dashboard',      'label' => 'Dashboard',         'icon' => 'house',             'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_CASHIER]],
+            ['route' => 'cashier.index',      'active' => 'cashier.*',      'label' => 'Kasir',             'icon' => 'users-round',       'roles' => [\App\Models\User::ROLE_CASHIER]],
+            ['route' => 'categories.index',   'active' => 'categories.*',   'label' => 'Kategori',          'icon' => 'notebook-tabs',     'roles' => [\App\Models\User::ROLE_ADMIN]],
+            ['route' => 'products.index',     'active' => 'products.*',     'label' => 'Produk',            'icon' => 'package',           'roles' => [\App\Models\User::ROLE_ADMIN]],
+            ['route' => 'transactions.index', 'active' => 'transactions.*', 'label' => 'Riwayat Transaksi', 'icon' => 'rotate-ccw-clock',  'roles' => [\App\Models\User::ROLE_ADMIN]],
+            ['route' => 'discounts.index',    'active' => 'discounts.*',    'label' => 'Diskon',            'icon' => 'ticket-percent',    'roles' => [\App\Models\User::ROLE_ADMIN]],
+        ])->filter(fn (array $item) => $currentUser && $currentUser->hasRole(...$item['roles']));
     @endphp
 
     <div id="app-shell" class="min-h-screen md:flex">
@@ -118,76 +123,30 @@
                                     <polyline points="3.29 7 12 12 20.71 7" />
                                     <path d="m7.5 4.27 9 5.15" />
                                 </svg>
+                            @elseif ($item['icon'] === 'users-round')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round shrink-0">
+                                    <path d="M18 21a8 8 0 0 0-16 0" />
+                                    <circle cx="10" cy="8" r="5" />
+                                    <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+                                </svg>
+                            @elseif ($item['icon'] === 'rotate-ccw-clock')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock shrink-0">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                    <path d="M3 3v5h5" />
+                                    <path d="M12 7v5l4 2" />
+                                </svg>
+                            @elseif ($item['icon'] === 'ticket-percent')
+                                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ticket-percent shrink-0">
+                                    <path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                                    <path d="M9 9h.01" />
+                                    <path d="m15 9-6 6" />
+                                    <path d="M15 15h.01" />
+                                </svg>
                             @endif
                             <span data-sidebar-label>{{ $item['label'] }}</span>
                         </span>
                     </a>
                 @endforeach
-
-                <a
-                    href="{{ route('cashier.index') }}"
-                    @if (request()->routeIs('cashier.*')) aria-current="page" @endif
-                    aria-label="Kasir"
-                    title="Kasir"
-                    class="{{ \Illuminate\Support\Arr::toCssClasses([
-                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('cashier.*'),
-                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('cashier.*'),
-                    ]) }}"
-                >
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users-round shrink-0">
-                            <path d="M18 21a8 8 0 0 0-16 0" />
-                            <circle cx="10" cy="8" r="5" />
-                            <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
-                        </svg>
-                        <span data-sidebar-label>Kasir</span>
-                    </span>
-                </a>
-
-                <a
-                    href="{{ route('transactions.index') }}"
-                    @if (request()->routeIs('transactions.*')) aria-current="page" @endif
-                    aria-label="Riwayat Transaksi"
-                    title="Riwayat Transaksi"
-                    class="{{ \Illuminate\Support\Arr::toCssClasses([
-                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('transactions.*'),
-                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('transactions.*'),
-                    ]) }}"
-                >
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock shrink-0">
-                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                            <path d="M3 3v5h5" />
-                            <path d="M12 7v5l4 2" />
-                        </svg>
-                        <span data-sidebar-label>Riwayat Transaksi</span>
-                    </span>
-                </a>
-
-                <a
-                    href="{{ route('discounts.index') }}"
-                    @if (request()->routeIs('discounts.*')) aria-current="page" @endif
-                    aria-label="Discount"
-                    title="Diskon"
-                    class="{{ \Illuminate\Support\Arr::toCssClasses([
-                        'sidebar-nav-item flex min-h-11 items-center rounded-md border-l-2 px-3 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                        'border-white bg-white/12 font-semibold text-white' => request()->routeIs('discounts.*'),
-                        'border-transparent text-[#d0deec] hover:bg-white/10 hover:text-white' => ! request()->routeIs('discounts.*'),
-                    ]) }}"
-                >
-                    <span class="flex items-center gap-3">
-                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-ticket-percent shrink-0">
-                            <path d="M2 9a3 3 0 1 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 1 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-                            <path d="M9 9h.01" />
-                            <path d="m15 9-6 6" />
-                            <path d="M15 15h.01" />
-                        </svg>
-                        <span data-sidebar-label>Diskon</span>
-                    </span>
-                </a>
-
 
             </nav>
 
@@ -250,10 +209,10 @@
                         >
                             <div class="hidden min-w-0 text-right sm:block">
                                 <p class="truncate text-[13px] font-semibold leading-5 text-[#20354a]">
-                                    {{ auth()->user()->username }}
+                                    {{ $currentUser?->username }}
                                 </p>
                                 <p class="text-[11px] leading-4 text-[#53677d]">
-                                    {{ auth()->user()->role === 'admin' ? 'Administrator' : 'Kasir' }}
+                                    {{ $currentUser?->role_label ?? 'Kasir' }}
                                 </p>
                             </div>
 
@@ -288,9 +247,9 @@
                             class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-lg border border-[#dbe3ec] bg-white py-1.5 shadow-sm"
                         >
                             <div class="border-b border-[#e7edf3] px-3.5 py-2 sm:hidden">
-                                <p class="truncate text-xs font-semibold text-[#20354a]">{{ auth()->user()->username }}</p>
+                                <p class="truncate text-xs font-semibold text-[#20354a]">{{ $currentUser?->username }}</p>
                                 <p class="text-[11px] text-[#53677d]">
-                                    {{ auth()->user()->role === 'admin' ? 'Administrator' : 'Kasir' }}
+                                    {{ $currentUser?->role_label ?? 'Kasir' }}
                                 </p>
                             </div>
 

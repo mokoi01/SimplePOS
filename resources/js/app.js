@@ -252,6 +252,8 @@ function updateDashboard(data) {
     }
 
     const topProductsBody = document.querySelector('#top-products-body');
+    const topProductsTableContainer = document.querySelector('#top-products-table-container');
+    const topProductsEmpty = document.querySelector('#top-products-empty');
     if (topProductsBody instanceof HTMLTableSectionElement) {
         topProductsBody.replaceChildren();
         (data.topProducts || []).forEach((item, index) => {
@@ -276,6 +278,10 @@ function updateDashboard(data) {
             });
             topProductsBody.append(row);
         });
+
+        const hasTopProducts = (data.topProducts || []).length > 0;
+        topProductsTableContainer?.classList.toggle('hidden', !hasTopProducts);
+        topProductsEmpty?.classList.toggle('hidden', hasTopProducts);
     }
 
     const topProductsToggle = document.querySelector('#top-products-total-toggle');

@@ -242,41 +242,38 @@
                     </a>
                 </div>
 
-                @if ($topProducts->isNotEmpty())
-                    <div class="overflow-x-auto">
-                        <table class="w-full min-w-[320px] text-left">
-                            <thead class="bg-[#f7f9fc] text-[11px] font-semibold text-[#53677d]">
+                <div id="top-products-table-container" @class(['overflow-x-auto', 'hidden' => $topProducts->isEmpty()])>
+                    <table class="w-full min-w-[320px] text-left">
+                        <thead class="bg-[#f7f9fc] text-[11px] font-semibold text-[#53677d]">
+                            <tr>
+                                <th scope="col" class="px-5 py-3">#</th>
+                                <th scope="col" class="px-3 py-3">Produk</th>
+                                <th scope="col" class="px-3 py-3 text-right">Terjual</th>
+                                <th scope="col" class="px-5 py-3 text-right">Omzet</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top-products-body" class="divide-y divide-[#e7edf3] text-xs">
+                            @foreach ($topProducts->take(5) as $index => $item)
                                 <tr>
-                                    <th scope="col" class="px-5 py-3">#</th>
-                                    <th scope="col" class="px-3 py-3">Produk</th>
-                                    <th scope="col" class="px-3 py-3 text-right">Terjual</th>
-                                    <th scope="col" class="px-5 py-3 text-right">Omzet</th>
+                                    <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-[#53677d]">{{ $index + 1 }}</td>
+                                    <td class="px-3 py-3.5 font-medium text-[#344d65]">
+                                        {{ data_get($item, 'product_name', '-') }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-3 py-3.5 text-right text-[#53677d]">
+                                        {{ number_format((int) data_get($item, 'qty_sold', 0), 0, ',', '.') }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-3.5 text-right font-medium text-[#315675]">
+                                        Rp {{ number_format((float) data_get($item, 'revenue', 0), 0, ',', '.') }}
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody id="top-products-body" class="divide-y divide-[#e7edf3] text-xs">
-                                @foreach ($topProducts->take(5) as $index => $item)
-                                    <tr>
-                                        <td class="whitespace-nowrap px-5 py-3.5 font-semibold text-[#53677d]">{{ $index + 1 }}</td>
-                                        <td class="px-3 py-3.5 font-medium text-[#344d65]">
-                                            {{ data_get($item, 'product_name', '-') }}
-                                        </td>
-                                        <td class="whitespace-nowrap px-3 py-3.5 text-right text-[#53677d]">
-                                            {{ number_format((int) data_get($item, 'qty_sold', 0), 0, ',', '.') }}
-                                        </td>
-                                        <td class="whitespace-nowrap px-5 py-3.5 text-right font-medium text-[#315675]">
-                                            Rp {{ number_format((float) data_get($item, 'revenue', 0), 0, ',', '.') }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="px-5 py-10 text-center sm:px-6">
-                        <p class="text-sm font-semibold text-[#344d65]">Belum ada data produk terlaris</p>
-                        <p class="mt-1.5 text-xs text-[#53677d]">Lima produk terlaris akan muncul setelah transaksi tercatat.</p>
-                    </div>
-                @endif
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <div id="top-products-empty" @class(['px-5 py-10 text-center sm:px-6', 'hidden' => $topProducts->isNotEmpty()])>
+                    <p class="text-sm font-semibold text-[#344d65]">Belum ada data produk terlaris</p>
+                    <p class="mt-1.5 text-xs text-[#53677d]">Lima produk terlaris akan muncul setelah transaksi tercatat.</p>
+                </div>
             </article>
         </section>
 
@@ -411,15 +408,21 @@
                     if (sold) sold.textContent = data.metrics.productsSold == null ? 'Belum tersedia' : Number(data.metrics.productsSold).toLocaleString('id-ID');
                     if (average) average.textContent = data.metrics.averageTransaction == null ? 'Belum tersedia' : `Rp ${Math.round(Number(data.metrics.averageTransaction)).toLocaleString('id-ID')}`;
                     const body = document.querySelector('#top-products-body');
+                    const tableContainer = document.querySelector('#top-products-table-container');
+                    const emptyState = document.querySelector('#top-products-empty');
                     if (body) {
                         body.replaceChildren();
-                        data.topProducts.forEach((item, index) => {
+                        const topProducts = data.topProducts || [];
+                        topProducts.forEach((item, index) => {
                             const row = document.createElement('tr');
                             const values = [String(index + 1), item.product_name, Number(item.qty_sold).toLocaleString('id-ID'), `Rp ${Number(item.revenue).toLocaleString('id-ID')}`];
                             const classes = ['whitespace-nowrap px-5 py-3.5 font-semibold text-[#53677d]', 'px-3 py-3.5 font-medium text-[#344d65]', 'whitespace-nowrap px-3 py-3.5 text-right text-[#53677d]', 'whitespace-nowrap px-5 py-3.5 text-right font-medium text-[#315675]'];
                             values.forEach((value, cellIndex) => { const cell = document.createElement('td'); cell.className = classes[cellIndex]; cell.textContent = value; row.append(cell); });
                             body.append(row);
                         });
+                        const hasTopProducts = topProducts.length > 0;
+                        tableContainer?.classList.toggle('hidden', !hasTopProducts);
+                        emptyState?.classList.toggle('hidden', hasTopProducts);
                     }
                     if (toggle) {
                         toggle.setAttribute('aria-pressed', data.topProductsTotal ? 'true' : 'false');

@@ -41,12 +41,12 @@ class TransactionController extends Controller
             $customSearch = $request->input('custom_search', $request->input('transaction_code'));
 
             $filteredQuery = Transaction::query()
-                ->when($request->filled('date_from'), fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($request->date_from)->startOfDay()))
-                ->when($request->filled('date_to'), fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($request->date_to)->endOfDay()))
-                ->when(! empty($customSearch), function ($q) use ($customSearch) {
+                ->when($request->filled('date_from'), fn($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($request->date_from)->startOfDay()))
+                ->when($request->filled('date_to'), fn($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($request->date_to)->endOfDay()))
+                ->when(!empty($customSearch), function ($q) use ($customSearch) {
                     $q->where(function ($sub) use ($customSearch) {
                         $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
-                            ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$customSearch}%"));
+                            ->orWhereHas('user', fn($u) => $u->where('username', 'like', "%{$customSearch}%"));
                     });
                 });
 
@@ -71,7 +71,7 @@ class TransactionController extends Controller
 
             $chart = [
                 'labels' => $dailyRows->pluck('trx_date')->values(),
-                'totals' => $dailyRows->pluck('revenue')->map(fn ($v) => (float) $v)->values(),
+                'totals' => $dailyRows->pluck('revenue')->map(fn($v) => (float) $v)->values(),
             ];
 
             $tableQuery = (clone $filteredQuery)
@@ -79,19 +79,19 @@ class TransactionController extends Controller
                 ->with('user')
                 ->withSum('details as total_items', 'quantity');
 
-            if (! $request->has('order')) {
+            if (!$request->has('order')) {
                 $tableQuery->latest('transactions.transaction_date');
             }
 
             return DataTables::of($tableQuery)
-                ->addColumn('cashier_name', fn ($row) => $row->user?->username ?? '-')
+                ->addColumn('cashier_name', fn($row) => $row->user?->username ?? '-')
                 ->orderColumn('cashier_name', function ($query, $order) {
                     $query->leftJoin('users', 'users.id', '=', 'transactions.user_id')
                         ->orderBy('users.username', $order);
                 })
-                ->editColumn('transaction_date', fn ($row) => $row->transaction_date?->format('d M Y H:i') ?? '-')
+                ->editColumn('transaction_date', fn($row) => $row->transaction_date?->format('d M Y H:i') ?? '-')
                 ->filterColumn('cashier_name', function ($query, $keyword) {
-                    $query->whereHas('user', fn ($u) => $u->where('username', 'like', "%{$keyword}%"));
+                    $query->whereHas('user', fn($u) => $u->where('username', 'like', "%{$keyword}%"));
                 })
                 ->with([
                     'summary' => $summary,
@@ -109,7 +109,7 @@ class TransactionController extends Controller
         $transaction->load(['user', 'details.product']);
 
         if ($request->ajax() || $request->expectsJson()) {
-            $items = $transaction->details->map(fn ($d) => [
+            $items = $transaction->details->map(fn($d) => [
                 'product_id' => $d->product_id,
                 'product_code' => $d->product?->product_code ?? '-',
                 'product_name' => $d->product?->product_name ?? 'Produk dihapus',
@@ -164,19 +164,19 @@ class TransactionController extends Controller
 
         $transactions = Transaction::with('user')
             ->withSum('details as total_items', 'quantity')
-            ->when($dateFrom, fn ($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
-            ->when($dateTo, fn ($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
-            ->when(! empty($customSearch), function ($q) use ($customSearch) {
+            ->when($dateFrom, fn($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($dateFrom)->startOfDay()))
+            ->when($dateTo, fn($q) => $q->where('transactions.transaction_date', '<=', Carbon::parse($dateTo)->endOfDay()))
+            ->when(!empty($customSearch), function ($q) use ($customSearch) {
                 $q->where(function ($sub) use ($customSearch) {
                     $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
-                        ->orWhereHas('user', fn ($u) => $u->where('username', 'like', "%{$customSearch}%"));
+                        ->orWhereHas('user', fn($u) => $u->where('username', 'like', "%{$customSearch}%"));
                 });
             })
             ->orderByDesc('transactions.transaction_date')
             ->orderByDesc('transactions.id')
             ->get();
 
-        $fileName = 'Riwayat_Transaksi_'.now('Asia/Jakarta')->format('Ymd').'.xlsx';
+        $fileName = 'Riwayat_Transaksi_' . now('Asia/Jakarta')->format('Ymd') . '.xlsx';
 
         return Excel::download(
             new TransactionsExport($transactions, $dateFrom, $dateTo),
@@ -186,8 +186,14 @@ class TransactionController extends Controller
     }
 
     // Menampilkan halaman struk belanja ukuran 57mm siap cetak
-    public function receipt(Transaction $transaction)
+    public function receipt(Request $request, Transaction $transaction)
     {
+        $user = $request->user();
+
+        if ($user && $user->isKasir() && (int) $transaction->user_id !== (int) $user->id) {
+            abort(403, 'Anda tidak memiliki akses ke struk transaksi ini.');
+        }
+
         $transaction->load(['user', 'details.product']);
 
         return view('transactions.receipt', compact('transaction'));

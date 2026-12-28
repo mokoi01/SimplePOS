@@ -12,15 +12,27 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
-                'username' => 'rifqi muhammad',
-                'email' => 'admin@gmail.com',
-                'password' => 'password123',
-                'role' => 'admin',
+                'username' => 'Rifqi Muhammad',
+                'email' => 'manager@simplepos.test',
+                'password' => 'manager123',
+                'role' => User::ROLE_ADMIN,
+            ],
+            [
+                'username' => 'Kenzo Ferdinan',
+                'email' => 'kasir@simplepos.test',
+                'password' => 'kasir123',
+                'role' => User::ROLE_CASHIER,
             ],
         ];
 
-        foreach ($users as $user) {
-            User::create($user);
+        foreach ($users as $item) {
+            $exists = User::where('username', $item['username'])
+                ->orWhere('email', $item['email'])
+                ->exists();
+
+            if (!$exists) {
+                User::create($item);
+            }
         }
     }
 }

@@ -56,25 +56,25 @@ class DashboardSummarySheet implements FromArray, WithCustomStartCell, WithEvent
     {
         return [
             [
-                'Total Sales',
+                'Total Penjualan',
                 (float) $this->filteredMetrics['total_sales'],
                 (float) $this->todayMetrics['total_sales'],
                 'Total pendapatan bersih transaksi',
             ],
             [
-                'Total Transactions',
+                'Total Transaksi',
                 (int) $this->filteredMetrics['total_transactions'],
                 (int) $this->todayMetrics['total_transactions'],
                 'Jumlah transaksi tersimpan',
             ],
             [
-                'Products Sold',
+                'Produk terjual',
                 (int) $this->filteredMetrics['products_sold'],
                 (int) $this->todayMetrics['products_sold'],
                 'Total kuantitas produk terjual',
             ],
             [
-                'Average Transaction',
+                'Rata-rata Transaksi',
                 (float) $this->filteredMetrics['average_transaction'],
                 (float) $this->todayMetrics['average_transaction'],
                 'Rata-rata nilai per transaksi',

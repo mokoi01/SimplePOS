@@ -190,7 +190,7 @@ class TransactionController extends Controller
     {
         $user = $request->user();
 
-        if ($user && $user->isKasir() && (int) $transaction->user_id !== (int) $user->id) {
+        if ($user && $user->isCashier() && (int) $transaction->user_id !== (int) $user->id) {
             abort(403, 'Anda tidak memiliki akses ke struk transaksi ini.');
         }
 

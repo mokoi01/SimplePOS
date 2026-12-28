@@ -247,7 +247,7 @@
         </div>
     </div>
 
-    @if (request()->boolean('autoprint'))
+    @if (request()->boolean('autoprint', true))
         <script>
             window.addEventListener('load', function () {
                 setTimeout(function () {

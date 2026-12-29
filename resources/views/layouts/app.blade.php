@@ -21,6 +21,7 @@
             ['route' => 'products.index',     'active' => 'products.*',     'label' => 'Produk',            'icon' => 'package',           'roles' => [\App\Models\User::ROLE_ADMIN]],
             ['route' => 'transactions.index', 'active' => 'transactions.*', 'label' => 'Riwayat Transaksi', 'icon' => 'rotate-ccw-clock',  'roles' => [\App\Models\User::ROLE_ADMIN]],
             ['route' => 'discounts.index',    'active' => 'discounts.*',    'label' => 'Diskon',            'icon' => 'ticket-percent',    'roles' => [\App\Models\User::ROLE_ADMIN]],
+            ['route' => 'users.index',        'active' => 'users.*',        'label' => 'User',              'icon' => 'users-round',       'roles' => [\App\Models\User::ROLE_ADMIN]],
         ])->filter(fn (array $item) => $currentUser && $currentUser->hasRole(...$item['roles']));
     @endphp
 

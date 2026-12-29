@@ -22,36 +22,9 @@ class UserController extends Controller
 
             return DataTables::of($users)
                 ->addIndexColumn()
-                ->editColumn('role', function ($row) {
-                    return match ($row->role) {
-                        User::ROLE_ADMIN => '<span class="badge bg-dark">Super Admin</span>',
-                        User::ROLE_MANAGER => '<span class="badge bg-primary">Manager</span>',
-                        default => '<span class="badge bg-info text-dark">Kasir</span>',
-                    };
+                ->addColumn('id', function ($row) {
+                    return $row->id;
                 })
-                ->addColumn('action', function ($row) {
-                    $editUrl = route('users.edit', $row->id);
-                    $buttons = '<a href="' . $editUrl . '" class="btn btn-sm btn-warning">Edit</a>';
-
-                    // Sembunyikan tombol hapus untuk akun yang sedang login
-                    if ((int) $row->id !== (int) Auth::id()) {
-                        $deleteUrl = route('users.destroy', $row->id);
-                        $csrf = csrf_field();
-                        $method = method_field('DELETE');
-
-                        $buttons .= '
-                            <form action="' . $deleteUrl . '" method="POST" class="d-inline" onsubmit="return confirm(\'Yakin ingin menghapus user ini?\')">
-                                ' . $csrf . '
-                                ' . $method . '
-                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                            </form>
-                        ';
-                    }
-
-                    return $buttons;
-                })
-                // Jika nanti karakter khusus di username tampil ter-escape dua kali di frontend, tambahkan 'username' di sini
-                ->rawColumns(['role', 'action'])
                 ->make(true);
         }
 

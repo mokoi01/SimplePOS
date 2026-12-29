@@ -31,7 +31,7 @@ class CashierController extends Controller
 
             $query->where(function ($q) use ($search) {
                 $q->where('product_name', 'like', "%{$search}%")
-                  ->orWhere('product_code', 'like', "%{$search}%");
+                    ->orWhere('product_code', 'like', "%{$search}%");
             });
         }
 
@@ -42,15 +42,24 @@ class CashierController extends Controller
 
         $products = $query->get()->map(function ($product) {
             return [
-                'id'           => $product->id,
+                'id' => $product->id,
                 'product_code' => $product->product_code,
                 'product_name' => $product->product_name,
-                'category_id'  => $product->category_id,
-                'category'     => $product->category?->name ?? '-',
-                'price'        => (float) $product->price,
-                'stock'        => (int) $product->stock,
+                'category_id' => $product->category_id,
+                'category' => $product->category?->name ?? '-',
+                'price' => (float) $product->price,
+                'stock' => (int) $product->stock,
                 'is_available' => $product->stock > 0,
-                'image_url'    => $product->image ? asset('storage/' . $product->image) : null,
+                'image_url' => $product->image ? asset('storage/' . $product->image) : null,
+                'final_price' => (float) $product->final_price,
+                'promo_price' => $product->isPromoActive() ? (float) $product->final_price : null,
+                'promo_discount' => (float) $product->promo_discount_amount,
+                'is_promo_active' => $product->isPromoActive(),
+                'promo_type' => $product->promo_type,
+                'promo_value' => $product->promo_value !== null ? (float) $product->promo_value : null,
+                'promo_label' => $product->promo_label,
+                'promo_start' => $product->promo_start?->format('Y-m-d H:i:s'),
+                'promo_end' => $product->promo_end?->format('Y-m-d H:i:s'),
             ];
         });
 
@@ -91,11 +100,12 @@ class CashierController extends Controller
             }
 
             $cart[$productId]['product_name'] = $product->product_name;
-            $cart[$productId]['price']        = (float) $product->price;
-            $cart[$productId]['stock']        = (int) $product->stock;
-            $cart[$productId]['image_url']    = $product->image ? asset('storage/' . $product->image) : null;
-            $cart[$productId]['quantity']     = min($item['quantity'], $product->stock);
+            $cart[$productId]['price'] = (float) $product->price;
+            $cart[$productId]['stock'] = (int) $product->stock;
+            $cart[$productId]['image_url'] = $product->image ? asset('storage/' . $product->image) : null;
+            $cart[$productId]['quantity'] = min($item['quantity'], $product->stock);
         }
+
 
         return $cart;
     }
@@ -105,14 +115,14 @@ class CashierController extends Controller
     {
         $validated = $request->validate([
             'product_id' => 'required|exists:products,id',
-            'quantity'   => 'nullable|integer|min:1',
+            'quantity' => 'nullable|integer|min:1',
         ], [
             'product_id.required' => 'Produk wajib dipilih.',
-            'product_id.exists'   => 'Produk tidak ditemukan.',
-            'quantity.min'        => 'Kuantitas minimal 1.',
+            'product_id.exists' => 'Produk tidak ditemukan.',
+            'quantity.min' => 'Kuantitas minimal 1.',
         ]);
 
-        $product  = Product::findOrFail($validated['product_id']);
+        $product = Product::findOrFail($validated['product_id']);
         $qtyToAdd = (int) ($validated['quantity'] ?? 1);
 
         if ($product->stock <= 0) {
@@ -121,9 +131,9 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $cart       = session('cart', []);
+        $cart = session('cart', []);
         $currentQty = $cart[$product->id]['quantity'] ?? 0;
-        $newQty     = $currentQty + $qtyToAdd;
+        $newQty = $currentQty + $qtyToAdd;
 
         if ($newQty > $product->stock) {
             return response()->json([
@@ -132,13 +142,13 @@ class CashierController extends Controller
         }
 
         $cart[$product->id] = [
-            'product_id'   => $product->id,
+            'product_id' => $product->id,
             'product_code' => $product->product_code,
             'product_name' => $product->product_name,
-            'price'        => (float) $product->price,
-            'stock'        => (int) $product->stock,
-            'image_url'    => $product->image ? asset('storage/' . $product->image) : null,
-            'quantity'     => $newQty,
+            'price' => (float) $product->price,
+            'stock' => (int) $product->stock,
+            'image_url' => $product->image ? asset('storage/' . $product->image) : null,
+            'quantity' => $newQty,
         ];
 
         session(['cart' => $cart]);
@@ -187,7 +197,7 @@ class CashierController extends Controller
             'quantity' => 'required|integer|min:1',
         ], [
             'quantity.required' => 'Kuantitas wajib diisi.',
-            'quantity.min'      => 'Kuantitas minimal 1.',
+            'quantity.min' => 'Kuantitas minimal 1.',
         ]);
 
         $cart = session('cart', []);
@@ -215,8 +225,8 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $cart[$productId]['price']    = (float) $product->price;
-        $cart[$productId]['stock']    = (int) $product->stock;
+        $cart[$productId]['price'] = (float) $product->price;
+        $cart[$productId]['stock'] = (int) $product->stock;
         $cart[$productId]['quantity'] = (int) $validated['quantity'];
 
         session(['cart' => $cart]);
@@ -239,7 +249,7 @@ class CashierController extends Controller
         $totalPrice = array_sum(array_column($items, 'subtotal'));
 
         return [
-            'items'       => $items,
+            'items' => $items,
             'total_items' => (int) $totalItems,
             'total_price' => (float) $totalPrice,
         ];
@@ -258,15 +268,15 @@ class CashierController extends Controller
         }
 
         $validated = $request->validate([
-            'paid_amount'   => 'required|numeric|min:0',
+            'paid_amount' => 'required|numeric|min:0',
             'discount_code' => 'nullable|string|max:50',
         ], [
             'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
-            'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
-            'paid_amount.min'      => 'Nominal pembayaran tidak boleh negatif.',
+            'paid_amount.numeric' => 'Nominal pembayaran harus berupa angka.',
+            'paid_amount.min' => 'Nominal pembayaran tidak boleh negatif.',
         ]);
 
-        $summary        = $this->formatCartResponse($cart);
+        $summary = $this->formatCartResponse($cart);
         $subtotalAmount = (float) $summary['total_price'];
 
         $discountResult = $this->resolveDiscount($validated['discount_code'] ?? null, $subtotalAmount);
@@ -277,35 +287,35 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $discount       = $discountResult['discount'];
+        $discount = $discountResult['discount'];
         $discountAmount = (float) $discountResult['amount'];
-        $totalPrice     = max(0, $subtotalAmount - $discountAmount);
-        $paidAmount     = (float) $validated['paid_amount'];
+        $totalPrice = max(0, $subtotalAmount - $discountAmount);
+        $paidAmount = (float) $validated['paid_amount'];
 
         if ($paidAmount < $totalPrice) {
             $shortage = $totalPrice - $paidAmount;
 
             return response()->json([
-                'message'         => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                'message' => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
                 'subtotal_amount' => $subtotalAmount,
                 'discount_amount' => $discountAmount,
-                'total_amount'    => $totalPrice,
-                'paid_amount'     => $paidAmount,
-                'shortage'        => $shortage,
+                'total_amount' => $totalPrice,
+                'paid_amount' => $paidAmount,
+                'shortage' => $shortage,
             ], 422);
         }
 
         return response()->json([
-            'message'          => 'Pembayaran valid dan siap diproses.',
+            'message' => 'Pembayaran valid dan siap diproses.',
             'transaction_code' => Transaction::generateCode(),
-            'discount_code'    => $discount?->code,
-            'subtotal_amount'  => $subtotalAmount,
-            'discount_amount'  => $discountAmount,
-            'total_amount'     => $totalPrice,
-            'paid_amount'      => $paidAmount,
-            'change_amount'    => $paidAmount - $totalPrice,
-            'total_items'      => $summary['total_items'],
-            'items'            => $summary['items'],
+            'discount_code' => $discount?->code,
+            'subtotal_amount' => $subtotalAmount,
+            'discount_amount' => $discountAmount,
+            'total_amount' => $totalPrice,
+            'paid_amount' => $paidAmount,
+            'change_amount' => $paidAmount - $totalPrice,
+            'total_items' => $summary['total_items'],
+            'items' => $summary['items'],
         ]);
     }
 
@@ -313,12 +323,12 @@ class CashierController extends Controller
     public function checkout(Request $request)
     {
         $validated = $request->validate([
-            'paid_amount'   => 'required|numeric|min:0',
+            'paid_amount' => 'required|numeric|min:0',
             'discount_code' => 'nullable|string|max:50',
         ], [
             'paid_amount.required' => 'Nominal pembayaran wajib diisi.',
-            'paid_amount.numeric'  => 'Nominal pembayaran harus berupa angka.',
-            'paid_amount.min'      => 'Nominal pembayaran tidak boleh negatif.',
+            'paid_amount.numeric' => 'Nominal pembayaran harus berupa angka.',
+            'paid_amount.min' => 'Nominal pembayaran tidak boleh negatif.',
         ]);
 
         $cart = session('cart', []);
@@ -338,9 +348,6 @@ class CashierController extends Controller
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
-
-            $preparedItems  = [];
-            $subtotalAmount = 0;
 
             foreach ($cart as $productId => $item) {
                 $product = $products->get($productId);
@@ -368,18 +375,23 @@ class CashierController extends Controller
                     ], 422);
                 }
 
-                $price          = (float) $product->price;
-                $subtotal       = $price * $qty;
+                $originalPrice = (float) $product->price;
+                $promoDiscount = (float) $product->promo_discount_amount;
+                $finalPrice = (float) $product->final_price;
+                $subtotal = $finalPrice * $qty;
                 $subtotalAmount += $subtotal;
 
                 $preparedItems[] = [
-                    'product'      => $product,
-                    'product_id'   => $product->id,
+                    'product' => $product,
+                    'product_id' => $product->id,
                     'product_code' => $product->product_code,
                     'product_name' => $product->product_name,
-                    'quantity'     => $qty,
-                    'price'        => $price,
-                    'subtotal'     => $subtotal,
+                    'quantity' => $qty,
+                    'original_price' => $originalPrice,
+                    'promo_discount' => $promoDiscount,
+                    'is_promo_active' => $product->isPromoActive(),
+                    'price' => $finalPrice,
+                    'subtotal' => $subtotal,
                 ];
             }
 
@@ -393,21 +405,21 @@ class CashierController extends Controller
                 ], 422);
             }
 
-            $discount       = $discountResult['discount'];
+            $discount = $discountResult['discount'];
             $discountAmount = (float) $discountResult['amount'];
-            $totalAmount    = max(0, $subtotalAmount - $discountAmount);
+            $totalAmount = max(0, $subtotalAmount - $discountAmount);
 
             if ($paidAmount < $totalAmount) {
                 DB::rollBack();
                 $shortage = $totalAmount - $paidAmount;
 
                 return response()->json([
-                    'message'         => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
+                    'message' => 'Nominal pembayaran kurang sebesar Rp ' . number_format($shortage, 0, ',', '.'),
                     'subtotal_amount' => $subtotalAmount,
                     'discount_amount' => $discountAmount,
-                    'total_amount'    => $totalAmount,
-                    'paid_amount'     => $paidAmount,
-                    'shortage'        => $shortage,
+                    'total_amount' => $totalAmount,
+                    'paid_amount' => $paidAmount,
+                    'shortage' => $shortage,
                 ], 422);
             }
 
@@ -416,15 +428,15 @@ class CashierController extends Controller
             // 1. Simpan transaksi beserta info diskon
             $transaction = Transaction::create([
                 'transaction_code' => Transaction::generateCode(),
-                'user_id'          => Auth::id(),
-                'discount_id'      => $discount?->id,
-                'discount_code'    => $discount?->code,
+                'user_id' => Auth::id(),
+                'discount_id' => $discount?->id,
+                'discount_code' => $discount?->code,
                 'transaction_date' => now(),
-                'subtotal_amount'  => $subtotalAmount,
-                'discount_amount'  => $discountAmount,
-                'total_amount'     => $totalAmount,
-                'paid_amount'      => $paidAmount,
-                'change_amount'    => $changeAmount,
+                'subtotal_amount' => $subtotalAmount,
+                'discount_amount' => $discountAmount,
+                'total_amount' => $totalAmount,
+                'paid_amount' => $paidAmount,
+                'change_amount' => $changeAmount,
             ]);
 
             // 2. Simpan detail & kurangi stok produk
@@ -433,21 +445,26 @@ class CashierController extends Controller
             foreach ($preparedItems as $item) {
                 TransactionDetail::create([
                     'transaction_id' => $transaction->id,
-                    'product_id'     => $item['product_id'],
-                    'quantity'       => $item['quantity'],
-                    'price'          => $item['price'],
-                    'subtotal'       => $item['subtotal'],
+                    'product_id' => $item['product_id'],
+                    'quantity' => $item['quantity'],
+                    'original_price' => $item['original_price'],
+                    'promo_discount' => $item['promo_discount'],
+                    'price' => $item['price'],
+                    'subtotal' => $item['subtotal'],
                 ]);
 
                 $item['product']->decrement('stock', $item['quantity']);
 
                 $responseItems[] = [
-                    'product_id'   => $item['product_id'],
+                    'product_id' => $item['product_id'],
                     'product_code' => $item['product_code'],
                     'product_name' => $item['product_name'],
-                    'quantity'     => $item['quantity'],
-                    'price'        => $item['price'],
-                    'subtotal'     => $item['subtotal'],
+                    'quantity' => $item['quantity'],
+                    'original_price' => $item['original_price'],
+                    'promo_discount' => $item['promo_discount'],
+                    'is_promo_active' => $item['is_promo_active'],
+                    'price' => $item['price'],
+                    'subtotal' => $item['subtotal'],
                 ];
             }
 
@@ -461,19 +478,19 @@ class CashierController extends Controller
 
             return response()->json([
                 'message' => 'Transaksi berhasil disimpan!',
-                'data'    => [
-                    'id'               => $transaction->id,
+                'data' => [
+                    'id' => $transaction->id,
                     'transaction_code' => $transaction->transaction_code,
                     'transaction_date' => $transaction->transaction_date->format('Y-m-d H:i:s'),
-                    'cashier'          => Auth::user()->name,
-                    'discount_code'    => $transaction->discount_code,
-                    'subtotal_amount'  => (float) $transaction->subtotal_amount,
-                    'discount_amount'  => (float) $transaction->discount_amount,
-                    'total_amount'     => (float) $transaction->total_amount,
-                    'paid_amount'      => (float) $transaction->paid_amount,
-                    'change_amount'    => (float) $transaction->change_amount,
-                    'items'            => $responseItems,
-                    'receipt_url'      => route('transactions.receipt', $transaction->id),
+                    'cashier' => Auth::user()->name,
+                    'discount_code' => $transaction->discount_code,
+                    'subtotal_amount' => (float) $transaction->subtotal_amount,
+                    'discount_amount' => (float) $transaction->discount_amount,
+                    'total_amount' => (float) $transaction->total_amount,
+                    'paid_amount' => (float) $transaction->paid_amount,
+                    'change_amount' => (float) $transaction->change_amount,
+                    'items' => $responseItems,
+                    'receipt_url' => route('transactions.receipt', $transaction->id),
                 ],
             ], 201);
         } catch (\Throwable $e) {
@@ -494,8 +511,8 @@ class CashierController extends Controller
         if ($code === '') {
             return [
                 'discount' => null,
-                'amount'   => 0.0,
-                'error'    => null,
+                'amount' => 0.0,
+                'error' => null,
             ];
         }
 
@@ -510,31 +527,31 @@ class CashierController extends Controller
         if (!$discount) {
             return [
                 'discount' => null,
-                'amount'   => 0.0,
-                'error'    => 'Kode diskon "' . $code . '" tidak ditemukan.',
+                'amount' => 0.0,
+                'error' => 'Kode diskon "' . $code . '" tidak ditemukan.',
             ];
         }
 
         if ($discount->status !== 'active') {
             return [
                 'discount' => null,
-                'amount'   => 0.0,
-                'error'    => 'Kode diskon "' . $discount->code . '" sedang tidak aktif.',
+                'amount' => 0.0,
+                'error' => 'Kode diskon "' . $discount->code . '" sedang tidak aktif.',
             ];
         }
 
         if ($discount->quota <= 0) {
             return [
                 'discount' => null,
-                'amount'   => 0.0,
-                'error'    => 'Kuota kode diskon "' . $discount->code . '" sudah habis.',
+                'amount' => 0.0,
+                'error' => 'Kuota kode diskon "' . $discount->code . '" sudah habis.',
             ];
         }
 
         return [
             'discount' => $discount,
-            'amount'   => $discount->calculateAmount($subtotal),
-            'error'    => null,
+            'amount' => $discount->calculateAmount($subtotal),
+            'error' => null,
         ];
     }
 
@@ -556,7 +573,7 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $summary        = $this->formatCartResponse($cart);
+        $summary = $this->formatCartResponse($cart);
         $subtotalAmount = (float) $summary['total_price'];
 
         $result = $this->resolveDiscount($validated['discount_code'], $subtotalAmount);
@@ -567,22 +584,22 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $discount       = $result['discount'];
+        $discount = $result['discount'];
         $discountAmount = (float) $result['amount'];
-        $totalAmount    = max(0, $subtotalAmount - $discountAmount);
+        $totalAmount = max(0, $subtotalAmount - $discountAmount);
 
         return response()->json([
             'message' => 'Kode diskon berhasil diterapkan!',
-            'data'    => [
-                'discount_id'     => $discount->id,
-                'discount_code'   => $discount->code,
-                'discount_name'   => $discount->name,
-                'type'            => $discount->type,
-                'value'           => (float) $discount->value,
-                'quota'           => (int) $discount->quota,
+            'data' => [
+                'discount_id' => $discount->id,
+                'discount_code' => $discount->code,
+                'discount_name' => $discount->name,
+                'type' => $discount->type,
+                'value' => (float) $discount->value,
+                'quota' => (int) $discount->quota,
                 'subtotal_amount' => $subtotalAmount,
                 'discount_amount' => $discountAmount,
-                'total_amount'    => $totalAmount,
+                'total_amount' => $totalAmount,
             ],
         ]);
     }

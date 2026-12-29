@@ -201,7 +201,13 @@
                 <div class="item-name">{{ $detail->product?->product_name ?? 'Produk dihapus' }}</div>
                 <div class="row">
                     <span class="label">
-                        {{ $detail->quantity }} x {{ number_format($detail->price, 0, ',', '.') }}
+                        {{ $detail->quantity }} x
+                        @if ($detail->promo_discount > 0)
+                            <del>{{ number_format($detail->original_price, 0, ',', '.') }}</del>
+                            {{ number_format($detail->price, 0, ',', '.') }}
+                        @else
+                            {{ number_format($detail->price, 0, ',', '.') }}
+                        @endif
                     </span>
                     <span class="value">
                         Rp {{ number_format($detail->subtotal, 0, ',', '.') }}

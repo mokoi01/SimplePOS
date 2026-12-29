@@ -110,7 +110,8 @@
                         class="h-11 w-full rounded-md border border-[#cbd7e3] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]"
                     >
                         <option value="">Pilih role</option>
-                        <option value="{{ \App\Models\User::ROLE_ADMIN }}" @selected(old('role') === \App\Models\User::ROLE_ADMIN)>Manager</option>
+                        <option value="{{ \App\Models\User::ROLE_ADMIN }}" @selected(old('role') === \App\Models\User::ROLE_ADMIN)>Super Admin</option>
+                        <option value="{{ \App\Models\User::ROLE_MANAGER }}" @selected(old('role') === \App\Models\User::ROLE_MANAGER)>Manager</option>
                         <option value="{{ \App\Models\User::ROLE_CASHIER }}" @selected(old('role') === \App\Models\User::ROLE_CASHIER)>Kasir</option>
                     </select>
                 </div>
@@ -179,6 +180,14 @@
     </div>
 @endsection
 
+@php
+    $roleLabels = [
+        'admin' => 'Super Admin',
+        'manager' => 'Manager',
+        'cashier' => 'Kasir',
+    ];
+@endphp
+
 @push('scripts')
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
@@ -188,7 +197,7 @@
             const updateUrlTpl = @json(route('users.update', ':id'));
             const destroyUrlTpl = @json(route('users.destroy', ':id'));
             const currentUserId = @json((int) auth()->id());
-            const roleAdmin = @json(\App\Models\User::ROLE_ADMIN);
+            const roleLabels = @json($roleLabels);
 
             function esc(value) {
                 return String(value ?? '').replace(/[&<>"']/g, (c) => ({
@@ -226,17 +235,20 @@
                         data: 'role',
                         name: 'role',
                         render: (data) => {
-                            if (data === roleAdmin) {
-                                return '<span class="inline-flex items-center rounded-md bg-[#e9f1f9] px-2.5 py-0.5 text-[11px] font-semibold text-[#163a63]">Manager</span>';
-                            }
-                            return '<span class="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#344d65]">Kasir</span>';
+                            const label = roleLabels[data] || data || '-';
+                            const className = data === 'admin'
+                                ? 'bg-[#e9f1f9] text-[#163a63]'
+                                : data === 'manager'
+                                    ? 'bg-amber-50 text-amber-800'
+                                    : 'bg-slate-100 text-[#344d65]';
+                            return `<span class="inline-flex items-center rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${className}">${esc(label)}</span>`;
                         }
                     },
                     {
-                        data: 'transactions_count',
-                        name: 'transactions_count',
+                        data: 'transaction_count',
+                        name: 'transaction_count',
                         searchable: false,
-                        render: (data) => `<span class="text-[#53677d]">${esc(data)} transaksi</span>`
+                        render: (data) => `<span class="text-[#53677d]">${Number(data || 0).toLocaleString('id-ID')} transaksi</span>`
                     },
                     {
                         data: null,

@@ -17,6 +17,7 @@ class Product extends Model
         'product_name',
         'price',
         'promo_type',
+        'promo_name',
         'promo_value',
         'promo_start',
         'promo_end',

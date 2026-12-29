@@ -14,7 +14,9 @@ class UserController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $users = User::withCount('transactions')->select('users.*');
+            $users = User::query()
+                ->select('users.*')
+                ->withCount(['transactions as transaction_count']);
 
             if (!$request->has('order')) {
                 $users->latest();

@@ -39,6 +39,7 @@ class TransactionController extends Controller
             }
 
             $customSearch = $request->input('custom_search', $request->input('transaction_code'));
+            $promoOnly = $request->boolean('promo_filter');
 
             $filteredQuery = Transaction::query()
                 ->when($request->filled('date_from'), fn($q) => $q->where('transactions.transaction_date', '>=', Carbon::parse($request->date_from)->startOfDay()))
@@ -48,7 +49,8 @@ class TransactionController extends Controller
                         $sub->where('transactions.transaction_code', 'like', "%{$customSearch}%")
                             ->orWhereHas('user', fn($u) => $u->where('username', 'like', "%{$customSearch}%"));
                     });
-                });
+                })
+                ->when($promoOnly, fn ($q) => $q->whereHas('details', fn ($details) => $details->where('promo_discount', '>', 0)));
 
             $totalRevenue = (float) (clone $filteredQuery)->sum('transactions.total_amount');
             $transactionCount = (int) (clone $filteredQuery)->count('transactions.id');
@@ -77,7 +79,27 @@ class TransactionController extends Controller
             $tableQuery = (clone $filteredQuery)
                 ->select('transactions.*')
                 ->with('user')
-                ->withSum('details as total_items', 'quantity');
+                ->withSum('details as total_items', 'quantity')
+                ->selectSub(
+                    DB::table('transaction_details')
+                        ->selectRaw('COALESCE(SUM(transaction_details.quantity), 0)')
+                        ->whereColumn('transaction_details.transaction_id', 'transactions.id')
+                        ->where('transaction_details.promo_discount', '>', 0),
+                    'promo_item_count'
+                )
+                ->selectSub(
+                    DB::table('transaction_details')
+                        ->selectRaw('COALESCE(SUM(transaction_details.promo_discount * transaction_details.quantity), 0)')
+                        ->whereColumn('transaction_details.transaction_id', 'transactions.id'),
+                    'promo_savings'
+                )
+                ->selectSub(
+                    DB::table('transaction_details')
+                        ->selectRaw("GROUP_CONCAT(DISTINCT promo_name ORDER BY promo_name SEPARATOR ', ')")
+                        ->whereColumn('transaction_details.transaction_id', 'transactions.id')
+                        ->where('transaction_details.promo_discount', '>', 0),
+                    'promo_names'
+                );
 
             if (!$request->has('order')) {
                 $tableQuery->latest('transactions.transaction_date');
@@ -118,7 +140,18 @@ class TransactionController extends Controller
                 'subtotal' => (float) $d->subtotal,
                 'original_price' => (float) $d->original_price,
                 'promo_discount' => (float) $d->promo_discount,
+                'promo_savings' => (float) $d->promo_discount * (int) $d->quantity,
+                'promo_label' => (float) $d->promo_discount > 0
+                    ? ($d->promo_name ?: 'Promo')
+                    : null,
             ])->values();
+
+            $productPromoSavings = (float) $transaction->details->sum(
+                fn ($detail) => (float) $detail->promo_discount * (int) $detail->quantity
+            );
+            $normalSubtotal = (float) $transaction->details->sum(
+                fn ($detail) => (float) $detail->original_price * (int) $detail->quantity
+            );
 
             return response()->json([
                 'data' => [
@@ -127,6 +160,15 @@ class TransactionController extends Controller
                     'transaction_date' => $transaction->transaction_date?->format('d M Y H:i') ?? '-',
                     'cashier_name' => $transaction->user?->username ?? '-',
                     'total_items' => (int) $transaction->details->sum('quantity'),
+                    'promo_item_count' => (int) $transaction->details->where('promo_discount', '>', 0)->sum('quantity'),
+                    'product_promo_savings' => $productPromoSavings,
+                    'normal_subtotal' => $normalSubtotal,
+                    'promo_names' => $transaction->details
+                        ->where('promo_discount', '>', 0)
+                        ->pluck('promo_name')
+                        ->filter()
+                        ->unique()
+                        ->values(),
                     'total_amount' => (float) $transaction->total_amount,
                     'paid_amount' => (float) $transaction->paid_amount,
                     'change_amount' => (float) $transaction->change_amount,

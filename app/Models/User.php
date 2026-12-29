@@ -40,6 +40,7 @@ class User extends Authenticatable
     }
 
     public const ROLE_ADMIN = 'admin';
+    public const ROLE_MANAGER = 'manager';
     public const ROLE_CASHIER = 'cashier';
 
     public function hasRole(string ...$roles): bool
@@ -52,16 +53,21 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
+    public function isManager(): bool
+    {
+        return $this->role === self::ROLE_MANAGER;
+    }
+
     public function isCashier(): bool
     {
         return $this->role === self::ROLE_CASHIER;
     }
 
-    // Label tampilan di UI (ganti 'Manager' jadi 'Admin' jika ingin sama persis dengan DB)
     public function getRoleLabelAttribute(): string
     {
         return match ($this->role) {
-            self::ROLE_ADMIN => 'Manager',
+            self::ROLE_ADMIN => 'Super Admin', // Ubah ke 'Admin' jika ingin label singkat
+            self::ROLE_MANAGER => 'Manager',
             self::ROLE_CASHIER => 'Kasir',
             default => ucfirst((string) $this->role),
         };

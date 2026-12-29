@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -155,21 +156,24 @@
         }
     </style>
 </head>
+
 <body>
+    {{-- @if (!request()->boolean('embed')) --}}
     <div class="action-bar no-print">
         <button type="button" class="btn-print" onclick="window.print()">Cetak</button>
         <button type="button" class="btn-close" onclick="window.close()">Tutup</button>
     </div>
+    {{-- @endif --}}
 
     <div class="receipt">
         {{-- Header Nama Toko --}}
         <div class="text-center">
             {{-- Aktifkan baris di bawah jika ingin menampilkan logo hitam-putih di struk --}}
-            <!-- @if (is_file(public_path('logo.png')))
+            @if (is_file(public_path('logo.png')))
                 <img src="{{ asset('logo.png') }}" alt="SimplePOS" class="store-logo">
-            @endif -->
+            @endif
 
-            <div class="store-name">Slebew Mart</div>
+            <div class="store-name">My Toko</div>
             <div class="store-info">Struk Belanja</div>
         </div>
 
@@ -257,4 +261,5 @@
         </script>
     @endif
 </body>
+
 </html>

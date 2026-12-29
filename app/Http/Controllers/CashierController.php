@@ -50,7 +50,7 @@ class CashierController extends Controller
                 'price' => (float) $product->price,
                 'stock' => (int) $product->stock,
                 'is_available' => $product->stock > 0,
-                'image_url' => $product->image ? asset('storage/' . $product->image) : null,
+                'image_url' => $product->image ? asset('storage/' . ltrim($product->image, '/')) : null,
                 'final_price' => (float) $product->final_price,
                 'promo_price' => $product->isPromoActive() ? (float) $product->final_price : null,
                 'promo_discount' => (float) $product->promo_discount_amount,
@@ -58,6 +58,7 @@ class CashierController extends Controller
                 'promo_type' => $product->promo_type,
                 'promo_value' => $product->promo_value !== null ? (float) $product->promo_value : null,
                 'promo_label' => $product->promo_label,
+                'promo_name' => $product->promo_name,
                 'promo_start' => $product->promo_start?->format('Y-m-d H:i:s'),
                 'promo_end' => $product->promo_end?->format('Y-m-d H:i:s'),
             ];
@@ -100,7 +101,13 @@ class CashierController extends Controller
             }
 
             $cart[$productId]['product_name'] = $product->product_name;
-            $cart[$productId]['price'] = (float) $product->price;
+            $cart[$productId]['original_price'] = (float) $product->price;
+            $cart[$productId]['promo_price'] = $product->isPromoActive() ? (float) $product->final_price : null;
+            $cart[$productId]['promo_discount'] = (float) $product->promo_discount_amount;
+            $cart[$productId]['is_promo_active'] = $product->isPromoActive();
+            $cart[$productId]['promo_label'] = $product->promo_label;
+            $cart[$productId]['promo_name'] = $product->promo_name;
+            $cart[$productId]['price'] = (float) $product->final_price;
             $cart[$productId]['stock'] = (int) $product->stock;
             $cart[$productId]['image_url'] = $product->image ? asset('storage/' . $product->image) : null;
             $cart[$productId]['quantity'] = min($item['quantity'], $product->stock);
@@ -145,7 +152,13 @@ class CashierController extends Controller
             'product_id' => $product->id,
             'product_code' => $product->product_code,
             'product_name' => $product->product_name,
-            'price' => (float) $product->price,
+            'original_price' => (float) $product->price,
+            'promo_price' => $product->isPromoActive() ? (float) $product->final_price : null,
+            'promo_discount' => (float) $product->promo_discount_amount,
+            'is_promo_active' => $product->isPromoActive(),
+            'promo_label' => $product->promo_label,
+            'promo_name' => $product->promo_name,
+            'price' => (float) $product->final_price,
             'stock' => (int) $product->stock,
             'image_url' => $product->image ? asset('storage/' . $product->image) : null,
             'quantity' => $newQty,
@@ -225,7 +238,13 @@ class CashierController extends Controller
             ], 422);
         }
 
-        $cart[$productId]['price'] = (float) $product->price;
+        $cart[$productId]['original_price'] = (float) $product->price;
+        $cart[$productId]['promo_price'] = $product->isPromoActive() ? (float) $product->final_price : null;
+        $cart[$productId]['promo_discount'] = (float) $product->promo_discount_amount;
+        $cart[$productId]['is_promo_active'] = $product->isPromoActive();
+        $cart[$productId]['promo_label'] = $product->promo_label;
+        $cart[$productId]['promo_name'] = $product->promo_name;
+        $cart[$productId]['price'] = (float) $product->final_price;
         $cart[$productId]['stock'] = (int) $product->stock;
         $cart[$productId]['quantity'] = (int) $validated['quantity'];
 
@@ -340,6 +359,8 @@ class CashierController extends Controller
         }
 
         $paidAmount = (float) $validated['paid_amount'];
+        $subtotalAmount = 0.0;
+        $preparedItems = [];
 
         DB::beginTransaction();
 
@@ -389,6 +410,7 @@ class CashierController extends Controller
                     'quantity' => $qty,
                     'original_price' => $originalPrice,
                     'promo_discount' => $promoDiscount,
+                    'promo_name' => $product->promo_name,
                     'is_promo_active' => $product->isPromoActive(),
                     'price' => $finalPrice,
                     'subtotal' => $subtotal,
@@ -449,6 +471,7 @@ class CashierController extends Controller
                     'quantity' => $item['quantity'],
                     'original_price' => $item['original_price'],
                     'promo_discount' => $item['promo_discount'],
+                    'promo_name' => $item['promo_name'],
                     'price' => $item['price'],
                     'subtotal' => $item['subtotal'],
                 ]);
@@ -462,6 +485,7 @@ class CashierController extends Controller
                     'quantity' => $item['quantity'],
                     'original_price' => $item['original_price'],
                     'promo_discount' => $item['promo_discount'],
+                    'promo_name' => $item['promo_name'],
                     'is_promo_active' => $item['is_promo_active'],
                     'price' => $item['price'],
                     'subtotal' => $item['subtotal'],
@@ -482,7 +506,7 @@ class CashierController extends Controller
                     'id' => $transaction->id,
                     'transaction_code' => $transaction->transaction_code,
                     'transaction_date' => $transaction->transaction_date->format('Y-m-d H:i:s'),
-                    'cashier' => Auth::user()->name,
+                    'cashier' => Auth::user()->username,
                     'discount_code' => $transaction->discount_code,
                     'subtotal_amount' => (float) $transaction->subtotal_amount,
                     'discount_amount' => (float) $transaction->discount_amount,

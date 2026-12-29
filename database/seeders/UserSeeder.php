@@ -19,7 +19,7 @@ class UserSeeder extends Seeder
             [
                 'username' => 'Rifqi Muhammad',
                 'email' => 'manager@simplepos.test',
-                'password' => 'manager123',
+                'password' => 'password123',
                 'role' => User::ROLE_MANAGER,
             ],
             [

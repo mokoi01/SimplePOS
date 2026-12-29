@@ -15,10 +15,17 @@
             'description' => trim((string) ($p->description ?? '')),
             'category' => is_object($p->category ?? null) ? ($p->category->name ?? 'Umum') : ($p->category ?? 'Umum'),
             'price' => (float) $p->price,
+            'original_price' => (float) $p->price,
+            'promo_price' => $p->isPromoActive() ? (float) $p->final_price : null,
+            'promo_discount' => (float) $p->promo_discount_amount,
+            'is_promo_active' => $p->isPromoActive(),
+            'promo_label' => $p->promo_label,
             'stock' => (int) $p->stock,
+            'promo_type' => $p->promo_type ?? null,
+            'promo_value' => $p->promo_value ?? null,
             'image_url' => !empty($p->image_url)
                 ? $p->image_url
-                : (!empty($p->image) ? asset('storage/' . $p->image) : null),
+                : (!empty($p->image) ? asset('storage/' . ltrim($p->image, '/')) : null),
         ])->values();
 
         // Diurutkan sesuai abjad (Makanan, Minuman, Sembako, dst.)
@@ -104,6 +111,24 @@
                 <p class="mt-1.5 text-xs text-[#53677d]">Coba gunakan kata kunci atau kategori lain.</p>
             </div>
         </section>
+
+        <dialog id="product-detail-dialog" aria-labelledby="product-detail-title"
+            class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-xl border border-[#dbe3ec] bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55">
+            <div class="flex items-center justify-between border-b border-[#e7edf3] px-5 py-4 sm:px-6">
+                <h2 id="product-detail-title" class="text-base font-semibold text-[#173653]">Detail Produk</h2>
+                <button id="product-detail-close" type="button" aria-label="Tutup detail produk" class="grid h-11 w-11 place-items-center rounded-md text-[#53677d] hover:bg-[#f3f7fb]">&times;</button>
+            </div>
+            <div class="space-y-4 p-5 sm:p-6">
+                <img id="product-detail-image" src="{{ $noImage }}" alt="" class="max-h-64 w-full rounded-lg border border-[#dbe3ec] bg-[#f7f9fc] object-contain">
+                <div>
+                    <p id="product-detail-code" class="font-mono text-xs text-[#53677d]"></p>
+                    <h3 id="product-detail-name" class="mt-1 text-lg font-semibold text-[#173653]"></h3>
+                    <p id="product-detail-category" class="mt-1 text-xs text-[#53677d]"></p>
+                </div>
+                <div id="product-detail-price" class="rounded-lg bg-[#f7f9fc] p-3"></div>
+                <p id="product-detail-description" class="whitespace-pre-wrap break-words text-sm leading-6 text-[#344d65]"></p>
+            </div>
+        </dialog>
 
         <dialog id="cart-dialog" aria-labelledby="cart-dialog-title"
             class="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-none overflow-hidden border-0 bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55 sm:h-auto sm:max-h-[90dvh] sm:max-w-5xl sm:rounded-lg">
@@ -277,6 +302,7 @@
             const categoryFilter = document.getElementById('category-filter');
             const cartAlert = document.getElementById('cart-alert');
             const cartDialog = document.getElementById('cart-dialog');
+            const productDetailDialog = document.getElementById('product-detail-dialog');
             const cartOpenBtn = document.getElementById('cart-open-btn');
             const cartCloseBtn = document.getElementById('cart-close-btn');
             const cartCount = document.getElementById('cart-count');
@@ -326,6 +352,52 @@
                 return String(value ?? '').replace(/[&<>"']/g, (c) => ({
                     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
                 }[c]));
+            }
+
+            function promoView(item = {}) {
+                const normalPrice = Number(item.original_price ?? item.normal_price ?? item.price ?? 0);
+                const promoPrice = Number(item.promo_price ?? item.sale_price ?? item.price ?? 0);
+                const active = (item.is_promo_active === true || item.promo_enabled === true || item.has_promo === true)
+                    && promoPrice > 0
+                    && promoPrice < normalPrice;
+                return {
+                    active,
+                    normalPrice,
+                    promoPrice: active ? promoPrice : normalPrice,
+                    name: item.promo_name || 'Promo',
+                    discountLabel: String(item.promo_type || '').toLowerCase() === 'percentage'
+                        ? `-${Number(item.promo_value || 0)}%`
+                        : `-${formatRupiah(Math.max(0, normalPrice - promoPrice))}`,
+                };
+            }
+
+            function renderPromoPrice(item = {}, size = 'card') {
+                const promo = promoView(item);
+                if (!promo.active) return `<span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-semibold tabular-nums text-[#163a63]">${formatRupiah(promo.normalPrice)}</span>`;
+                return `<div class="flex min-w-0 flex-col items-start gap-1.5">
+                    <span class="inline-flex max-w-full items-center rounded-md bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-900"><span class="truncate">${esc(promo.name)}</span></span>
+                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        <span class="${size === 'cart' ? 'text-[10px]' : 'text-[11px]'} tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
+                        <span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-bold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
+                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">${esc(promo.discountLabel)}</span>
+                    </div>
+                </div>`;
+            }
+
+            function openProductDetail(id) {
+                const product = products.find((item) => Number(item.id) === Number(id));
+                if (!product) return;
+                document.getElementById('product-detail-title').textContent = 'Detail Produk';
+                document.getElementById('product-detail-code').textContent = product.code || '-';
+                document.getElementById('product-detail-name').textContent = product.name || '-';
+                document.getElementById('product-detail-category').textContent = product.category || '-';
+                document.getElementById('product-detail-description').textContent = product.description || 'Tidak ada deskripsi produk.';
+                document.getElementById('product-detail-price').innerHTML = renderPromoPrice(product);
+                const image = document.getElementById('product-detail-image');
+                image.onerror = () => { image.onerror = null; image.src = noImage; };
+                image.src = product.image_url || noImage;
+                image.alt = product.name || 'Foto produk';
+                productDetailDialog.showModal();
             }
 
             function showAlert(message) {
@@ -482,24 +554,22 @@
                             : `<span class="text-[10px] font-medium text-[#53677d]">Stok: ${p.stock}</span>`;
 
                     return `
-                            <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-lg border transition-colors ${cardClass}">
+                    <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-xl border transition-colors ${cardClass}">
                                 <div class="relative">
                                     <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="320" height="240" loading="lazy" class="aspect-[4/3] w-full bg-[#f7f9fc] object-cover">
                                     <span class="pointer-events-none absolute left-2 top-2 max-w-[65%] truncate rounded bg-[#163a63]/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-[2px]">${esc(p.code)}</span>
                                     ${inCartQty > 0 ? `<span class="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#163a63] px-1.5 text-[11px] font-semibold text-white">${inCartQty}</span>` : ''}
                                 </div>
-                                <div class="flex flex-1 flex-col p-3">
+                                <div class="flex flex-1 flex-col p-4">
                                     <div class="min-w-0">
                                         <p class="truncate text-[10px] font-medium text-[#53677d]">${esc(p.category)}</p>
                                         <h2 class="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-tight ${isHabis ? 'text-[#8496a9]' : 'text-[#173653]'}">${esc(p.name)}</h2>
-                                        ${descriptionText
-                            ? `<p class="mt-0.5 line-clamp-2 text-[11px] leading-snug ${isHabis ? 'text-[#9aaabe]' : 'text-[#64788c]'}">${esc(descriptionText)}</p>`
-                            : `<p class="mt-0.5 text-[11px] leading-snug text-[#9aaabe]">Tidak ada deskripsi</p>`
-                        }
+                                        ${descriptionText ? `<p class="mt-2 line-clamp-2 text-xs leading-5 ${isHabis ? 'text-[#9aaabe]' : 'text-[#64788c]'}">${esc(descriptionText)}</p>` : `<p class="mt-2 text-xs text-[#9aaabe]">Tidak ada deskripsi</p>`}
+                                        <button type="button" data-product-detail="${p.id}" class="mt-2 text-xs font-semibold text-[#2b6da8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">Detail produk</button>
                                     </div>
                                     <div class="mt-auto space-y-2 pt-2.5">
-                                        <div class="flex items-center justify-between gap-1.5">
-                                            <span class="text-[13px] font-semibold tabular-nums ${isHabis ? 'text-[#8496a9]' : 'text-[#163a63]'}">${formatRupiah(p.price)}</span>
+                                        <div class="flex min-h-12 flex-col items-start justify-center gap-2 rounded-lg bg-[#f7f9fc] px-3 py-2">
+                                            ${renderPromoPrice(p)}
                                             ${stockBadge}
                                         </div>
                                         <button
@@ -554,7 +624,7 @@
                                         <img data-kasir-thumb src="${esc(imgSrc)}" alt="" width="80" height="80" loading="lazy" class="h-10 w-10 shrink-0 rounded-md border border-[#dbe3ec] bg-[#f7f9fc] object-cover">
                                         <div class="min-w-0">
                                             <p class="truncate text-sm font-semibold leading-snug text-[#173653]">${esc(item.product_name)}</p>
-                                            <p class="mt-0.5 text-xs text-[#53677d]">${formatRupiah(price)} / pcs</p>
+                                            <div class="mt-0.5">${renderPromoPrice(item, 'cart')} <span class="text-[10px] text-[#53677d]">/ pcs</span></div>
                                         </div>
                                     </div>
                                     <button
@@ -839,7 +909,7 @@
 
                 document.addEventListener('error', (e) => {
                     const img = e.target;
-                    if (img.tagName !== 'IMG' || img.dataset.kasirThumb === undefined || img.dataset.fallback) return;
+                    if (img.tagName !== 'IMG' || (img.dataset.kasirThumb === undefined && img.id !== 'product-detail-image') || img.dataset.fallback) return;
                     img.dataset.fallback = '1';
                     img.src = noImage;
                 }, true);
@@ -852,6 +922,8 @@
                 });
 
                 productGrid.addEventListener('click', (e) => {
+                    const detail = e.target.closest('[data-product-detail]');
+                    if (detail) return openProductDetail(Number(detail.dataset.productDetail));
                     const card = e.target.closest('[data-add-id]');
                     if (!card || card.disabled) return;
                     addToCart(Number(card.dataset.addId));
@@ -869,6 +941,7 @@
                 clearCartBtn.addEventListener('click', clearCart);
                 cartOpenBtn.addEventListener('click', () => cartDialog.showModal());
                 cartCloseBtn.addEventListener('click', () => cartDialog.close());
+                document.getElementById('product-detail-close')?.addEventListener('click', () => productDetailDialog.close());
                 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cartDialog.open) cartDialog.close(); });
                 cartDialog.addEventListener('click', (e) => { if (e.target === cartDialog) cartDialog.close(); });
 

@@ -23,10 +23,11 @@ class ProductController extends Controller
 
             return DataTables::of($products)
                 ->addIndexColumn()
-                ->addColumn('image_url', fn($row) => $row->image ? asset('storage/' . $row->image) : null)
+                ->addColumn('image_url', fn($row) => $row->image ? asset('storage/' . ltrim($row->image, '/')) : null)
                 ->addColumn('promo_status', fn($row) => $row->promo_status)
                 ->addColumn('is_promo_active', fn($row) => $row->isPromoActive())
                 ->addColumn('promo_label', fn($row) => $row->promo_label)
+                ->addColumn('promo_name', fn($row) => $row->promo_name)
                 ->addColumn('final_price', fn($row) => (float) $row->final_price)
                 ->addColumn('promo_start_input', fn($row) => $row->promo_start?->format('Y-m-d'))
                 ->addColumn('promo_end_input', fn($row) => $row->promo_end?->format('Y-m-d'))
@@ -156,6 +157,7 @@ class ProductController extends Controller
         }
 
         $promoValidated = $request->validate([
+            'promo_name' => 'required|string|max:100',
             'promo_type' => 'required|in:percentage,fixed',
             'promo_value' => $request->promo_type === 'percentage'
                 ? 'required|numeric|gt:0|max:100'
@@ -205,6 +207,7 @@ class ProductController extends Controller
         }
 
         return [
+            'promo_name' => trim($promoValidated['promo_name']),
             'promo_type' => $promoValidated['promo_type'],
             'promo_value' => $promoValue,
             'promo_start' => $start->format('Y-m-d H:i:s'),
@@ -215,6 +218,7 @@ class ProductController extends Controller
     private function emptyPromoData(): array
     {
         return [
+            'promo_name' => null,
             'promo_type' => null,
             'promo_value' => null,
             'promo_start' => null,

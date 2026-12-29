@@ -15,12 +15,12 @@
         $currentUser = auth()->user();
 
         $navItems = collect([
-            ['route' => 'dashboard',          'active' => 'dashboard',      'label' => 'Dashboard',         'icon' => 'house',             'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_CASHIER]],
-            ['route' => 'cashier.index',      'active' => 'cashier.*',      'label' => 'Kasir',             'icon' => 'users-round',       'roles' => [\App\Models\User::ROLE_CASHIER]],
-            ['route' => 'categories.index',   'active' => 'categories.*',   'label' => 'Kategori',          'icon' => 'notebook-tabs',     'roles' => [\App\Models\User::ROLE_ADMIN]],
-            ['route' => 'products.index',     'active' => 'products.*',     'label' => 'Produk',            'icon' => 'package',           'roles' => [\App\Models\User::ROLE_ADMIN]],
-            ['route' => 'transactions.index', 'active' => 'transactions.*', 'label' => 'Riwayat Transaksi', 'icon' => 'rotate-ccw-clock',  'roles' => [\App\Models\User::ROLE_ADMIN]],
-            ['route' => 'discounts.index',    'active' => 'discounts.*',    'label' => 'Diskon',            'icon' => 'ticket-percent',    'roles' => [\App\Models\User::ROLE_ADMIN]],
+            ['route' => 'dashboard',          'active' => 'dashboard',      'label' => 'Dashboard',         'icon' => 'house',             'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER, \App\Models\User::ROLE_CASHIER]],
+            ['route' => 'categories.index',   'active' => 'categories.*',   'label' => 'Kategori',          'icon' => 'notebook-tabs',     'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER]],
+            ['route' => 'products.index',     'active' => 'products.*',     'label' => 'Produk',            'icon' => 'package',           'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER]],
+            ['route' => 'cashier.index',      'active' => 'cashier.*',      'label' => 'Kasir',             'icon' => 'shopping-cart',       'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_CASHIER, \App\Models\User::ROLE_MANAGER]],
+            ['route' => 'transactions.index', 'active' => 'transactions.*', 'label' => 'Riwayat Transaksi', 'icon' => 'rotate-ccw-clock',  'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER]],
+            ['route' => 'discounts.index',    'active' => 'discounts.*',    'label' => 'Diskon',            'icon' => 'ticket-percent',    'roles' => [\App\Models\User::ROLE_ADMIN, \App\Models\User::ROLE_MANAGER]],
             ['route' => 'users.index',        'active' => 'users.*',        'label' => 'User',              'icon' => 'users-round',       'roles' => [\App\Models\User::ROLE_ADMIN]],
         ])->filter(fn (array $item) => $currentUser && $currentUser->hasRole(...$item['roles']));
     @endphp
@@ -129,6 +129,22 @@
                                     <path d="M18 21a8 8 0 0 0-16 0" />
                                     <circle cx="10" cy="8" r="5" />
                                     <path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3" />
+                                </svg>
+                            @elseif ($item['icon'] === 'shopping-cart')
+                                <svg aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="19"
+                                    height="19"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    class="lucide lucide-shopping-cart shrink-0">
+                                    <circle cx="8" cy="21" r="1" />
+                                    <circle cx="19" cy="21" r="1" />
+                                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.96-1.61L22 7H5" />
                                 </svg>
                             @elseif ($item['icon'] === 'rotate-ccw-clock')
                                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw-clock shrink-0">

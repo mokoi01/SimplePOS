@@ -118,6 +118,14 @@
                         >
                     </div>
 
+                    <div>
+                        <label for="filter-product-promo" class="mb-1 block text-xs font-semibold text-[#344d65]">Tampilkan promo</label>
+                        <button id="filter-product-promo" type="button" role="switch" aria-checked="false" class="inline-flex h-11 w-full items-center justify-between gap-3 rounded-md border border-[#cbd7e3] bg-white px-3 text-xs font-semibold text-[#344d65] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8] lg:w-48">
+                            <span id="filter-product-promo-label">Semua transaksi</span>
+                            <span aria-hidden="true" class="relative h-5 w-9 rounded-full bg-slate-300 transition-colors"><span id="filter-product-promo-knob" class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform"></span></span>
+                        </button>
+                    </div>
+
                     <button
                         type="button"
                         id="btn-reset-filter"
@@ -170,6 +178,10 @@
             </div>
 
             <div class="space-y-5 p-5 sm:p-6">
+                <div class="flex min-h-6 items-center">
+                    <span id="detail-promo-badge" class="hidden inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700"></span>
+                </div>
+
                 <div class="grid overflow-hidden rounded-lg border border-[#dbe3ec] bg-[#f7f9fc] text-xs sm:grid-cols-3 sm:divide-x sm:divide-[#dbe3ec]">
                     <div class="flex flex-col border-b border-[#dbe3ec] sm:border-b-0">
                         <span class="px-4 py-2 font-semibold text-[#53677d]">Tanggal &amp; Waktu</span>
@@ -203,30 +215,40 @@
                     <p class="border-b border-[#dbe3ec] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#53677d]">
                         Informasi Pembayaran
                     </p>
-                    <dl class="grid text-sm sm:grid-cols-2 lg:grid-cols-5 lg:divide-x lg:divide-[#dbe3ec]">
+                    <dl class="grid text-sm sm:grid-cols-2 lg:grid-cols-3 lg:divide-x lg:divide-[#dbe3ec]">
+                        <div id="detail-normal-subtotal-row" class="hidden flex-col border-b border-[#dbe3ec]">
+                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal Normal</dt>
+                            <dd id="detail-normal-subtotal" class="flex-1 bg-white px-4 py-3 text-end font-semibold tabular-nums text-[#53677d]">Rp 0</dd>
+                        </div>
+
                         <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal</dt>
-                            <dd id="detail-subtotal" class="flex-1 bg-white px-4 py-3 text-sm font-semibold text-[#20354a]">Rp 0</dd>
+                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal Setelah Promo</dt>
+                            <dd id="detail-subtotal" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
+                        </div>
+
+                        <div id="detail-promo-savings-row" class="hidden flex-col border-b border-[#dbe3ec]">
+                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Potongan Promo Produk</dt>
+                            <dd id="detail-promo-savings" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-emerald-700">-Rp 0</dd>
                         </div>
 
                         <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Diskon / Kupon</dt>
-                            <dd id="detail-discount" class="flex-1 bg-white px-4 py-3 text-sm font-semibold text-emerald-700">-</dd>
+                            <dd id="detail-discount" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-emerald-700">-</dd>
                         </div>
 
                         <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Total Transaksi</dt>
-                            <dd id="detail-total" class="flex-1 bg-white px-4 py-3 text-base font-bold text-[#173653]">Rp 0</dd>
+                            <dd id="detail-total" class="flex-1 bg-white px-4 py-3 text-end text-base font-bold tabular-nums text-[#173653]">Rp 0</dd>
                         </div>
 
                         <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Dibayar</dt>
-                            <dd id="detail-paid" class="flex-1 bg-white px-4 py-3 text-base font-semibold text-[#20354a]">Rp 0</dd>
+                            <dd id="detail-paid" class="flex-1 bg-white px-4 py-3 text-end text-base font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
                         </div>
 
                         <div class="flex flex-col">
                             <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Kembalian</dt>
-                            <dd id="detail-change" class="flex-1 bg-white px-4 py-3 text-base font-bold text-[#20354a]">Rp 0</dd>
+                            <dd id="detail-change" class="flex-1 bg-white px-4 py-3 text-end text-base font-bold tabular-nums text-[#20354a]">Rp 0</dd>
                         </div>
                     </dl>
                 </div>
@@ -248,6 +270,8 @@
             const searchInput = document.getElementById('filter-search');
             const dateFromInput = document.getElementById('filter-date-from');
             const dateToInput = document.getElementById('filter-date-to');
+            const productPromoInput = document.getElementById('filter-product-promo');
+            let promoOnly = false;
             const resetBtn = document.getElementById('btn-reset-filter');
             const exportBtn = document.getElementById('btn-export-excel');
 
@@ -265,11 +289,75 @@
                 }[c]));
             }
 
+            function numberValue(...values) {
+                for (const value of values) {
+                    if (value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value))) {
+                        return Number(value);
+                    }
+                }
+                return 0;
+            }
+
+            function getPromoItems(transaction = {}) {
+                return Array.isArray(transaction.items)
+                    ? transaction.items.filter((item) => item && isPromoItem(item))
+                    : [];
+            }
+
+            function isPromoItem(item = {}) {
+                const normalPrice = numberValue(item.original_price, item.normal_price, item.regular_price);
+                const salePrice = numberValue(item.price, item.sale_price);
+                return item.has_promo === true
+                    || item.is_promo === true
+                    || Boolean(item.promo_label || item.promo_name || item.promo_code)
+                    || normalPrice > salePrice;
+            }
+
+            function promoSavingsForItem(item = {}) {
+                const explicit = numberValue(item.promo_savings, item.product_promo_savings, item.promo_discount_amount);
+                if (explicit > 0) return explicit;
+
+                const quantity = numberValue(item.quantity) || 1;
+                const normalPrice = numberValue(item.original_price, item.normal_price, item.regular_price);
+                const salePrice = numberValue(item.price, item.sale_price);
+                return normalPrice > salePrice ? (normalPrice - salePrice) * quantity : 0;
+            }
+
+            function promoSavings(transaction = {}) {
+                const explicit = numberValue(
+                    transaction.product_promo_savings,
+                    transaction.promo_savings,
+                    transaction.promo_discount_amount,
+                    transaction.product_discount_amount,
+                );
+                return explicit > 0 ? explicit : getPromoItems(transaction).reduce((sum, item) => sum + promoSavingsForItem(item), 0);
+            }
+
+            function promoCount(transaction = {}) {
+                const explicit = numberValue(transaction.promo_item_count, transaction.product_promo_item_count, transaction.promo_items_count);
+                return explicit > 0 ? explicit : getPromoItems(transaction).reduce((sum, item) => sum + (numberValue(item.quantity) || 1), 0);
+            }
+
+            function promoBadge(transaction = {}) {
+                const count = promoCount(transaction);
+                return count > 0
+                    ? `<span class="mt-1 inline-flex w-fit items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">${count} item promo</span>`
+                    : '';
+            }
+
+            function totalCell(transaction = {}) {
+                const savings = promoSavings(transaction);
+                const names = String(transaction.promo_names || '').split(',').map((name) => name.trim()).filter(Boolean);
+                const label = names.length ? names.join(', ') : 'Promo';
+                return `<div class="text-end"><div class="font-semibold tabular-nums text-[#173653]">${formatRupiah(transaction.total_amount)}</div>${savings > 0 ? `<div class="mt-1 text-[10px] font-semibold text-emerald-700">${esc(label)} · -${formatRupiah(savings)}</div>` : ''}</div>`;
+            }
+
             function getFilters() {
                 return {
                     custom_search: searchInput.value.trim(),
                     date_from: dateFromInput.value,
                     date_to: dateToInput.value,
+                    promo_filter: promoOnly,
                 };
             }
 
@@ -363,11 +451,13 @@
                         d.custom_search = f.custom_search;
                         d.date_from = f.date_from;
                         d.date_to = f.date_to;
+                        d.promo_filter = f.promo_filter ? '1' : '0';
                     },
                     dataSrc: (json) => {
                         updateSummary(json.summary);
                         renderChart(json.chart);
-                        return json.data || [];
+                        const rows = json.data || [];
+                        return promoOnly ? rows.filter((row) => Number(row.promo_item_count || 0) > 0 || Number(row.promo_savings || 0) > 0) : rows;
                     },
                 },
                 order: [[1, 'desc']],
@@ -381,7 +471,7 @@
                     {
                         data: 'transaction_code',
                         name: 'transaction_code',
-                        render: (data) => `<span class="font-mono text-[11px] font-semibold text-[#163a63]">${esc(data)}</span>`,
+                        render: (data, type, row) => `<div><span class="font-mono text-[11px] font-semibold text-[#163a63]">${esc(data)}</span>${promoBadge(row)}</div>`,
                     },
                     {
                         data: 'transaction_date',
@@ -421,8 +511,8 @@
                     {
                         data: 'total_amount',
                         name: 'total_amount',
-                        className: 'text-end font-semibold text-[#173653]',
-                        render: (data) => formatRupiah(data),
+                        className: 'text-end',
+                        render: (data, type, row) => totalCell({ ...row, total_amount: data }),
                     },
                     {
                         data: 'paid_amount',
@@ -473,11 +563,26 @@
             });
             dateFromInput.addEventListener('change', reloadTransactions);
             dateToInput.addEventListener('change', reloadTransactions);
+            productPromoInput.addEventListener('click', () => {
+                promoOnly = !promoOnly;
+                productPromoInput.setAttribute('aria-checked', promoOnly ? 'true' : 'false');
+                document.getElementById('filter-product-promo-label').textContent = promoOnly ? 'Promo saja' : 'Semua transaksi';
+                document.getElementById('filter-product-promo-knob').classList.toggle('translate-x-4', promoOnly);
+                productPromoInput.querySelector('[aria-hidden="true"]').classList.toggle('bg-emerald-600', promoOnly);
+                productPromoInput.querySelector('[aria-hidden="true"]').classList.toggle('bg-slate-300', !promoOnly);
+                reloadTransactions();
+            });
 
             resetBtn.addEventListener('click', () => {
                 searchInput.value = '';
                 dateFromInput.value = '';
                 dateToInput.value = '';
+                promoOnly = false;
+                productPromoInput.setAttribute('aria-checked', 'false');
+                document.getElementById('filter-product-promo-label').textContent = 'Semua transaksi';
+                document.getElementById('filter-product-promo-knob').classList.remove('translate-x-4');
+                productPromoInput.querySelector('[aria-hidden="true"]').classList.remove('bg-emerald-600');
+                productPromoInput.querySelector('[aria-hidden="true"]').classList.add('bg-slate-300');
                 table.search('').draw();
                 reloadTransactions();
             });
@@ -490,6 +595,58 @@
             function closeModal(modal) {
                 modal?.classList.add('hidden');
                 modal?.classList.remove('flex');
+            }
+
+            function resetPromoDetail() {
+                const badge = document.getElementById('detail-promo-badge');
+                const normalSubtotalRow = document.getElementById('detail-normal-subtotal-row');
+                const promoSavingsRow = document.getElementById('detail-promo-savings-row');
+
+                badge.textContent = '';
+                badge.classList.add('hidden');
+                normalSubtotalRow.classList.add('hidden');
+                promoSavingsRow.classList.add('hidden');
+                document.getElementById('detail-normal-subtotal').textContent = 'Rp 0';
+                document.getElementById('detail-promo-savings').textContent = '-Rp 0';
+                document.getElementById('detail-subtotal').textContent = 'Rp 0';
+            }
+
+            function promoUnitLabel(item, unitSavings) {
+                const explicitLabel = item.promo_name || 'Promo';
+                if (explicitLabel) return explicitLabel;
+
+                const percent = numberValue(item.promo_discount_percent, item.discount_percent);
+                if (percent > 0) return `-${percent}%`;
+                return unitSavings > 0 ? `Promo · -${formatRupiah(unitSavings)}` : 'Promo';
+            }
+
+            function renderDetailItem(item = {}) {
+                const quantity = numberValue(item.quantity) || 1;
+                const salePrice = numberValue(item.price, item.sale_price);
+                const normalPrice = numberValue(item.original_price, item.normal_price, item.regular_price, salePrice);
+                const unitSavings = Math.max(0, normalPrice - salePrice);
+                const promo = isPromoItem(item);
+                const normalPriceHtml = promo && normalPrice > salePrice
+                    ? `<span class="block text-[10px] text-[#7c90a5] line-through">${formatRupiah(normalPrice)}</span>`
+                    : '';
+                const promoLabelHtml = promo
+                    ? `<span class="mt-1 inline-flex w-fit rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">${esc(promoUnitLabel(item, unitSavings))}</span>`
+                        + `<span class="ml-1 inline-flex rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">-${formatRupiah(unitSavings)}</span>`
+                    : '';
+
+                return `
+                    <tr>
+                        <td class="px-4 py-2.5">
+                            <p class="font-medium text-[#20354a]">${esc(item.product_name)}</p>
+                            <p class="font-mono text-[11px] text-[#7c90a5]">${esc(item.product_code)}</p>
+                        </td>
+                        <td class="px-4 py-2.5 text-center tabular-nums">${esc(quantity)}</td>
+                        <td class="px-4 py-2.5 text-end tabular-nums">
+                            ${normalPriceHtml}<span class="${promo ? 'font-semibold text-emerald-700' : ''}">${formatRupiah(salePrice)}</span>${promoLabelHtml}
+                        </td>
+                        <td class="px-4 py-2.5 text-end font-medium tabular-nums">${formatRupiah(item.subtotal)}</td>
+                    </tr>
+                `;
             }
 
             document.querySelectorAll('[data-close-modal]').forEach((el) => {
@@ -507,15 +664,36 @@
                 if (!res.ok) return;
 
                 const { data } = await res.json();
+                resetPromoDetail();
                 const discountCode = data.discount_code || null;
                 const discountAmount = Number(data.discount_amount || 0);
                 const subtotal = Number(data.subtotal_amount || data.total_amount || 0);
+                const productPromoSavings = promoSavings(data);
+                const normalSubtotal = numberValue(data.normal_subtotal, data.subtotal_before_promo, subtotal + productPromoSavings);
+                const hasDifferentNormalSubtotal = productPromoSavings > 0 && normalSubtotal > subtotal;
+                const productPromoCount = promoCount(data);
 
                 document.getElementById('detail-code').textContent = data.transaction_code;
                 document.getElementById('detail-date').textContent = data.transaction_date;
                 document.getElementById('detail-cashier').textContent = data.cashier_name || '-';
                 document.getElementById('detail-items-count').textContent = `${data.total_items} item`;
                 document.getElementById('detail-subtotal').textContent = formatRupiah(subtotal);
+
+                if (productPromoCount > 0) {
+                    const badge = document.getElementById('detail-promo-badge');
+                    badge.textContent = `${productPromoCount} item promo produk`;
+                    badge.classList.remove('hidden');
+                }
+
+                if (hasDifferentNormalSubtotal) {
+                    document.getElementById('detail-normal-subtotal').textContent = formatRupiah(normalSubtotal);
+                    document.getElementById('detail-normal-subtotal-row').classList.remove('hidden');
+                }
+
+                if (productPromoSavings > 0) {
+                    document.getElementById('detail-promo-savings').textContent = `-${formatRupiah(productPromoSavings)}`;
+                    document.getElementById('detail-promo-savings-row').classList.remove('hidden');
+                }
 
                 const discountEl = document.getElementById('detail-discount');
                 if (discountCode || discountAmount > 0) {
@@ -534,17 +712,7 @@
                 document.getElementById('detail-change').textContent = formatRupiah(data.change_amount);
 
                 const tbody = document.getElementById('detail-items-body');
-                tbody.innerHTML = (data.items || []).map((item) => `
-                    <tr>
-                        <td class="px-4 py-2.5">
-                            <p class="font-medium text-[#20354a]">${esc(item.product_name)}</p>
-                            <p class="font-mono text-[11px] text-[#7c90a5]">${esc(item.product_code)}</p>
-                        </td>
-                        <td class="px-4 py-2.5 text-center">${esc(item.quantity)}</td>
-                        <td class="px-4 py-2.5 text-end">${formatRupiah(item.price)}</td>
-                        <td class="px-4 py-2.5 text-end font-medium">${formatRupiah(item.subtotal)}</td>
-                    </tr>
-                `).join('');
+                tbody.innerHTML = (data.items || []).map(renderDetailItem).join('');
 
                 openModal(detailModal);
             });

@@ -148,6 +148,84 @@
                     </div>
                 </div>
 
+                <section class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4" aria-labelledby="product-promo-title">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                            <h3 id="product-promo-title" class="text-sm font-semibold text-[#173653]">Promo Produk</h3>
+                            <p class="mt-1 text-xs leading-5 text-[#53677d]">Atur harga khusus produk untuk periode promo. Pengaturan ini siap dihubungkan ke backend promo.</p>
+                        </div>
+                        <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-[#344d65]">
+                            <input type="hidden" name="is_promo" value="0">
+                            <input id="product-promo-enabled" name="is_promo" type="checkbox" value="1" @checked(old('is_promo')) class="h-4 w-4 rounded border-[#9fb4c8] text-emerald-700 focus:ring-emerald-600">
+                            Aktifkan promo
+                        </label>
+                    </div>
+
+                    <div id="product-promo-fields" class="mt-4 hidden space-y-4 border-t border-emerald-200 pt-4">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="product-promo-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
+                                    Nama Promo
+                                </label>
+                                <input id="product-promo-name" name="promo_name" type="text" maxlength="100" value="{{ old('promo_name') }}"
+                                    placeholder="Contoh: Promo Akhir Pekan"
+                                    class="h-11 w-full rounded-md border border-[#b8d2c2] bg-white px-3 text-sm text-[#20354a] placeholder:text-[#7c90a5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                            </div>
+
+                            <div>
+                                <label for="product-promo-type" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
+                                    Tipe Potongan
+                                </label>
+                                <select id="product-promo-type" name="promo_type"
+                                    class="h-11 w-full rounded-md border border-[#b8d2c2] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                                    <option value="percentage">Persentase (%)</option>
+                                    <option value="fixed">Nominal (Rp)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="product-promo-value" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
+                                    Nilai Potongan
+                                </label>
+                                <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#b8d2c2] bg-white focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-700">
+                                    <span id="product-promo-value-prefix" class="inline-flex min-w-10 select-none items-center justify-center border-r border-[#b8d2c2] bg-emerald-50 px-3 text-xs font-semibold text-emerald-800">%</span>
+                                    <input id="product-promo-value" name="promo_value" type="text" inputmode="decimal"
+                                        placeholder="Contoh: 15"
+                                        class="h-full w-full border-0 bg-transparent px-3 text-sm tabular-nums text-[#20354a] placeholder:text-[#7c90a5] focus:outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="product-promo-price" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
+                                    Harga Promo Hasil Hitung
+                                </label>
+                                <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#b8d2c2] bg-[#f7fdf9]">
+                                    <span class="inline-flex select-none items-center border-r border-[#b8d2c2] bg-emerald-50 px-3 text-xs font-semibold text-emerald-800">Rp</span>
+                                    <input id="product-promo-price" name="promo_price" type="text" readonly
+                                        placeholder="Otomatis"
+                                        class="h-full w-full cursor-not-allowed border-0 bg-transparent px-3 text-sm font-semibold tabular-nums text-emerald-800 placeholder:text-[#7c90a5] focus:outline-none">
+                                </div>
+                                <p id="product-promo-price-help" class="mt-1 text-[11px] text-[#53677d]"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="product-promo-start" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Mulai Promo</label>
+                                <input id="product-promo-start" name="promo_start" type="date"
+                                    class="h-11 w-full rounded-md border border-[#b8d2c2] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                            </div>
+                            <div>
+                                <label for="product-promo-end" class="mb-1.5 block text-xs font-semibold text-[#344d65]">Berakhir Promo</label>
+                                <input id="product-promo-end" name="promo_end" type="date"
+                                    class="h-11 w-full rounded-md border border-[#b8d2c2] bg-white px-3 text-sm text-[#20354a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700">
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <div>
                     <label for="product-name" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
                         Nama Produk
@@ -256,6 +334,75 @@
                 }[c]));
             }
 
+            function parsePromoNumber(value) {
+                if (value === '' || value === null || value === undefined) return NaN;
+                const normalized = String(value).trim().replace(/\./g, '').replace(',', '.');
+                const parsed = Number(normalized);
+                return Number.isFinite(parsed) ? parsed : NaN;
+            }
+
+            function formatPromoBadge(row = {}, normalPrice = 0, promoPrice = 0) {
+                const savings = Math.max(0, normalPrice - promoPrice);
+                const rawType = String(row.promo_type ?? row.promo_discount_type ?? '').toLowerCase();
+                const rawValue = parsePromoNumber(row.promo_value ?? row.promo_discount_value);
+                const rawLabel = String(row.promo_label ?? '').trim();
+
+                if (rawType === 'fixed' || rawType === 'nominal' || rawType === 'rupiah') {
+                    const amount = savings > 0 ? savings : (Number.isFinite(rawValue) ? rawValue : 0);
+                    return amount > 0 ? `- ${formatRupiah(amount)}` : 'Promo';
+                }
+
+                if (rawType === 'percentage' || rawType === 'percent') {
+                    if (rawLabel) {
+                        const cleanLabel = rawLabel.replace(/^-+\s*/, '');
+                        return `-${cleanLabel}`;
+                    }
+                    if (Number.isFinite(rawValue) && rawValue > 0) return `-${rawValue}%`;
+                }
+
+                if (rawLabel) {
+                    if (/^-/.test(rawLabel)) return rawLabel;
+                    if (/^rp\s/i.test(rawLabel)) return `- ${rawLabel}`;
+                    return rawLabel;
+                }
+
+                return savings > 0 ? `- ${formatRupiah(savings)}` : (row.promo_name || 'Promo');
+            }
+
+            function productPromoView(row = {}) {
+                const normalPrice = Number(row.price || 0);
+                const promoPrice = Number(row.final_price ?? row.promo_price ?? 0);
+                const active = (row.is_promo_active === true || row.promo_status === 'active' || row.promo_enabled === true)
+                    && promoPrice > 0
+                    && promoPrice < normalPrice;
+                const savings = Math.max(0, normalPrice - promoPrice);
+
+                return {
+                    active,
+                    normalPrice,
+                    promoPrice,
+                    savings,
+                    name: row.promo_name || 'Promo',
+                    discountLabel: formatPromoBadge(row, normalPrice, promoPrice),
+                };
+            }
+
+            function renderProductPrice(row = {}) {
+                const promo = productPromoView(row);
+                if (!promo.active) {
+                    return `<span class="font-medium tabular-nums text-[#20354a]">${formatRupiah(promo.normalPrice)}</span>`;
+                }
+
+                return `<div class="flex min-w-0 flex-col items-end gap-1">
+                    <span class="inline-flex max-w-full rounded-md bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-900">${esc(promo.name)}</span>
+                    <div class="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-1">
+                        <span class="text-[11px] tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
+                        <span class="font-semibold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
+                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-800">${esc(promo.discountLabel)}</span>
+                    </div>
+                </div>`;
+            }
+
             const table = new DataTable('#products-table', {
                 processing: true,
                 serverSide: true,
@@ -299,8 +446,8 @@
                     {
                         data: 'price',
                         name: 'price',
-                        className: 'text-end font-medium',
-                        render: (data) => formatRupiah(data)
+                        className: 'text-end',
+                        render: (data, type, row) => renderProductPrice({ ...row, price: data })
                     },
                     {
                         data: 'stock',
@@ -333,6 +480,13 @@
                                     data-price="${esc(row.price)}"
                                     data-stock="${esc(row.stock)}"
                                     data-description="${esc(row.description || '')}"
+                                    data-promo-enabled="${row.is_promo_active || row.promo_enabled || row.has_promo ? '1' : ''}"
+                                    data-promo-name="${esc(row.promo_name || '')}"
+                                    data-promo-type="${esc(row.promo_type || 'percentage')}"
+                                    data-promo-value="${esc(row.promo_value || '')}"
+                                    data-promo-price="${esc(row.promo_price || '')}"
+                                    data-promo-start="${esc(row.promo_start_input || row.promo_start || '')}"
+                                    data-promo-end="${esc(row.promo_end_input || row.promo_end || '')}"
                                     data-image="${esc(row.image_url || '')}">Edit</button>
                                 <button type="button"
                                     class="btn-delete-product rounded-md border border-red-300 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-50"
@@ -380,6 +534,16 @@
             const priceInput = document.getElementById('product-price');
             const stockInput = document.getElementById('product-stock');
             const descInput = document.getElementById('product-description');
+            const promoEnabledInput = document.getElementById('product-promo-enabled');
+            const promoFields = document.getElementById('product-promo-fields');
+            const promoNameInput = document.getElementById('product-promo-name');
+            const promoTypeInput = document.getElementById('product-promo-type');
+            const promoValueInput = document.getElementById('product-promo-value');
+            const promoValuePrefix = document.getElementById('product-promo-value-prefix');
+            const promoPriceInput = document.getElementById('product-promo-price');
+            const promoPriceHelp = document.getElementById('product-promo-price-help');
+            const promoStartInput = document.getElementById('product-promo-start');
+            const promoEndInput = document.getElementById('product-promo-end');
             const deleteNameText = document.getElementById('delete-product-name');
 
             function formatPriceValue(value) {
@@ -414,10 +578,90 @@
                 priceInput.setSelectionRange(nextCursorPosition, nextCursorPosition);
             }
 
+            function updatePromoPriceHelp() {
+                const normalPrice = Number(priceInput.value.replace(/\D/g, '')) || 0;
+                const rawValue = promoValueInput.value.replace(/\./g, '').replace(',', '.');
+                const promoValue = Number(rawValue) || 0;
+                if (!normalPrice || !promoValue) {
+                    promoPriceInput.value = '';
+                    promoPriceHelp.textContent = '';
+                    return;
+                }
+                const savings = promoTypeInput.value === 'percentage'
+                    ? Math.min(normalPrice, (normalPrice * Math.min(promoValue, 100)) / 100)
+                    : Math.min(normalPrice, promoValue);
+                const promoPrice = normalPrice - savings;
+                const percent = normalPrice > 0 ? Math.round((savings / normalPrice) * 100) : 0;
+                promoPriceInput.value = Math.round(promoPrice).toLocaleString('id-ID');
+                if (promoTypeInput.value === 'percentage' && promoValue > 100) {
+                    promoPriceHelp.textContent = 'Persentase maksimal 100%.';
+                    promoPriceHelp.className = 'mt-1 text-[11px] text-[#b91c1c]';
+                    return;
+                }
+                promoPriceHelp.textContent = `Hemat - ${formatRupiah(savings)} (${percent}%) per produk.`;
+                promoPriceHelp.className = 'mt-1 text-[11px] text-emerald-700';
+            }
+
+            function syncPromoType() {
+                const isPercentage = promoTypeInput.value === 'percentage';
+                promoValuePrefix.textContent = isPercentage ? '%' : 'Rp';
+                promoValueInput.placeholder = isPercentage ? 'Contoh: 15' : 'Contoh: 5.000';
+                promoValueInput.inputMode = isPercentage ? 'decimal' : 'numeric';
+                if (isPercentage) {
+                    const percentage = Number(promoValueInput.value.replace(',', '.')) || 0;
+                    if (percentage > 100) promoValueInput.value = '100';
+                }
+                if (!isPercentage) {
+                    promoValueInput.value = promoValueInput.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                }
+                updatePromoPriceHelp();
+            }
+
+            function syncPromoFields() {
+                const enabled = promoEnabledInput.checked;
+                promoFields.classList.toggle('hidden', !enabled);
+                promoNameInput.required = enabled;
+                promoValueInput.required = enabled;
+                promoPriceInput.required = enabled;
+                if (!enabled) {
+                    promoPriceHelp.textContent = '';
+                } else {
+                    updatePromoPriceHelp();
+                }
+            }
+
+            function resetPromoFields() {
+                promoEnabledInput.checked = false;
+                promoNameInput.value = '';
+                promoTypeInput.value = 'percentage';
+                promoValueInput.value = '';
+                promoPriceInput.value = '';
+                promoStartInput.value = '';
+                promoEndInput.value = '';
+                syncPromoFields();
+            }
+
             priceInput.value = formatPriceValue(priceInput.value);
             priceInput.addEventListener('input', formatPriceInput);
+            promoTypeInput.addEventListener('change', syncPromoType);
+            promoValueInput.addEventListener('input', () => {
+                if (promoTypeInput.value === 'fixed') {
+                    promoValueInput.value = promoValueInput.value.replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                } else {
+                    promoValueInput.value = promoValueInput.value.replace(/[^\d,.]/g, '');
+                    const percentage = Number(promoValueInput.value.replace(',', '.')) || 0;
+                    if (percentage > 100) promoValueInput.value = '100';
+                }
+                updatePromoPriceHelp();
+            });
+            priceInput.addEventListener('input', updatePromoPriceHelp);
+            promoEnabledInput.addEventListener('change', syncPromoFields);
             form.addEventListener('submit', () => {
                 priceInput.value = priceInput.value.replace(/\D/g, '');
+                promoValueInput.value = promoTypeInput.value === 'fixed'
+                    ? promoValueInput.value.replace(/\D/g, '')
+                    : promoValueInput.value.replace(',', '.');
+                promoPriceInput.value = promoPriceInput.value.replace(/\D/g, '');
             });
 
             // Input foto
@@ -541,6 +785,7 @@
                 [nameInput, priceInput, stockInput, descInput].forEach((el) => { el.value = ''; });
                 categoryInput.value = '';
                 codeInput.value = nextCode;
+                resetPromoFields();
                 resetImage('');
                 openModal(formModal);
                 categoryInput.focus();
@@ -556,6 +801,19 @@
                     priceInput.value = formatPriceValue(editBtn.dataset.price || '');
                     stockInput.value = editBtn.dataset.stock || '';
                     descInput.value = editBtn.dataset.description || '';
+                    promoEnabledInput.checked = editBtn.dataset.promoEnabled === '1';
+                    promoNameInput.value = editBtn.dataset.promoName || '';
+                    promoTypeInput.value = editBtn.dataset.promoType || 'percentage';
+                    promoValueInput.value = editBtn.dataset.promoValue || '';
+                    if (!editBtn.dataset.promoValue && editBtn.dataset.promoPrice) {
+                        promoValueInput.value = editBtn.dataset.promoPrice;
+                        promoTypeInput.value = 'fixed';
+                    }
+                    syncPromoType();
+                    if (editBtn.dataset.promoPrice) promoPriceInput.value = formatPriceValue(editBtn.dataset.promoPrice);
+                    promoStartInput.value = editBtn.dataset.promoStart || '';
+                    promoEndInput.value = editBtn.dataset.promoEnd || '';
+                    syncPromoFields();
                     resetImage(editBtn.dataset.image || '');
                     openModal(formModal);
                     nameInput.focus();

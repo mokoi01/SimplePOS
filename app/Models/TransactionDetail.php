@@ -16,6 +16,7 @@ class TransactionDetail extends Model
         'quantity',
         'original_price',
         'promo_discount',
+        'promo_name',
         'price',
         'subtotal',
     ];

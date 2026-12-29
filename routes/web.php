@@ -22,15 +22,15 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
     // Bisa diakses semua user yang sudah login
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // 1. Admin & Kasir (Dashboard + Cetak Struk)
-    Route::middleware('role:admin,cashier')->group(function () {
+    // 1. Semua Role (Dashboard + Cetak Struk)
+    Route::middleware('role:admin,manager,cashier')->group(function () {
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
         Route::get('/dashboard/export', [DashboardController::class, 'export'])->name('dashboard.export');
         Route::get('/transactions/{transaction}/receipt', [TransactionController::class, 'receipt'])->name('transactions.receipt');
     });
 
-    // 2. Khusus Kasir
-    Route::middleware('role:cashier')->prefix('cashier')->name('cashier.')->group(function () {
+    // 2. Super Admin & Kasir (Menu Kasir & Checkout)
+    Route::middleware('role:admin,cashier')->prefix('cashier')->name('cashier.')->group(function () {
         Route::get('/', [CashierController::class, 'index'])->name('index');
         Route::get('/products', [CashierController::class, 'products'])->name('products');
         Route::get('/cart', [CashierController::class, 'getCart'])->name('cart.index');
@@ -43,8 +43,8 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
         Route::post('/discount/check', [CashierController::class, 'checkDiscount'])->name('discount.check');
     });
 
-    // 3. Khusus Admin / Manager (semua menu kecuali kasir)
-    Route::middleware('role:admin')->group(function () {
+    // 3. Super Admin & Manager (Semua menu pengelolaan kecuali Kasir & CRUD User)
+    Route::middleware('role:admin,manager')->group(function () {
         Route::get('/kategori', [CategoryController::class, 'index'])->name('kategori');
         Route::get('/produk', [ProductController::class, 'index'])->name('produk');
 
@@ -53,9 +53,6 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
 
         // Discount CRUD
         Route::resource('discounts', DiscountController::class)->except(['show']);
-
-        // User CRUD
-        Route::resource('users', UserController::class)->except(['show']);
 
         // Transaction History
         Route::prefix('transactions')->name('transactions.')->group(function () {
@@ -69,5 +66,10 @@ Route::middleware(['auth', 'cek.login'])->group(function () {
             Route::get('/', [ReportController::class, 'index'])->name('index');
             Route::get('/sales', [ReportController::class, 'sales'])->name('sales');
         });
+    });
+
+    // 4. Khusus Super Admin (CRUD User)
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('users', UserController::class)->except(['show']);
     });
 });

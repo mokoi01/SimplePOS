@@ -23,9 +23,11 @@ class UserController extends Controller
             return DataTables::of($users)
                 ->addIndexColumn()
                 ->editColumn('role', function ($row) {
-                    return $row->role === User::ROLE_ADMIN
-                        ? '<span class="badge bg-primary">Manager</span>'
-                        : '<span class="badge bg-info text-dark">Kasir</span>';
+                    return match ($row->role) {
+                        User::ROLE_ADMIN => '<span class="badge bg-dark">Super Admin</span>',
+                        User::ROLE_MANAGER => '<span class="badge bg-primary">Manager</span>',
+                        default => '<span class="badge bg-info text-dark">Kasir</span>',
+                    };
                 })
                 ->addColumn('action', function ($row) {
                     $editUrl = route('users.edit', $row->id);
@@ -74,7 +76,7 @@ class UserController extends Controller
             'username' => 'required|string|max:100|unique:users,username',
             'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6|confirmed',
-            'role' => 'required|in:admin,cashier',
+            'role' => 'required|in:admin,manager,cashier',
         ], $this->validationMessages());
 
         User::create([
@@ -106,14 +108,14 @@ class UserController extends Controller
             'username' => 'required|string|max:100|unique:users,username,' . $user->id,
             'email' => 'required|email|max:255|unique:users,email,' . $user->id,
             'password' => 'nullable|string|min:6|confirmed',
-            'role' => 'required|in:admin,cashier',
+            'role' => 'required|in:admin,manager,cashier',
         ], $this->validationMessages());
 
         // Cegah admin menurunkan role akun sendiri agar tidak terkunci dari halaman user
         if ((int) $user->id === (int) Auth::id() && $validated['role'] !== User::ROLE_ADMIN) {
             return back()
                 ->withInput()
-                ->withErrors(['role' => 'Anda tidak bisa mengubah role akun sendiri menjadi Kasir.']);
+                ->withErrors(['role' => 'Anda tidak bisa menurunkan role akun Super Admin sendiri.']);
         }
 
         $data = [
@@ -163,7 +165,7 @@ class UserController extends Controller
             'password.min' => 'Password minimal 6 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'role.required' => 'Role wajib dipilih.',
-            'role.in' => 'Role harus admin atau cashier.',
+            'role.in' => 'Role harus admin, manager, atau cashier.',
         ];
     }
 }

@@ -113,20 +113,14 @@
         </section>
 
         <dialog id="product-detail-dialog" aria-labelledby="product-detail-title"
-            class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-xl border border-[#dbe3ec] bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55">
-            <div class="flex items-center justify-between border-b border-[#e7edf3] px-5 py-4 sm:px-6">
-                <h2 id="product-detail-title" class="text-base font-semibold text-[#173653]">Detail Produk</h2>
-                <button id="product-detail-close" type="button" aria-label="Tutup detail produk" class="grid h-11 w-11 place-items-center rounded-md text-[#53677d] hover:bg-[#f3f7fb]">&times;</button>
+            class="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl border border-[#dbe3ec] bg-white p-0 text-[#20354a] shadow-2xl backdrop:bg-[#163a63]/55">
+            <div class="flex items-center justify-between border-b border-[#e7edf3] px-5 py-4 sm:px-7">
+                <div><p class="text-[10px] font-bold uppercase tracking-[0.16em] text-[#7c90a5]">Informasi produk</p><h2 id="product-detail-title" class="mt-1 text-base font-semibold text-[#173653]">Detail Produk</h2></div>
+                <button id="product-detail-close" type="button" aria-label="Tutup detail produk" class="grid h-11 w-11 place-items-center rounded-full text-xl text-[#53677d] hover:bg-[#f3f7fb]">&times;</button>
             </div>
-            <div class="space-y-4 p-5 sm:p-6">
-                <img id="product-detail-image" src="{{ $noImage }}" alt="" class="max-h-64 w-full rounded-lg border border-[#dbe3ec] bg-[#f7f9fc] object-contain">
-                <div>
-                    <p id="product-detail-code" class="font-mono text-xs text-[#53677d]"></p>
-                    <h3 id="product-detail-name" class="mt-1 text-lg font-semibold text-[#173653]"></h3>
-                    <p id="product-detail-category" class="mt-1 text-xs text-[#53677d]"></p>
-                </div>
-                <div id="product-detail-price" class="rounded-lg bg-[#f7f9fc] p-3"></div>
-                <p id="product-detail-description" class="whitespace-pre-wrap break-words text-sm leading-6 text-[#344d65]"></p>
+            <div class="grid gap-6 p-5 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:p-7">
+                <div class="relative self-start overflow-hidden rounded-2xl border border-[#e7edf3] bg-[#f7f9fc]"><img id="product-detail-image" src="{{ $noImage }}" alt="" class="aspect-square w-full object-cover"><span id="product-detail-promo-badge" class="absolute left-3 top-3 hidden rounded-full bg-[#e95d63] px-2.5 py-1 text-[10px] font-bold text-white shadow-sm"></span></div>
+                <div class="flex min-w-0 flex-col"><p id="product-detail-code" class="font-mono text-[11px] font-semibold tracking-wide text-[#7c90a5]"></p><h3 id="product-detail-name" class="mt-2 text-2xl font-bold leading-tight tracking-[-0.03em] text-[#173653]"></h3><p id="product-detail-category" class="mt-3 inline-flex w-fit rounded-full bg-[#eef4fa] px-2.5 py-1 text-[11px] font-semibold text-[#536f88]"></p><p id="product-detail-description" class="mt-5 min-h-12 whitespace-pre-wrap break-words text-sm leading-6 text-[#64788c]"></p><div id="product-detail-price" class="mt-5 rounded-2xl border border-[#e7edf3] bg-[#fafcfe] p-4"></div><button id="product-detail-add" type="button" class="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#159447] text-sm font-bold text-white transition-colors hover:bg-[#117c3b] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]">Tambah ke keranjang</button></div>
             </div>
         </dialog>
 
@@ -295,6 +289,7 @@
             let discountState = { code: '', name: '', type: null, value: 0, amount: 0 };
             let isBusy = false;
             let isPaymentBusy = false;
+            let activeProductDetailId = null;
 
             const productGrid = document.getElementById('product-grid');
             const productEmpty = document.getElementById('product-empty');
@@ -375,11 +370,11 @@
                 const promo = promoView(item);
                 if (!promo.active) return `<span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-semibold tabular-nums text-[#163a63]">${formatRupiah(promo.normalPrice)}</span>`;
                 return `<div class="flex min-w-0 flex-col items-start gap-1.5">
-                    <span class="inline-flex max-w-full items-center rounded-md bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-900"><span class="truncate">${esc(promo.name)}</span></span>
+                    <span class="inline-flex max-w-full items-center rounded-full bg-[#fff0ef] px-2.5 py-1 text-[10px] font-bold tracking-wide text-[#c34d4f]"><span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-[#e95d63]"></span><span class="truncate">${esc(promo.name)}</span></span>
                     <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         <span class="${size === 'cart' ? 'text-[10px]' : 'text-[11px]'} tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
-                        <span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-bold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
-                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">${esc(promo.discountLabel)}</span>
+                        <span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-bold tabular-nums text-[#159447]">${formatRupiah(promo.promoPrice)}</span>
+                        <span class="rounded-full bg-[#e9f8ef] px-1.5 py-0.5 text-[9px] font-bold text-[#168344]">Hemat ${formatRupiah(Math.max(0, promo.normalPrice - promo.promoPrice))}</span>
                     </div>
                 </div>`;
             }
@@ -393,6 +388,14 @@
                 document.getElementById('product-detail-category').textContent = product.category || '-';
                 document.getElementById('product-detail-description').textContent = product.description || 'Tidak ada deskripsi produk.';
                 document.getElementById('product-detail-price').innerHTML = renderPromoPrice(product);
+                activeProductDetailId = Number(product.id);
+                const detailPromo = promoView(product);
+                const detailPromoBadge = document.getElementById('product-detail-promo-badge');
+                detailPromoBadge.textContent = detailPromo.active ? detailPromo.discountLabel : '';
+                detailPromoBadge.classList.toggle('hidden', !detailPromo.active);
+                const detailAdd = document.getElementById('product-detail-add');
+                detailAdd.disabled = product.stock <= 0 || isBusy || isPaymentBusy;
+                detailAdd.textContent = product.stock <= 0 ? 'Stok habis' : 'Tambah ke keranjang';
                 const image = document.getElementById('product-detail-image');
                 image.onerror = () => { image.onerror = null; image.src = noImage; };
                 image.src = product.image_url || noImage;
@@ -539,13 +542,19 @@
                     const inCartQty = Number(cartMap[Number(p.id)]?.quantity || 0);
                     const isLow = p.stock > 0 && p.stock <= 5;
                     const imgSrc = p.image_url || noImage;
-                    const descriptionText = String(p.description || '').trim();
+                    const promo = promoView(p);
+
+                    const categoryTone = {
+                        Makanan: 'bg-[#fff7e8] text-[#a26a16]',
+                        Minuman: 'bg-[#eef7ff] text-[#39719c]',
+                        Sembako: 'bg-[#f1f7ed] text-[#5b7b49]',
+                    }[p.category] || 'bg-[#f3f5f8] text-[#68798b]';
 
                     const cardClass = isHabis
                         ? 'border-[#dbe3ec] bg-[#f7f9fc] text-[#8496a9]'
                         : inCartQty > 0
-                            ? 'border-[#2b6da8] bg-[#f3f7fb]'
-                            : 'border-[#dbe3ec] bg-white hover:border-[#8da9c3]';
+                            ? 'border-[#81cba1] bg-[#fbfefc]'
+                            : 'border-[#dbe3ec] bg-white hover:-translate-y-0.5 hover:border-[#9ccfb0] hover:shadow-lg';
 
                     const stockBadge = isHabis
                         ? '<span class="rounded-full bg-[#fbecee] px-2 py-0.5 text-[10px] font-semibold text-[#b91c1c]">Habis</span>'
@@ -554,21 +563,19 @@
                             : `<span class="text-[10px] font-medium text-[#53677d]">Stok: ${p.stock}</span>`;
 
                     return `
-                    <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-xl border transition-colors ${cardClass}">
-                                <div class="relative">
-                                    <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="320" height="240" loading="lazy" class="aspect-[4/3] w-full bg-[#f7f9fc] object-cover">
-                                    <span class="pointer-events-none absolute left-2 top-2 max-w-[65%] truncate rounded bg-[#163a63]/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-[2px]">${esc(p.code)}</span>
+                    <article data-product-detail="${p.id}" class="product-card group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border transition-all ${cardClass}">
+                                <div class="relative p-2.5 pb-0">
+                                    <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="320" height="240" loading="lazy" class="aspect-[4/3] w-full rounded-xl bg-[#f7f9fc] object-cover">
+                                    ${promo.active ? `<span class="pointer-events-none absolute left-4 top-4 rounded-full bg-[#e95d63] px-2 py-1 text-[10px] font-bold text-white shadow-sm">${esc(promo.discountLabel)}</span>` : ''}
                                     ${inCartQty > 0 ? `<span class="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#163a63] px-1.5 text-[11px] font-semibold text-white">${inCartQty}</span>` : ''}
                                 </div>
-                                <div class="flex flex-1 flex-col p-4">
+                                <div class="flex flex-1 flex-col p-3.5">
                                     <div class="min-w-0">
-                                        <p class="truncate text-[10px] font-medium text-[#53677d]">${esc(p.category)}</p>
+                                        <span class="inline-flex rounded-full px-2 py-1 text-[10px] font-semibold ${categoryTone}">${esc(p.category)}</span>
                                         <h2 class="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-tight ${isHabis ? 'text-[#8496a9]' : 'text-[#173653]'}">${esc(p.name)}</h2>
-                                        ${descriptionText ? `<p class="mt-2 line-clamp-2 text-xs leading-5 ${isHabis ? 'text-[#9aaabe]' : 'text-[#64788c]'}">${esc(descriptionText)}</p>` : `<p class="mt-2 text-xs text-[#9aaabe]">Tidak ada deskripsi</p>`}
-                                        <button type="button" data-product-detail="${p.id}" class="mt-2 text-xs font-semibold text-[#2b6da8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">Detail produk</button>
                                     </div>
                                     <div class="mt-auto space-y-2 pt-2.5">
-                                        <div class="flex min-h-12 flex-col items-start justify-center gap-2 rounded-lg bg-[#f7f9fc] px-3 py-2">
+                                        <div class="flex min-h-12 flex-col items-start justify-center gap-2 px-1 py-2">
                                             ${renderPromoPrice(p)}
                                             ${stockBadge}
                                         </div>
@@ -922,11 +929,13 @@
                 });
 
                 productGrid.addEventListener('click', (e) => {
-                    const detail = e.target.closest('[data-product-detail]');
-                    if (detail) return openProductDetail(Number(detail.dataset.productDetail));
                     const card = e.target.closest('[data-add-id]');
-                    if (!card || card.disabled) return;
-                    addToCart(Number(card.dataset.addId));
+                    if (card) {
+                        if (!card.disabled) addToCart(Number(card.dataset.addId));
+                        return;
+                    }
+                    const detail = e.target.closest('[data-product-detail]');
+                    if (detail) openProductDetail(Number(detail.dataset.productDetail));
                 });
 
                 cartItemsEl.addEventListener('click', (e) => {
@@ -942,6 +951,11 @@
                 cartOpenBtn.addEventListener('click', () => cartDialog.showModal());
                 cartCloseBtn.addEventListener('click', () => cartDialog.close());
                 document.getElementById('product-detail-close')?.addEventListener('click', () => productDetailDialog.close());
+                document.getElementById('product-detail-add')?.addEventListener('click', () => {
+                    if (activeProductDetailId === null) return;
+                    addToCart(activeProductDetailId);
+                    productDetailDialog.close();
+                });
                 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cartDialog.open) cartDialog.close(); });
                 cartDialog.addEventListener('click', (e) => { if (e.target === cartDialog) cartDialog.close(); });
 

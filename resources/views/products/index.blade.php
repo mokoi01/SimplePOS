@@ -148,16 +148,16 @@
                     </div>
                 </div>
 
-                <section class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-4" aria-labelledby="product-promo-title">
+                <section class="rounded-lg border border-[#dbe9df] bg-[#fbfdfb] p-4" aria-labelledby="product-promo-title">
                     <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <h3 id="product-promo-title" class="text-sm font-semibold text-[#173653]">Promo Produk</h3>
-                            <p class="mt-1 text-xs leading-5 text-[#53677d]">Atur harga khusus produk untuk periode promo. Pengaturan ini siap dihubungkan ke backend promo.</p>
+                            <p class="mt-1 text-xs leading-5 text-[#53677d]">Atur penawaran khusus produk beserta periode berlakunya.</p>
                         </div>
                         <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-[#344d65]">
                             <input type="hidden" name="is_promo" value="0">
                             <input id="product-promo-enabled" name="is_promo" type="checkbox" value="1" @checked(old('is_promo')) class="h-4 w-4 rounded border-[#9fb4c8] text-emerald-700 focus:ring-emerald-600">
-                            Aktifkan promo
+                            Terapkan promo
                         </label>
                     </div>
 
@@ -394,11 +394,10 @@
                 }
 
                 return `<div class="flex min-w-0 flex-col items-end gap-1">
-                    <span class="inline-flex max-w-full rounded-md bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-900">${esc(promo.name)}</span>
+                    <span class="inline-flex max-w-full rounded-full bg-[#fff0ef] px-2 py-1 text-[10px] font-bold text-[#c34d4f]">${esc(promo.name)}</span>
                     <div class="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-1">
                         <span class="text-[11px] tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
                         <span class="font-semibold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
-                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-800">${esc(promo.discountLabel)}</span>
                     </div>
                 </div>`;
             }

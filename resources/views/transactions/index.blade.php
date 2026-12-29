@@ -347,9 +347,7 @@
 
             function totalCell(transaction = {}) {
                 const savings = promoSavings(transaction);
-                const names = String(transaction.promo_names || '').split(',').map((name) => name.trim()).filter(Boolean);
-                const label = names.length ? names.join(', ') : 'Promo';
-                return `<div class="text-end"><div class="font-semibold tabular-nums text-[#173653]">${formatRupiah(transaction.total_amount)}</div>${savings > 0 ? `<div class="mt-1 text-[10px] font-semibold text-emerald-700">${esc(label)} · -${formatRupiah(savings)}</div>` : ''}</div>`;
+                return `<div class="text-end"><div class="font-semibold tabular-nums text-[#173653]">${formatRupiah(transaction.total_amount)}</div>${savings > 0 ? `<div class="mt-1 text-[10px] font-semibold text-emerald-700">Hemat ${formatRupiah(savings)}</div>` : ''}</div>`;
             }
 
             function getFilters() {
@@ -499,13 +497,10 @@
                             if (!data && amount <= 0) {
                                 return '<span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[#7c90a5]">Tidak pakai</span>';
                             }
-                            const codeHtml = data
-                                ? `<span class="font-mono font-semibold">${esc(data)}</span>`
-                                : '<span class="font-semibold">Diskon</span>';
                             const amtHtml = amount > 0
-                                ? ` <span class="text-[10px] text-emerald-800">(-${formatRupiah(amount)})</span>`
-                                : '';
-                            return `<span class="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">${codeHtml}${amtHtml}</span>`;
+                                ? `- ${formatRupiah(amount)}`
+                                : 'Tidak ada';
+                            return `<span class="inline-flex rounded-full bg-[#f1f7f3] px-2.5 py-1 text-[11px] font-semibold text-[#26734a]">${amtHtml}</span>`;
                         },
                     },
                     {
@@ -698,9 +693,9 @@
                 const discountEl = document.getElementById('detail-discount');
                 if (discountCode || discountAmount > 0) {
                     const labelCode = discountCode ? `${discountCode}` : 'Diskon';
-                    discountEl.textContent = discountAmount > 0
-                        ? `${labelCode} (-${formatRupiah(discountAmount)})`
-                        : labelCode;
+                    discountEl.innerHTML = discountAmount > 0
+                        ? `<span class="block">-${formatRupiah(discountAmount)}</span><span class="mt-1 block text-[11px] font-medium text-[#7c90a5]">Kupon: ${esc(labelCode)}</span>`
+                        : `<span class="block">${esc(labelCode)}</span>`;
                     discountEl.className = 'flex-1 bg-white px-4 py-3 text-sm font-semibold text-emerald-700';
                 } else {
                     discountEl.textContent = 'Tidak pakai diskon';

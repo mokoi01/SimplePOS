@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
@@ -12,10 +11,16 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
+                'username' => 'Mokoi',
+                'email' => 'admin@simplepos.test',
+                'password' => 'admin123',
+                'role' => User::ROLE_ADMIN,
+            ],
+            [
                 'username' => 'Rifqi Muhammad',
                 'email' => 'manager@simplepos.test',
                 'password' => 'manager123',
-                'role' => User::ROLE_ADMIN,
+                'role' => User::ROLE_MANAGER,
             ],
             [
                 'username' => 'Kenzo Ferdinan',

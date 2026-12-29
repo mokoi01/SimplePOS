@@ -51,11 +51,11 @@
                 <p class="mt-1 text-[11px] text-[#7c90a5]">Transaksi terfilter</p>
             </div>
 
-                <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
-                    <p class="text-xs font-semibold text-[#53677d]">Total Item Terjual</p>
-                    <p id="summary-items" class="mt-2 text-2xl font-semibold tracking-tight text-[#20354a]">0</p>
-                    <p class="mt-1 text-[11px] text-[#7c90a5]">Akumulasi kuantitas</p>
-                </div>
+            <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
+                <p class="text-xs font-semibold text-[#53677d]">Total Item Terjual</p>
+                <p id="summary-items" class="mt-2 text-2xl font-semibold tracking-tight text-[#20354a]">0</p>
+                <p class="mt-1 text-[11px] text-[#7c90a5]">Akumulasi kuantitas</p>
+            </div>
 
             <div class="rounded-lg border border-[#dbe3ec] bg-white p-5">
                 <p class="text-xs font-semibold text-[#53677d]">Rata-rata / Transaksi</p>
@@ -144,7 +144,7 @@
                             <th>Tanggal</th>
                             <th>Kasir</th>
                             <th class="text-center">Item</th>
-                            <th>Diskon</th>
+                            <th class="text-end">Diskon</th>
                             <th class="text-end">Total</th>
                             <th class="text-end">Bayar</th>
                             <th class="text-end">Kembali</th>
@@ -162,26 +162,26 @@
         <div class="fixed inset-0 bg-slate-900/45" data-close-modal="transaction-detail-modal"></div>
 
         <div class="relative z-10 my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#dbe3ec] bg-white shadow-xl">
-            <div class="sticky top-0 z-10 flex items-center justify-between border-b border-[#e7edf3] bg-white px-5 py-4 sm:px-6">
-                <div>
-                    <h2 id="detail-modal-title" class="text-base font-semibold text-[#263e56]">Detail Transaksi</h2>
-                    <p id="detail-code" class="font-mono text-xs text-[#53677d]">-</p>
+            <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#e7edf3] bg-white px-5 py-4 sm:px-6">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 id="detail-modal-title" class="text-base font-semibold text-[#263e56]">Detail Transaksi</h2>
+                        <span id="detail-promo-badge" class="hidden inline-flex items-center rounded border border-[#c7d7e7] bg-[#eef4fa] px-2 py-0.5 text-[10px] font-semibold text-[#163a63]"></span>
+                    </div>
+                    <p id="detail-code" class="mt-0.5 font-mono text-xs text-[#53677d]">-</p>
                 </div>
                 <button
                     type="button"
                     data-close-modal="transaction-detail-modal"
                     aria-label="Tutup detail transaksi"
-                    class="inline-flex h-11 w-11 items-center justify-center rounded-md text-lg text-[#53677d] transition-colors hover:bg-[#f3f7fb]"
+                    class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-lg text-[#53677d] transition-colors hover:bg-[#f3f7fb]"
                 >
                     &times;
                 </button>
             </div>
 
             <div class="space-y-5 p-5 sm:p-6">
-                <div class="flex min-h-6 items-center">
-                    <span id="detail-promo-badge" class="hidden inline-flex items-center rounded-md bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700"></span>
-                </div>
-
+                {{-- Metadata --}}
                 <div class="grid overflow-hidden rounded-lg border border-[#dbe3ec] bg-[#f7f9fc] text-xs sm:grid-cols-3 sm:divide-x sm:divide-[#dbe3ec]">
                     <div class="flex flex-col border-b border-[#dbe3ec] sm:border-b-0">
                         <span class="px-4 py-2 font-semibold text-[#53677d]">Tanggal &amp; Waktu</span>
@@ -197,9 +197,10 @@
                     </div>
                 </div>
 
+                {{-- Daftar Item --}}
                 <div class="overflow-x-auto rounded-lg border border-[#dbe3ec]">
                     <table class="w-full text-left text-xs">
-                        <thead class="bg-[#f7f9fc] text-[#344d65]">
+                        <thead class="border-b border-[#dbe3ec] bg-[#f7f9fc] text-[#344d65]">
                             <tr>
                                 <th class="px-4 py-2.5 font-semibold">Produk</th>
                                 <th class="px-4 py-2.5 text-center font-semibold">Qty</th>
@@ -211,44 +212,49 @@
                     </table>
                 </div>
 
-                <div class="overflow-hidden rounded-lg border border-[#dbe3ec] bg-[#f7f9fc]">
-                    <p class="border-b border-[#dbe3ec] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-[#53677d]">
-                        Informasi Pembayaran
-                    </p>
-                    <dl class="grid text-sm sm:grid-cols-2 lg:grid-cols-3 lg:divide-x lg:divide-[#dbe3ec]">
-                        <div id="detail-normal-subtotal-row" class="hidden flex-col border-b border-[#dbe3ec]">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal Normal</dt>
-                            <dd id="detail-normal-subtotal" class="flex-1 bg-white px-4 py-3 text-end font-semibold tabular-nums text-[#53677d]">Rp 0</dd>
+                {{-- Ringkasan Pembayaran --}}
+                <div class="overflow-hidden rounded-lg border border-[#dbe3ec] bg-white">
+                    <div class="border-b border-[#e7edf3] bg-[#f7f9fc] px-4 py-2.5">
+                        <h3 class="text-xs font-semibold uppercase tracking-wide text-[#53677d]">
+                            Informasi Pembayaran
+                        </h3>
+                    </div>
+
+                    <dl class="divide-y divide-[#e7edf3] text-sm">
+                        <div id="detail-normal-subtotal-row" class="hidden items-center justify-between gap-4 px-4 py-2.5">
+                            <dt class="text-xs font-medium text-[#53677d]">Subtotal Normal</dt>
+                            <dd id="detail-normal-subtotal" class="font-medium tabular-nums text-[#53677d]">Rp 0</dd>
                         </div>
 
-                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Subtotal Setelah Promo</dt>
-                            <dd id="detail-subtotal" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
+                            <div id="detail-promo-savings-row" class="hidden items-center justify-between gap-4 px-4 py-2.5">
+                                <dt class="text-xs font-medium text-[#53677d]">Potongan Promo Produk</dt>
+                                <dd id="detail-promo-savings" class="font-semibold tabular-nums text-emerald-700">-Rp 0</dd>
+                            </div>
+                            
+                        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+                            <dt class="text-xs font-medium text-[#53677d]">Subtotal Setelah Promo</dt>
+                            <dd id="detail-subtotal" class="font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
                         </div>
 
-                        <div id="detail-promo-savings-row" class="hidden flex-col border-b border-[#dbe3ec]">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Potongan Promo Produk</dt>
-                            <dd id="detail-promo-savings" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-emerald-700">-Rp 0</dd>
+                        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+                            <dt class="text-xs font-medium text-[#53677d]">Diskon / Kupon</dt>
+                            <dd id="detail-discount" class="text-end font-medium tabular-nums text-[#7c90a5]">Tidak pakai diskon</dd>
                         </div>
 
-                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Diskon / Kupon</dt>
-                            <dd id="detail-discount" class="flex-1 bg-white px-4 py-3 text-end text-sm font-semibold tabular-nums text-emerald-700">-</dd>
+                        <div class="flex items-center justify-between gap-4 bg-[#f7f9fc] px-4 py-3">
+                            <dt class="text-xs font-semibold text-[#173653]">Total Transaksi</dt>
+                            <dd id="detail-total" class="text-base font-bold tabular-nums text-[#173653]">Rp 0</dd>
                         </div>
 
-                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Total Transaksi</dt>
-                            <dd id="detail-total" class="flex-1 bg-white px-4 py-3 text-end text-base font-bold tabular-nums text-[#173653]">Rp 0</dd>
-                        </div>
-
-                        <div class="flex flex-col border-b border-[#dbe3ec] lg:border-b-0">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Dibayar</dt>
-                            <dd id="detail-paid" class="flex-1 bg-white px-4 py-3 text-end text-base font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
-                        </div>
-
-                        <div class="flex flex-col">
-                            <dt class="px-4 py-2 text-xs font-medium text-[#53677d]">Kembalian</dt>
-                            <dd id="detail-change" class="flex-1 bg-white px-4 py-3 text-end text-base font-bold tabular-nums text-[#20354a]">Rp 0</dd>
+                        <div class="grid divide-y divide-[#e7edf3] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                            <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+                                <dt class="text-xs font-medium text-[#53677d]">Dibayar</dt>
+                                <dd id="detail-paid" class="font-semibold tabular-nums text-[#20354a]">Rp 0</dd>
+                            </div>
+                            <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+                                <dt class="text-xs font-medium text-[#53677d]">Kembalian</dt>
+                                <dd id="detail-change" class="font-bold tabular-nums text-[#173653]">Rp 0</dd>
+                            </div>
                         </div>
                     </dl>
                 </div>
@@ -341,15 +347,16 @@
             function promoBadge(transaction = {}) {
                 const count = promoCount(transaction);
                 return count > 0
-                    ? `<span class="mt-1 inline-flex w-fit items-center rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">${count} item promo</span>`
+                    ? `<span class="inline-flex w-fit whitespace-nowrap items-center rounded border border-[#c7d7e7] bg-[#eef4fa] px-2 py-0.5 text-[10px] font-semibold text-[#163a63]">${count} item promo</span>`
                     : '';
             }
 
             function totalCell(transaction = {}) {
                 const savings = promoSavings(transaction);
-                const names = String(transaction.promo_names || '').split(',').map((name) => name.trim()).filter(Boolean);
-                const label = names.length ? names.join(', ') : 'Promo';
-                return `<div class="text-end"><div class="font-semibold tabular-nums text-[#173653]">${formatRupiah(transaction.total_amount)}</div>${savings > 0 ? `<div class="mt-1 text-[10px] font-semibold text-emerald-700">${esc(label)} · -${formatRupiah(savings)}</div>` : ''}</div>`;
+                return `<div class="text-end">
+                    <div class="font-semibold tabular-nums text-[#173653]">${formatRupiah(transaction.total_amount)}</div>
+                    ${savings > 0 ? `<div class="mt-0.5 text-[10px] font-semibold tabular-nums text-emerald-700">-${formatRupiah(savings)}</div>` : ''}
+                </div>`;
             }
 
             function getFilters() {
@@ -471,12 +478,16 @@
                     {
                         data: 'transaction_code',
                         name: 'transaction_code',
-                        render: (data, type, row) => `<div><span class="font-mono text-[11px] font-semibold text-[#163a63]">${esc(data)}</span>${promoBadge(row)}</div>`,
-                    },
+                        render: (data, type, row) => `
+                            <div class="flex flex-col items-start gap-1">
+                                <span class="whitespace-nowrap font-mono text-[11px] font-semibold text-[#163a63]">${esc(data)}</span>
+                                ${promoBadge(row)}
+                            </div>`,
+                    },  
                     {
-                        data: 'transaction_date',
-                        name: 'transaction_date',
-                        render: (data) => `<span class="text-[#20354a]">${esc(data)}</span>`,
+                        data: 'created_at',
+                        name: 'created_at',
+                        render: (data) => `<span class="px-2 py-0.5 text-[11px] font-medium text-[#163a63]">${esc(data)}</span>`,
                     },
                     {
                         data: 'cashier_name',
@@ -494,18 +505,16 @@
                         data: 'discount_code',
                         name: 'discount_code',
                         defaultContent: '',
+                        className: 'text-end',
                         render: (data, type, row) => {
                             const amount = Number(row.discount_amount || 0);
                             if (!data && amount <= 0) {
-                                return '<span class="inline-block rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[#7c90a5]">Tidak pakai</span>';
+                                return '<span class="inline-block whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-[#7c90a5]">Tanpa diskon</span>';
                             }
-                            const codeHtml = data
-                                ? `<span class="font-mono font-semibold">${esc(data)}</span>`
-                                : '<span class="font-semibold">Diskon</span>';
-                            const amtHtml = amount > 0
-                                ? ` <span class="text-[10px] text-emerald-800">(-${formatRupiah(amount)})</span>`
-                                : '';
-                            return `<span class="inline-flex items-center gap-1 rounded bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">${codeHtml}${amtHtml}</span>`;
+                            if (amount > 0) {
+                                return `<span class="inline-flex whitespace-nowrap items-center rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-700">-${formatRupiah(amount)}</span>`;
+                            }
+                            return '<span class="inline-block whitespace-nowrap rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">Diskon</span>';
                         },
                     },
                     {
@@ -605,14 +614,16 @@
                 badge.textContent = '';
                 badge.classList.add('hidden');
                 normalSubtotalRow.classList.add('hidden');
+                normalSubtotalRow.classList.remove('flex');
                 promoSavingsRow.classList.add('hidden');
+                promoSavingsRow.classList.remove('flex');
                 document.getElementById('detail-normal-subtotal').textContent = 'Rp 0';
                 document.getElementById('detail-promo-savings').textContent = '-Rp 0';
                 document.getElementById('detail-subtotal').textContent = 'Rp 0';
             }
 
             function promoUnitLabel(item, unitSavings) {
-                const explicitLabel = item.promo_name || 'Promo';
+                const explicitLabel = String(item.promo_name || item.promo_label || '').trim();
                 if (explicitLabel) return explicitLabel;
 
                 const percent = numberValue(item.promo_discount_percent, item.discount_percent);
@@ -626,25 +637,29 @@
                 const normalPrice = numberValue(item.original_price, item.normal_price, item.regular_price, salePrice);
                 const unitSavings = Math.max(0, normalPrice - salePrice);
                 const promo = isPromoItem(item);
+
                 const normalPriceHtml = promo && normalPrice > salePrice
                     ? `<span class="block text-[10px] text-[#7c90a5] line-through">${formatRupiah(normalPrice)}</span>`
                     : '';
-                const promoLabelHtml = promo
-                    ? `<span class="mt-1 inline-flex w-fit rounded-md bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">${esc(promoUnitLabel(item, unitSavings))}</span>`
-                        + `<span class="ml-1 inline-flex rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">-${formatRupiah(unitSavings)}</span>`
+
+                const promoMetaHtml = promo
+                    ? `<div class="mt-1 flex flex-wrap items-center justify-end gap-1.5">
+                        <span class="inline-flex rounded border border-[#c7d7e7] bg-[#eef4fa] px-2 py-0.5 text-[10px] font-semibold text-[#163a63]">${esc(promoUnitLabel(item, unitSavings))}</span>
+                        ${unitSavings > 0 ? `<span class="text-[10px] font-semibold text-emerald-700">-${formatRupiah(unitSavings)}</span>` : ''}
+                    </div>`
                     : '';
 
                 return `
                     <tr>
-                        <td class="px-4 py-2.5">
+                        <td class="px-4 py-3 align-top">
                             <p class="font-medium text-[#20354a]">${esc(item.product_name)}</p>
                             <p class="font-mono text-[11px] text-[#7c90a5]">${esc(item.product_code)}</p>
                         </td>
-                        <td class="px-4 py-2.5 text-center tabular-nums">${esc(quantity)}</td>
-                        <td class="px-4 py-2.5 text-end tabular-nums">
-                            ${normalPriceHtml}<span class="${promo ? 'font-semibold text-emerald-700' : ''}">${formatRupiah(salePrice)}</span>${promoLabelHtml}
+                        <td class="px-4 py-3 align-top text-center tabular-nums">${esc(quantity)}</td>
+                        <td class="px-4 py-3 align-top text-end tabular-nums">
+                            ${normalPriceHtml}<span class="${promo ? 'font-semibold text-[#173653]' : ''}">${formatRupiah(salePrice)}</span>${promoMetaHtml}
                         </td>
-                        <td class="px-4 py-2.5 text-end font-medium tabular-nums">${formatRupiah(item.subtotal)}</td>
+                        <td class="px-4 py-3 align-top text-end font-semibold tabular-nums text-[#20354a]">${formatRupiah(item.subtotal)}</td>
                     </tr>
                 `;
             }
@@ -681,18 +696,22 @@
 
                 if (productPromoCount > 0) {
                     const badge = document.getElementById('detail-promo-badge');
-                    badge.textContent = `${productPromoCount} item promo produk`;
+                    badge.textContent = `${productPromoCount} item promo`;
                     badge.classList.remove('hidden');
                 }
 
                 if (hasDifferentNormalSubtotal) {
+                    const row = document.getElementById('detail-normal-subtotal-row');
                     document.getElementById('detail-normal-subtotal').textContent = formatRupiah(normalSubtotal);
-                    document.getElementById('detail-normal-subtotal-row').classList.remove('hidden');
+                    row.classList.remove('hidden');
+                    row.classList.add('flex');
                 }
 
                 if (productPromoSavings > 0) {
+                    const row = document.getElementById('detail-promo-savings-row');
                     document.getElementById('detail-promo-savings').textContent = `-${formatRupiah(productPromoSavings)}`;
-                    document.getElementById('detail-promo-savings-row').classList.remove('hidden');
+                    row.classList.remove('hidden');
+                    row.classList.add('flex');
                 }
 
                 const discountEl = document.getElementById('detail-discount');
@@ -701,10 +720,10 @@
                     discountEl.textContent = discountAmount > 0
                         ? `${labelCode} (-${formatRupiah(discountAmount)})`
                         : labelCode;
-                    discountEl.className = 'flex-1 bg-white px-4 py-3 text-sm font-semibold text-emerald-700';
+                    discountEl.className = 'text-end font-semibold tabular-nums text-emerald-700';
                 } else {
                     discountEl.textContent = 'Tidak pakai diskon';
-                    discountEl.className = 'flex-1 bg-white px-4 py-3 text-sm font-medium text-[#7c90a5]';
+                    discountEl.className = 'text-end font-medium text-[#7c90a5]';
                 }
 
                 document.getElementById('detail-total').textContent = formatRupiah(data.total_amount);

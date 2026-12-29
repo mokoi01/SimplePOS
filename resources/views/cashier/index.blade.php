@@ -112,21 +112,80 @@
             </div>
         </section>
 
-        <dialog id="product-detail-dialog" aria-labelledby="product-detail-title"
-            class="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-xl overflow-y-auto rounded-xl border border-[#dbe3ec] bg-white p-0 text-[#20354a] shadow-xl backdrop:bg-[#163a63]/55">
-            <div class="flex items-center justify-between border-b border-[#e7edf3] px-5 py-4 sm:px-6">
-                <h2 id="product-detail-title" class="text-base font-semibold text-[#173653]">Detail Produk</h2>
-                <button id="product-detail-close" type="button" aria-label="Tutup detail produk" class="grid h-11 w-11 place-items-center rounded-md text-[#53677d] hover:bg-[#f3f7fb]">&times;</button>
-            </div>
-            <div class="space-y-4 p-5 sm:p-6">
-                <img id="product-detail-image" src="{{ $noImage }}" alt="" class="max-h-64 w-full rounded-lg border border-[#dbe3ec] bg-[#f7f9fc] object-contain">
-                <div>
-                    <p id="product-detail-code" class="font-mono text-xs text-[#53677d]"></p>
-                    <h3 id="product-detail-name" class="mt-1 text-lg font-semibold text-[#173653]"></h3>
-                    <p id="product-detail-category" class="mt-1 text-xs text-[#53677d]"></p>
+        {{-- Modal Detail Produk --}}
+        <dialog id="product-detail-dialog" aria-labelledby="product-detail-name"
+            class="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto rounded-lg border border-[#dbe3ec] bg-white p-0 text-[#20354a] shadow-2xl backdrop:bg-[#163a63]/55">
+            <div class="flex flex-col">
+                <div class="flex items-center justify-between gap-4 border-b border-[#e7edf3] px-5 py-4 sm:px-6">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-[#53677d]">Informasi produk</p>
+                        <h2 class="mt-0.5 text-base font-semibold text-[#173653]">Detail Produk</h2>
+                    </div>
+                    <button id="product-detail-close" type="button" aria-label="Tutup detail produk"
+                        class="grid h-10 w-10 place-items-center rounded-md text-[#53677d] transition-colors hover:bg-[#f3f7fb] hover:text-[#173653]">
+                        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m18 6-12 12M6 6l12 12" />
+                        </svg>
+                    </button>
                 </div>
-                <div id="product-detail-price" class="rounded-lg bg-[#f7f9fc] p-3"></div>
-                <p id="product-detail-description" class="whitespace-pre-wrap break-words text-sm leading-6 text-[#344d65]"></p>
+
+                <div class="grid gap-5 p-5 sm:grid-cols-[14.5rem_1fr] sm:p-6">
+                    <div class="space-y-2.5">
+                        <div class="relative overflow-hidden rounded-lg border border-[#dbe3ec] bg-[#f7f9fc]">
+                            <img id="product-detail-image" src="{{ $noImage }}" alt=""
+                                class="aspect-square w-full object-cover">
+                            <span id="product-detail-promo-badge"
+                                class="hidden absolute left-2.5 top-2.5 rounded border border-[#c7d7e7] bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-[#163a63] shadow-sm"></span>
+                        </div>
+                        <div class="flex items-center justify-between rounded-md border border-[#e7edf3] bg-[#f7f9fc] px-3 py-2 text-xs">
+                            <span class="font-medium text-[#53677d]">Kode</span>
+                            <span id="product-detail-code" class="font-mono font-semibold text-[#20354a]">-</span>
+                        </div>
+                    </div>
+
+                    <div class="flex min-w-0 flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="product-detail-category"
+                                    class="inline-flex rounded bg-[#eef4fa] px-2.5 py-0.5 text-[11px] font-semibold text-[#163a63]"></span>
+                                <span id="product-detail-stock"
+                                    class="inline-flex rounded border px-2 py-0.5 text-[11px] font-medium"></span>
+                            </div>
+
+                            <h3 id="product-detail-name"
+                                class="text-xl font-semibold leading-snug tracking-tight text-[#173653]"></h3>
+
+                            <div class="rounded-lg border border-[#e7edf3] bg-[#fafcfe] px-4 py-3">
+                                <p class="text-[11px] font-medium text-[#53677d]">Harga jual</p>
+                                <div id="product-detail-price" class="mt-1"></div>
+                            </div>
+
+                            <div id="product-detail-promo"
+                                class="hidden rounded-lg border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                            </div>
+
+                            <div>
+                                <p class="text-xs font-semibold text-[#344d65]">Deskripsi</p>
+                                <p id="product-detail-description"
+                                    class="mt-1.5 whitespace-pre-wrap break-words rounded-lg border border-[#e7edf3] bg-white p-3 text-xs leading-5 text-[#53677d]">
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col-reverse gap-2 border-t border-[#e7edf3] bg-[#fafcfe] px-5 py-3.5 sm:flex-row sm:justify-end sm:px-6">
+                    <button id="product-detail-cancel" type="button"
+                        class="inline-flex h-10 items-center justify-center rounded-md border border-[#cbd7e3] bg-white px-4 text-xs font-semibold text-[#53677d] transition-colors hover:bg-[#f3f7fb]">
+                        Tutup
+                    </button>
+                    <button id="product-detail-add-btn" type="button"
+                        class="inline-flex h-10 items-center justify-center rounded-md bg-[#163a63] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1e4b7e] disabled:cursor-not-allowed disabled:bg-[#cbd7e3] disabled:text-[#53677d]">
+                        Tambah ke Keranjang
+                    </button>
+                </div>
             </div>
         </dialog>
 
@@ -264,9 +323,6 @@
                 </div>
             </form>
         </dialog>
-
-        {{-- Modal Preview Struk di Halaman yang Sama (dinonaktifkan sementara) --}}
-        {{-- <dialog id="receipt-dialog" aria-labelledby="receipt-dialog-title" ...> --}}
     </div>
 @endsection
 
@@ -291,6 +347,7 @@
 
             let activeCategory = 'Semua';
             let searchQuery = '';
+            let activeDetailProductId = null;
             let cartState = { items: [], total_items: 0, total_price: 0 };
             let discountState = { code: '', name: '', type: null, value: 0, amount: 0 };
             let isBusy = false;
@@ -303,6 +360,7 @@
             const cartAlert = document.getElementById('cart-alert');
             const cartDialog = document.getElementById('cart-dialog');
             const productDetailDialog = document.getElementById('product-detail-dialog');
+            const productDetailAddBtn = document.getElementById('product-detail-add-btn');
             const cartOpenBtn = document.getElementById('cart-open-btn');
             const cartCloseBtn = document.getElementById('cart-close-btn');
             const cartCount = document.getElementById('cart-count');
@@ -365,6 +423,7 @@
                     normalPrice,
                     promoPrice: active ? promoPrice : normalPrice,
                     name: item.promo_name || 'Promo',
+                    discount: Math.max(0, normalPrice - promoPrice),
                     discountLabel: String(item.promo_type || '').toLowerCase() === 'percentage'
                         ? `-${Number(item.promo_value || 0)}%`
                         : `-${formatRupiah(Math.max(0, normalPrice - promoPrice))}`,
@@ -373,31 +432,85 @@
 
             function renderPromoPrice(item = {}, size = 'card') {
                 const promo = promoView(item);
-                if (!promo.active) return `<span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-semibold tabular-nums text-[#163a63]">${formatRupiah(promo.normalPrice)}</span>`;
-                return `<div class="flex min-w-0 flex-col items-start gap-1.5">
-                    <span class="inline-flex max-w-full items-center rounded-md bg-emerald-100 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-900"><span class="truncate">${esc(promo.name)}</span></span>
-                    <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                        <span class="${size === 'cart' ? 'text-[10px]' : 'text-[11px]'} tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
-                        <span class="${size === 'cart' ? 'text-xs' : 'text-[13px]'} font-bold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
-                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">${esc(promo.discountLabel)}</span>
-                    </div>
+                if (!promo.active) {
+                    const cls = size === 'detail'
+                        ? 'text-lg font-bold tabular-nums text-[#173653]'
+                        : size === 'cart'
+                            ? 'text-xs font-semibold tabular-nums text-[#163a63]'
+                            : 'text-[13px] font-semibold tabular-nums text-[#163a63]';
+                    return `<span class="${cls}">${formatRupiah(promo.normalPrice)}</span>`;
+                }
+                return `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span class="${size === 'detail' ? 'text-xs' : size === 'cart' ? 'text-[10px]' : 'text-[11px]'} tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
+                    <span class="${size === 'detail' ? 'text-lg' : size === 'cart' ? 'text-xs' : 'text-[13px]'} font-bold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
                 </div>`;
             }
 
             function openProductDetail(id) {
                 const product = products.find((item) => Number(item.id) === Number(id));
                 if (!product) return;
-                document.getElementById('product-detail-title').textContent = 'Detail Produk';
+
+                activeDetailProductId = Number(product.id);
+                const promo = promoView(product);
+                const stock = Number(product.stock || 0);
+
                 document.getElementById('product-detail-code').textContent = product.code || '-';
                 document.getElementById('product-detail-name').textContent = product.name || '-';
-                document.getElementById('product-detail-category').textContent = product.category || '-';
+                document.getElementById('product-detail-category').textContent = product.category || 'Umum';
                 document.getElementById('product-detail-description').textContent = product.description || 'Tidak ada deskripsi produk.';
-                document.getElementById('product-detail-price').innerHTML = renderPromoPrice(product);
+                document.getElementById('product-detail-price').innerHTML = renderPromoPrice(product, 'detail');
+
+                const stockEl = document.getElementById('product-detail-stock');
+                if (stock <= 0) {
+                    stockEl.textContent = 'Stok habis';
+                    stockEl.className = 'inline-flex rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-[#b91c1c]';
+                } else if (stock <= 5) {
+                    stockEl.textContent = `Sisa ${stock}`;
+                    stockEl.className = 'inline-flex rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-[#b45309]';
+                } else {
+                    stockEl.textContent = `Stok ${stock}`;
+                    stockEl.className = 'inline-flex rounded border border-[#dbe3ec] bg-[#f7f9fc] px-2 py-0.5 text-[11px] font-semibold text-[#344d65]';
+                }
+
+                const badgeEl = document.getElementById('product-detail-promo-badge');
+                if (promo.active) {
+                    badgeEl.textContent = promo.discountLabel;
+                    badgeEl.classList.remove('hidden');
+                } else {
+                    badgeEl.textContent = '';
+                    badgeEl.classList.add('hidden');
+                }
+
+                const promoDetail = document.getElementById('product-detail-promo');
+                if (promo.active) {
+                    promoDetail.textContent = `${product.promo_label || 'Promo aktif'} · Hemat ${formatRupiah(promo.discount)} per pcs`;
+                    promoDetail.classList.remove('hidden');
+                } else {
+                    promoDetail.textContent = '';
+                    promoDetail.classList.add('hidden');
+                }
+
                 const image = document.getElementById('product-detail-image');
                 image.onerror = () => { image.onerror = null; image.src = noImage; };
                 image.src = product.image_url || noImage;
                 image.alt = product.name || 'Foto produk';
-                productDetailDialog.showModal();
+
+                productDetailAddBtn.disabled = stock <= 0 || isBusy || isPaymentBusy;
+
+                if (typeof productDetailDialog.showModal === 'function') {
+                    productDetailDialog.showModal();
+                } else {
+                    productDetailDialog.setAttribute('open', '');
+                }
+            }
+
+            function closeProductDetail() {
+                activeDetailProductId = null;
+                if (productDetailDialog?.open) {
+                    productDetailDialog.close();
+                } else {
+                    productDetailDialog.removeAttribute('open');
+                }
             }
 
             function showAlert(message) {
@@ -554,10 +667,10 @@
                             : `<span class="text-[10px] font-medium text-[#53677d]">Stok: ${p.stock}</span>`;
 
                     return `
-                    <article class="product-card flex min-w-0 flex-col overflow-hidden rounded-xl border transition-colors ${cardClass}">
+                    <article data-product-detail="${p.id}" class="product-card flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border transition-colors hover:shadow-md ${cardClass}">
                                 <div class="relative">
                                     <img data-kasir-thumb src="${esc(imgSrc)}" alt="${esc(p.name)}" width="320" height="240" loading="lazy" class="aspect-[4/3] w-full bg-[#f7f9fc] object-cover">
-                                    <span class="pointer-events-none absolute left-2 top-2 max-w-[65%] truncate rounded bg-[#163a63]/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-white backdrop-blur-[2px]">${esc(p.code)}</span>
+                                    ${promoView(p).active ? `<span class="pointer-events-none absolute left-2 top-2 rounded-md bg-emerald-700 px-2 py-1 text-[10px] font-bold text-white shadow">${esc(promoView(p).discountLabel)}</span>` : ''}
                                     ${inCartQty > 0 ? `<span class="absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[#163a63] px-1.5 text-[11px] font-semibold text-white">${inCartQty}</span>` : ''}
                                 </div>
                                 <div class="flex flex-1 flex-col p-4">
@@ -565,10 +678,9 @@
                                         <p class="truncate text-[10px] font-medium text-[#53677d]">${esc(p.category)}</p>
                                         <h2 class="mt-0.5 line-clamp-2 text-[13px] font-semibold leading-tight ${isHabis ? 'text-[#8496a9]' : 'text-[#173653]'}">${esc(p.name)}</h2>
                                         ${descriptionText ? `<p class="mt-2 line-clamp-2 text-xs leading-5 ${isHabis ? 'text-[#9aaabe]' : 'text-[#64788c]'}">${esc(descriptionText)}</p>` : `<p class="mt-2 text-xs text-[#9aaabe]">Tidak ada deskripsi</p>`}
-                                        <button type="button" data-product-detail="${p.id}" class="mt-2 text-xs font-semibold text-[#2b6da8] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2">Detail produk</button>
                                     </div>
                                     <div class="mt-auto space-y-2 pt-2.5">
-                                        <div class="flex min-h-12 flex-col items-start justify-center gap-2 rounded-lg bg-[#f7f9fc] px-3 py-2">
+                                        <div class="flex min-h-12 flex-col items-start justify-center gap-2 px-1 py-2">
                                             ${renderPromoPrice(p)}
                                             ${stockBadge}
                                         </div>
@@ -586,6 +698,22 @@
                             </article>
                         `;
                 }).join('');
+
+                productGrid.querySelectorAll('.product-card[data-product-detail]').forEach((productCard) => {
+                    productCard.addEventListener('click', (event) => {
+                        if (event.target.closest('[data-add-id]')) return;
+                        openProductDetail(Number(productCard.dataset.productDetail));
+                    });
+                    productCard.addEventListener('keydown', (event) => {
+                        if (event.target === productCard && (event.key === 'Enter' || event.key === ' ')) {
+                            event.preventDefault();
+                            openProductDetail(Number(productCard.dataset.productDetail));
+                        }
+                    });
+                    productCard.tabIndex = 0;
+                    productCard.setAttribute('role', 'button');
+                    productCard.setAttribute('aria-label', `Lihat detail ${productCard.querySelector('h2')?.textContent || 'produk'}`);
+                });
             }
 
             function renderCart() {
@@ -775,208 +903,168 @@
                 }
             }
 
-            /* Preview struk di halaman yang sama (dinonaktifkan sementara)
-            const receiptDialog = document.getElementById('receipt-dialog');
-            const receiptPreviewFrame = document.getElementById('receipt-preview-frame');
-            const closeReceiptDialogBtn = document.getElementById('close-receipt-dialog-btn');
-            const closeReceiptDialogFooterBtn = document.getElementById('receipt-dialog-close-footer-btn');
-            const printReceiptDialogBtn = document.getElementById('receipt-dialog-print-btn');
+            async function submitCheckout(event) {
+                event.preventDefault();
+                const { finalTotal } = getCartTotals();
+                const paid = getPaymentAmount();
 
-            function printReceiptInPage(url) {
-                    if (!receiptDialog || !receiptPreviewFrame) return;
-
-                    const embedUrl = new URL(url, window.location.origin);
-                    embedUrl.searchParams.set('embed', '1');
-                    receiptPreviewFrame.src = embedUrl.href;
-
-                    if (!receiptDialog.open) {
-                        receiptDialog.showModal();
-                    }
+                if ((cartState.items || []).length === 0) {
+                    showPaymentAlert('Keranjang masih kosong.');
+                    return;
                 }
 
-                function closeReceiptDialog() {
-                    if (receiptDialog?.open) {
-                        receiptDialog.close();
-                    }
+                if (paid < finalTotal) {
+                    showPaymentAlert('Nominal pembayaran kurang dari total setelah diskon.');
+                    return;
                 }
 
-                closeReceiptDialogBtn?.addEventListener('click', closeReceiptDialog);
-                closeReceiptDialogFooterBtn?.addEventListener('click', closeReceiptDialog);
-                receiptDialog?.addEventListener('click', (e) => {
-                    if (e.target === receiptDialog) closeReceiptDialog();
-                });
-                printReceiptDialogBtn?.addEventListener('click', () => {
-                    receiptPreviewFrame?.contentWindow?.focus();
-                    receiptPreviewFrame?.contentWindow?.print();
-                });
-            */
-
-                async function submitCheckout(event) {
-                    event.preventDefault();
-                    const { finalTotal } = getCartTotals();
-                    const paid = getPaymentAmount();
-
-                    if ((cartState.items || []).length === 0) {
-                        showPaymentAlert('Keranjang masih kosong.');
-                        return;
-                    }
-
-                    if (paid < finalTotal) {
-                        showPaymentAlert('Nominal pembayaran kurang dari total setelah diskon.');
-                        return;
-                    }
-
-                    isPaymentBusy = true;
-                    renderProducts();
-                    renderCart();
-
-                    let receiptWindow = window.open('about:blank', '_blank');
-                    if (receiptWindow) receiptWindow.opener = null;
-
-                    try {
-                        const response = await fetch(urls.checkout, {
-                            method: 'POST',
-                            headers: {
-                                'Accept': 'application/json',
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': csrfToken,
-                                'X-Requested-With': 'XMLHttpRequest',
-                            },
-                            body: JSON.stringify({
-                                paid_amount: paid,
-                                discount_code: discountState.code || null,
-                            }),
-                        });
-                        const result = await response.json();
-
-                        if (!response.ok) {
-                            receiptWindow?.close();
-                            showPaymentAlert(result.message || 'Transaksi tidak dapat diselesaikan.');
-                            return;
-                        }
-
-                        const transaction = result.data;
-                        const receiptUrl = transaction.receipt_url
-                            ? new URL(transaction.receipt_url, window.location.origin)
-                            : null;
-
-                        if (receiptUrl && receiptUrl.origin === window.location.origin) {
-                            if (receiptWindow) {
-                                receiptWindow.location.href = receiptUrl.href;
-                            }
-                            // printReceiptInPage(receiptUrl.href);
-                        } else {
-                            receiptWindow?.close();
-                            receiptWindow = null;
-                        }
-
-                        for (const soldItem of transaction.items) {
-                            const product = products.find((item) => Number(item.id) === Number(soldItem.product_id));
-                            if (product) product.stock = Math.max(0, product.stock - Number(soldItem.quantity));
-                        }
-
-                        cartState = { items: [], total_items: 0, total_price: 0 };
-                        resetPaymentState(true);
-                        checkoutSuccess.textContent = `Transaksi ${transaction.transaction_code} berhasil disimpan. Kembalian ${formatRupiah(transaction.change_amount)}.`;
-                        if (receiptUrl && receiptUrl.origin === window.location.origin) {
-                            const receiptLink = document.createElement('a');
-                            receiptLink.href = receiptUrl.href;
-                            receiptLink.target = '_blank';
-                            receiptLink.rel = 'noopener';
-                            // receiptLink.className = 'ml-2 inline-flex min-h-8 items-center rounded-md bg-[#163a63] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#1e4b7e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]';
-                            // receiptLink.textContent = 'Lihat struk';
-                            checkoutSuccess.append(' ', receiptLink);
-
-                            /*
-                            const showReceiptBtn = document.createElement('button');
-                            showReceiptBtn.type = 'button';
-                            showReceiptBtn.className = 'ml-2 inline-flex min-h-8 items-center rounded-md bg-[#163a63] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#1e4b7e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2b6da8]';
-                            showReceiptBtn.textContent = 'Lihat struk';
-                            showReceiptBtn.addEventListener('click', () => printReceiptInPage(receiptUrl.href));
-                            checkoutSuccess.append(' ', showReceiptBtn);
-                            */
-                        }
-                        checkoutSuccess.classList.remove('hidden');
-                    } catch (error) {
-                        receiptWindow?.close();
-                        showPaymentAlert('Terjadi kesalahan koneksi saat menyelesaikan transaksi.');
-                    } finally {
-                        isPaymentBusy = false;
-                        renderProducts();
-                        renderCart();
-                    }
-                }
-
-                document.addEventListener('error', (e) => {
-                    const img = e.target;
-                    if (img.tagName !== 'IMG' || (img.dataset.kasirThumb === undefined && img.id !== 'product-detail-image') || img.dataset.fallback) return;
-                    img.dataset.fallback = '1';
-                    img.src = noImage;
-                }, true);
-
-                searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderProducts(); });
-
-                categoryFilter.addEventListener('change', (e) => {
-                    activeCategory = e.target.value;
-                    renderProducts();
-                });
-
-                productGrid.addEventListener('click', (e) => {
-                    const detail = e.target.closest('[data-product-detail]');
-                    if (detail) return openProductDetail(Number(detail.dataset.productDetail));
-                    const card = e.target.closest('[data-add-id]');
-                    if (!card || card.disabled) return;
-                    addToCart(Number(card.dataset.addId));
-                });
-
-                cartItemsEl.addEventListener('click', (e) => {
-                    const incBtn = e.target.closest('[data-inc-id]');
-                    const decBtn = e.target.closest('[data-dec-id]');
-                    const remBtn = e.target.closest('[data-remove-id]');
-                    if (incBtn) updateQuantity(Number(incBtn.dataset.incId), Number(incBtn.dataset.currentQty) + 1);
-                    if (decBtn) updateQuantity(Number(decBtn.dataset.decId), Number(decBtn.dataset.currentQty) - 1);
-                    if (remBtn) removeFromCart(Number(remBtn.dataset.removeId));
-                });
-
-                clearCartBtn.addEventListener('click', clearCart);
-                cartOpenBtn.addEventListener('click', () => cartDialog.showModal());
-                cartCloseBtn.addEventListener('click', () => cartDialog.close());
-                document.getElementById('product-detail-close')?.addEventListener('click', () => productDetailDialog.close());
-                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cartDialog.open) cartDialog.close(); });
-                cartDialog.addEventListener('click', (e) => { if (e.target === cartDialog) cartDialog.close(); });
-
-                applyDiscountBtn.addEventListener('click', applyDiscount);
-                removeDiscountBtn.addEventListener('click', () => {
-                    clearDiscountState(false);
-                    showPaymentAlert('');
-                    renderCart();
-                });
-                discountInput.addEventListener('keydown', (e) => {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        applyDiscount();
-                    }
-                });
-                discountInput.addEventListener('input', () => {
-                    const normalized = discountInput.value.trim().toUpperCase();
-                    if (discountState.code && normalized !== discountState.code) {
-                        clearDiscountState(true);
-                        showPaymentAlert('');
-                        renderCart();
-                    }
-                });
-
-                paymentInput.addEventListener('input', () => {
-                    formatAmountInput(paymentInput);
-                    showPaymentAlert('');
-                    syncPaymentSummary();
-                });
-                paymentForm.addEventListener('submit', submitCheckout);
-
-                formatAmountInput(paymentInput);
+                isPaymentBusy = true;
                 renderProducts();
                 renderCart();
-                requestCart(urls.getCart, 'GET');
+
+                let receiptWindow = window.open('about:blank', '_blank');
+                if (receiptWindow) receiptWindow.opener = null;
+
+                try {
+                    const response = await fetch(urls.checkout, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({
+                            paid_amount: paid,
+                            discount_code: discountState.code || null,
+                        }),
+                    });
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        receiptWindow?.close();
+                        showPaymentAlert(result.message || 'Transaksi tidak dapat diselesaikan.');
+                        return;
+                    }
+
+                    const transaction = result.data;
+                    const receiptUrl = transaction.receipt_url
+                        ? new URL(transaction.receipt_url, window.location.origin)
+                        : null;
+
+                    if (receiptUrl && receiptUrl.origin === window.location.origin) {
+                        if (receiptWindow) {
+                            receiptWindow.location.href = receiptUrl.href;
+                        }
+                    } else {
+                        receiptWindow?.close();
+                        receiptWindow = null;
+                    }
+
+                    for (const soldItem of transaction.items) {
+                        const product = products.find((item) => Number(item.id) === Number(soldItem.product_id));
+                        if (product) product.stock = Math.max(0, product.stock - Number(soldItem.quantity));
+                    }
+
+                    cartState = { items: [], total_items: 0, total_price: 0 };
+                    resetPaymentState(true);
+                    checkoutSuccess.textContent = `Transaksi ${transaction.transaction_code} berhasil disimpan. Kembalian ${formatRupiah(transaction.change_amount)}.`;
+                    if (receiptUrl && receiptUrl.origin === window.location.origin) {
+                        const receiptLink = document.createElement('a');
+                        receiptLink.href = receiptUrl.href;
+                        receiptLink.target = '_blank';
+                        receiptLink.rel = 'noopener';
+                        checkoutSuccess.append(' ', receiptLink);
+                    }
+                    checkoutSuccess.classList.remove('hidden');
+                } catch (error) {
+                    receiptWindow?.close();
+                    showPaymentAlert('Terjadi kesalahan koneksi saat menyelesaikan transaksi.');
+                } finally {
+                    isPaymentBusy = false;
+                    renderProducts();
+                    renderCart();
+                }
+            }
+
+            document.addEventListener('error', (e) => {
+                const img = e.target;
+                if (img.tagName !== 'IMG' || (img.dataset.kasirThumb === undefined && img.id !== 'product-detail-image') || img.dataset.fallback) return;
+                img.dataset.fallback = '1';
+                img.src = noImage;
+            }, true);
+
+            searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; renderProducts(); });
+
+            categoryFilter.addEventListener('change', (e) => {
+                activeCategory = e.target.value;
+                renderProducts();
             });
+
+            productGrid.addEventListener('click', (event) => {
+                const target = event.target instanceof Element ? event.target : event.target.parentElement;
+                const addButton = target?.closest('[data-add-id]');
+                if (addButton && !addButton.disabled) addToCart(Number(addButton.dataset.addId));
+            });
+
+            cartItemsEl.addEventListener('click', (e) => {
+                const incBtn = e.target.closest('[data-inc-id]');
+                const decBtn = e.target.closest('[data-dec-id]');
+                const remBtn = e.target.closest('[data-remove-id]');
+                if (incBtn) updateQuantity(Number(incBtn.dataset.incId), Number(incBtn.dataset.currentQty) + 1);
+                if (decBtn) updateQuantity(Number(decBtn.dataset.decId), Number(decBtn.dataset.currentQty) - 1);
+                if (remBtn) removeFromCart(Number(remBtn.dataset.removeId));
+            });
+
+            clearCartBtn.addEventListener('click', clearCart);
+            cartOpenBtn.addEventListener('click', () => cartDialog.showModal());
+            cartCloseBtn.addEventListener('click', () => cartDialog.close());
+            document.getElementById('product-detail-close')?.addEventListener('click', closeProductDetail);
+            document.getElementById('product-detail-cancel')?.addEventListener('click', closeProductDetail);
+            productDetailDialog?.addEventListener('click', (e) => {
+                if (e.target === productDetailDialog) closeProductDetail();
+            });
+            productDetailAddBtn?.addEventListener('click', () => {
+                if (!activeDetailProductId) return;
+                const id = activeDetailProductId;
+                closeProductDetail();
+                addToCart(id);
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cartDialog.open) cartDialog.close(); });
+            cartDialog.addEventListener('click', (e) => { if (e.target === cartDialog) cartDialog.close(); });
+
+            applyDiscountBtn.addEventListener('click', applyDiscount);
+            removeDiscountBtn.addEventListener('click', () => {
+                clearDiscountState(false);
+                showPaymentAlert('');
+                renderCart();
+            });
+            discountInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyDiscount();
+                }
+            });
+            discountInput.addEventListener('input', () => {
+                const normalized = discountInput.value.trim().toUpperCase();
+                if (discountState.code && normalized !== discountState.code) {
+                    clearDiscountState(true);
+                    showPaymentAlert('');
+                    renderCart();
+                }
+            });
+
+            paymentInput.addEventListener('input', () => {
+                formatAmountInput(paymentInput);
+                showPaymentAlert('');
+                syncPaymentSummary();
+            });
+            paymentForm.addEventListener('submit', submitCheckout);
+
+            formatAmountInput(paymentInput);
+            renderProducts();
+            renderCart();
+            requestCart(urls.getCart, 'GET');
+        });
     </script>
 @endpush

@@ -152,7 +152,7 @@
                     <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
                         <div>
                             <h3 id="product-promo-title" class="text-sm font-semibold text-[#173653]">Promo Produk</h3>
-                            <p class="mt-1 text-xs leading-5 text-[#53677d]">Atur harga khusus produk untuk periode promo. Pengaturan ini siap dihubungkan ke backend promo.</p>
+                            <p class="mt-1 text-xs leading-5 text-[#53677d]">Atur potongan harga dan periode aktif untuk produk ini.</p>
                         </div>
                         <label class="inline-flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-[#344d65]">
                             <input type="hidden" name="is_promo" value="0">
@@ -199,7 +199,7 @@
 
                             <div>
                                 <label for="product-promo-price" class="mb-1.5 block text-xs font-semibold text-[#344d65]">
-                                    Harga Promo Hasil Hitung
+                                    Harga Setelah Promo
                                 </label>
                                 <div class="flex h-11 w-full overflow-hidden rounded-md border border-[#b8d2c2] bg-[#f7fdf9]">
                                     <span class="inline-flex select-none items-center border-r border-[#b8d2c2] bg-emerald-50 px-3 text-xs font-semibold text-emerald-800">Rp</span>
@@ -334,56 +334,18 @@
                 }[c]));
             }
 
-            function parsePromoNumber(value) {
-                if (value === '' || value === null || value === undefined) return NaN;
-                const normalized = String(value).trim().replace(/\./g, '').replace(',', '.');
-                const parsed = Number(normalized);
-                return Number.isFinite(parsed) ? parsed : NaN;
-            }
-
-            function formatPromoBadge(row = {}, normalPrice = 0, promoPrice = 0) {
-                const savings = Math.max(0, normalPrice - promoPrice);
-                const rawType = String(row.promo_type ?? row.promo_discount_type ?? '').toLowerCase();
-                const rawValue = parsePromoNumber(row.promo_value ?? row.promo_discount_value);
-                const rawLabel = String(row.promo_label ?? '').trim();
-
-                if (rawType === 'fixed' || rawType === 'nominal' || rawType === 'rupiah') {
-                    const amount = savings > 0 ? savings : (Number.isFinite(rawValue) ? rawValue : 0);
-                    return amount > 0 ? `- ${formatRupiah(amount)}` : 'Promo';
-                }
-
-                if (rawType === 'percentage' || rawType === 'percent') {
-                    if (rawLabel) {
-                        const cleanLabel = rawLabel.replace(/^-+\s*/, '');
-                        return `-${cleanLabel}`;
-                    }
-                    if (Number.isFinite(rawValue) && rawValue > 0) return `-${rawValue}%`;
-                }
-
-                if (rawLabel) {
-                    if (/^-/.test(rawLabel)) return rawLabel;
-                    if (/^rp\s/i.test(rawLabel)) return `- ${rawLabel}`;
-                    return rawLabel;
-                }
-
-                return savings > 0 ? `- ${formatRupiah(savings)}` : (row.promo_name || 'Promo');
-            }
-
             function productPromoView(row = {}) {
                 const normalPrice = Number(row.price || 0);
                 const promoPrice = Number(row.final_price ?? row.promo_price ?? 0);
                 const active = (row.is_promo_active === true || row.promo_status === 'active' || row.promo_enabled === true)
                     && promoPrice > 0
                     && promoPrice < normalPrice;
-                const savings = Math.max(0, normalPrice - promoPrice);
 
                 return {
                     active,
                     normalPrice,
                     promoPrice,
-                    savings,
                     name: row.promo_name || 'Promo',
-                    discountLabel: formatPromoBadge(row, normalPrice, promoPrice),
                 };
             }
 
@@ -393,12 +355,11 @@
                     return `<span class="font-medium tabular-nums text-[#20354a]">${formatRupiah(promo.normalPrice)}</span>`;
                 }
 
-                return `<div class="flex min-w-0 flex-col items-end gap-1">
-                    <span class="inline-flex max-w-full rounded-md bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-900">${esc(promo.name)}</span>
-                    <div class="flex flex-wrap items-baseline justify-end gap-x-2 gap-y-1">
+                return `<div class="flex min-w-0 flex-col items-end gap-1.5 py-0.5">
+                    <span class="inline-flex max-w-full rounded border border-[#c7d7e7] bg-[#eef4fa] px-2 py-0.5 text-[10px] font-semibold tracking-wide text-[#163a63]">${esc(promo.name)}</span>
+                    <div class="flex flex-wrap items-baseline justify-end gap-x-2.5 gap-y-1">
                         <span class="text-[11px] tabular-nums text-[#7c90a5] line-through">${formatRupiah(promo.normalPrice)}</span>
-                        <span class="font-semibold tabular-nums text-emerald-700">${formatRupiah(promo.promoPrice)}</span>
-                        <span class="rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-800">${esc(promo.discountLabel)}</span>
+                        <span class="font-semibold tabular-nums text-[#173653]">${formatRupiah(promo.promoPrice)}</span>
                     </div>
                 </div>`;
             }
@@ -673,8 +634,8 @@
             const imageError = document.getElementById('product-image-error');
             const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
             const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-            let savedImageUrl = '';      // foto yang sudah tersimpan (mode edit)
-            let previewObjectUrl = null; // URL sementara untuk file yang baru dipilih
+            let savedImageUrl = '';
+            let previewObjectUrl = null;
 
             function setPreview(url) {
                 imagePreview.onerror = () => {
@@ -828,7 +789,6 @@
                 }
             });
 
-            // Jika validasi gagal, buka lagi modal dengan isian lama
             @if ($errors->any())
                 const oldEditId = @json(old('_edit_id'));
                 oldEditId ? setEditMode(oldEditId) : setCreateMode();

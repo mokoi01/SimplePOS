@@ -14,13 +14,17 @@ class TransactionDetail extends Model
         'transaction_id',
         'product_id',
         'quantity',
+        'original_price',
+        'promo_discount',
         'price',
         'subtotal',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
-        'price'    => 'float',
+        'original_price' => 'float',
+        'promo_discount' => 'float',
+        'price' => 'float',
         'subtotal' => 'float',
     ];
 

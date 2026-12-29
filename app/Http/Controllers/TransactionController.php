@@ -116,6 +116,8 @@ class TransactionController extends Controller
                 'quantity' => (int) $d->quantity,
                 'price' => (float) $d->price,
                 'subtotal' => (float) $d->subtotal,
+                'original_price' => (float) $d->original_price,
+                'promo_discount' => (float) $d->promo_discount,
             ])->values();
 
             return response()->json([

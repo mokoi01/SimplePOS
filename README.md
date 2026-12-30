@@ -20,7 +20,7 @@ SimplePOS adalah aplikasi Point of Sale berbasis Laravel untuk mengelola katalog
 - Vite, Tailwind CSS 4, DataTables, Chart.js
 - Laravel Excel (Maatwebsite Excel) untuk file `.xlsx`
 
-## Menjalankan secara lokal
+## Petunjuk instalasi
 
 Pastikan PHP, Composer, Node.js, npm, serta database yang dipilih tersedia. Pada Windows, aplikasi dapat dijalankan melalui Laragon.
 
@@ -81,7 +81,7 @@ Kredensial ini hanya untuk pengembangan lokal. Ganti password sebelum memakai ap
 
 > Catatan implementasi: route `/reports` dan `/reports/sales` terdaftar untuk admin/manager, tetapi view `reports.index` belum ada. Route resource `create/edit` beberapa modul juga masih terdaftar, sementara alur CRUD utama di halaman yang tersedia menggunakan modal pada halaman indeks.
 
-## Alur aplikasi
+## Alur sistem
 
 1. `AuthController` memvalidasi email/password, menjalankan autentikasi Laravel, meregenerasi session, lalu mengarahkan user ke dashboard. Middleware `auth`, `cek.login`, dan `role` melindungi route internal.
 2. Kategori dan produk dikelola di halaman indeks. Tabel meminta data AJAX dari controller; operasi modal mengirim request ke route resource. Gambar produk disimpan pada disk `public`.
@@ -110,17 +110,6 @@ Definisi lengkap ada di [`routes/web.php`](routes/web.php).
 
 Endpoint kasir memakai prefix nama route `cashier.*`. Endpoint tabel Yajra umumnya menggunakan URL indeks modul dan mengembalikan JSON saat request AJAX.
 
-## Model dan data
-
-- `User`: role admin/manager/cashier dan relasi transaksi.
-- `Category`: kategori yang memiliki banyak produk.
-- `Product`: kode produk, harga, stok, gambar, promo, kategori, dan detail transaksi.
-- `Discount`: kode diskon transaksi (percentage/fixed), kuota, status, dan relasi transaksi.
-- `Transaction`: kode transaksi, kasir, waktu, subtotal, diskon, total, pembayaran, dan kembalian.
-- `TransactionDetail`: item transaksi dengan kuantitas, harga awal, snapshot promo, harga jual, dan subtotal.
-
-Schema dibangun oleh migration di [`database/migrations`](database/migrations). `ProductSeeder` memasukkan kategori dan contoh produk; seeder memakai `firstOrCreate` sehingga dapat dijalankan ulang tanpa menggandakan kode produk yang sama.
-
 ## Struktur kode
 
 ```text
@@ -139,20 +128,41 @@ routes/web.php             Route HTTP aplikasi
 tests/                     PHPUnit feature/unit tests
 ```
 
-## Pengujian dan aset
+1. LOGIN SEBAGAI SUPER ADMIN
+   - Email: admin@simplepos.test
+   - Password: admin123
+   ![alt text](image-1.png)
 
-```powershell
-php artisan test
-npm run build
-```
+2. Dashboard
+   - Ringkasan penjualan, grafik, aktivitas transaksi terbaru, produk terlaris, dan ekspor Excel.
+   ![alt text](image-2.png)
+   ![alt text](image-3.png)
 
-PHPUnit dikonfigurasi memakai SQLite in-memory pada `phpunit.xml`. Saat ini ada feature test khusus dashboard; file `ExampleTest` adalah test skeleton.
+3. Kategori
+   - Tambah, edit, hapus kategori.
+   ![alt text](image-4.png)
 
-## Catatan konfigurasi
+4. Produk
+   - Tambah, edit, hapus produk, termasuk gambar, stok, dan promo terjadwal.
+   ![alt text](image-5.png)
 
-- Jangan commit `.env`; gunakan `.env.example` sebagai template dan buat `APP_KEY` melalui Artisan.
-- Template memakai driver database untuk session, cache, dan queue; migration pendukung tersedia. Atur driver/worker sesuai kebutuhan deployment.
-- Sumber aset berada di `resources/`; `npm run build` menghasilkan bundle Vite aplikasi.
-- Belum ada layer service khusus: aturan bisnis kasir berada di `CashierController`, kalkulasi promo di `Product`, dan kalkulasi diskon transaksi di `Discount`.
+5. Kasir
+   - Cari/filter produk, kelola keranjang, terapkan kode diskon, hitung pembayaran/kembalian, dan checkout.
+   ![alt text](image-6.jpeg)
+   ![alt text](image-7.jpeg)
 
-![Alt Text](image.png)
+6. Riwayat transaksi
+   - Filter, ringkasan, detail, cetak struk, dan ekspor Excel.
+   ![alt text](image-6.png)
+   ![alt text](image-7.png)
+   ![alt text](image-8.png)
+
+7. Diskon transaksi
+   - Tambah, edit, hapus kode diskon persentase atau nominal tetap dengan kuota dan status aktif/nonaktif.
+   ![alt text](image-9.png)
+   ![alt text](image-10.png)
+
+8. Manajemen akun
+   - Hanya Super Admin yang dapat mengelola akun.
+   ![alt text](image-11.png)
+   ![alt text](image-12.png)

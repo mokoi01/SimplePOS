@@ -11,15 +11,15 @@ class UserSeeder extends Seeder
     {
         $users = [
             [
-                'username' => 'Mokoi',
+                'username' => 'Admin',
                 'email' => 'admin@simplepos.test',
                 'password' => 'admin123',
                 'role' => User::ROLE_ADMIN,
             ],
             [
-                'username' => 'Rifqi Muhammad',
+                'username' => 'Kaka Ridwan',
                 'email' => 'manager@simplepos.test',
-                'password' => 'password123',
+                'password' => 'manager123',
                 'role' => User::ROLE_MANAGER,
             ],
             [

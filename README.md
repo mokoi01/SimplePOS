@@ -61,23 +61,23 @@ Buka URL yang dicetak Artisan (biasanya `http://127.0.0.1:8000`) atau URL virtua
 
 `DatabaseSeeder` menjalankan seeder user, kategori, dan produk. `UserSeeder` membuat akun berikut jika username/email belum ada:
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Super Admin | `admin@simplepos.test` | `admin123` |
-| Manager | `manager@simplepos.test` | `password123` |
-| Kasir | `kasir@simplepos.test` | `kasir123` |
+| Role        | Email                    | Password     |
+| ----------- | ------------------------ | ------------ |
+| Super Admin | `admin@simplepos.test`   | `admin123`   |
+| Manager     | `manager@simplepos.test` | `manager123` |
+| Kasir       | `kasir@simplepos.test`   | `kasir123`   |
 
 Kredensial ini hanya untuk pengembangan lokal. Ganti password sebelum memakai aplikasi di lingkungan lain. Seeder tidak memperbarui akun yang sudah ada.
 
 ## Role dan akses
 
-| Fitur | Super Admin (`admin`) | Manager (`manager`) | Kasir (`cashier`) |
-| --- | :---: | :---: | :---: |
-| Dashboard, ekspor dashboard, struk | Ya | Ya | Ya |
-| Kasir dan checkout | Ya | Tidak | Ya |
-| Kategori, produk, diskon | Ya | Ya | Tidak |
-| Riwayat/detail/ekspor transaksi | Ya | Ya | Tidak |
-| Manajemen user | Ya | Tidak | Tidak |
+| Fitur                              | Super Admin (`admin`) | Manager (`manager`) | Kasir (`cashier`) |
+| ---------------------------------- | :-------------------: | :-----------------: | :---------------: |
+| Dashboard, ekspor dashboard, struk |          Ya           |         Ya          |        Ya         |
+| Kasir dan checkout                 |          Ya           |        Tidak        |        Ya         |
+| Kategori, produk, diskon           |          Ya           |         Ya          |       Tidak       |
+| Riwayat/detail/ekspor transaksi    |          Ya           |         Ya          |       Tidak       |
+| Manajemen user                     |          Ya           |        Tidak        |       Tidak       |
 
 > Catatan implementasi: route `/reports` dan `/reports/sales` terdaftar untuk admin/manager, tetapi view `reports.index` belum ada. Route resource `create/edit` beberapa modul juga masih terdaftar, sementara alur CRUD utama di halaman yang tersedia menggunakan modal pada halaman indeks.
 
@@ -94,19 +94,19 @@ Kredensial ini hanya untuk pengembangan lokal. Ganti password sebelum memakai ap
 
 Definisi lengkap ada di [`routes/web.php`](routes/web.php).
 
-| URL | Fungsi |
-| --- | --- |
-| `/login`, `/logout` | Autentikasi |
-| `/dashboard`, `/dashboard/export` | Dashboard dan ekspor workbook |
-| `/cashier` | Antarmuka kasir |
-| `/cashier/products`, `/cashier/cart` | Data produk dan keranjang kasir (JSON) |
-| `/cashier/checkout/calculate`, `/cashier/checkout` | Kalkulasi pembayaran dan checkout |
-| `/cashier/discount/check` | Validasi/preview diskon transaksi |
-| `/categories`, `/products`, `/discounts`, `/users` | Pengelolaan master data |
-| `/transactions`, `/transactions/export` | Riwayat dan ekspor transaksi |
-| `/transactions/{transaction}` | JSON untuk request AJAX; jalur HTML merujuk view yang belum tersedia |
-| `/transactions/{transaction}/receipt` | Struk transaksi |
-| `/reports`, `/reports/sales` | Route laporan legacy; halaman view belum tersedia |
+| URL                                                | Fungsi                                                               |
+| -------------------------------------------------- | -------------------------------------------------------------------- |
+| `/login`, `/logout`                                | Autentikasi                                                          |
+| `/dashboard`, `/dashboard/export`                  | Dashboard dan ekspor workbook                                        |
+| `/cashier`                                         | Antarmuka kasir                                                      |
+| `/cashier/products`, `/cashier/cart`               | Data produk dan keranjang kasir (JSON)                               |
+| `/cashier/checkout/calculate`, `/cashier/checkout` | Kalkulasi pembayaran dan checkout                                    |
+| `/cashier/discount/check`                          | Validasi/preview diskon transaksi                                    |
+| `/categories`, `/products`, `/discounts`, `/users` | Pengelolaan master data                                              |
+| `/transactions`, `/transactions/export`            | Riwayat dan ekspor transaksi                                         |
+| `/transactions/{transaction}`                      | JSON untuk request AJAX; jalur HTML merujuk view yang belum tersedia |
+| `/transactions/{transaction}/receipt`              | Struk transaksi                                                      |
+| `/reports`, `/reports/sales`                       | Route laporan legacy; halaman view belum tersedia                    |
 
 Endpoint kasir memakai prefix nama route `cashier.*`. Endpoint tabel Yajra umumnya menggunakan URL indeks modul dan mengembalikan JSON saat request AJAX.
 
@@ -129,39 +129,39 @@ tests/                     PHPUnit feature/unit tests
 ```
 
 1. LOGIN SEBAGAI SUPER ADMIN
-   - Email: admin@simplepos.test || Password: admin123
-   ![alt text](image-1.png)
+    - Email: admin@simplepos.test || Password: admin123
+      ![alt text](image-1.png)
 
 2. Dashboard
-   - Ringkasan penjualan, grafik, aktivitas transaksi terbaru, produk terlaris, dan ekspor Excel.
-   ![alt text](image-2.png)
-   ![alt text](image-3.png)
+    - Ringkasan penjualan, grafik, aktivitas transaksi terbaru, produk terlaris, dan ekspor Excel.
+      ![alt text](image-2.png)
+      ![alt text](image-3.png)
 
 3. Kategori
-   - Tambah, edit, hapus kategori.
-   ![alt text](image-4.png)
+    - Tambah, edit, hapus kategori.
+      ![alt text](image-4.png)
 
 4. Produk
-   - Tambah, edit, hapus produk, termasuk gambar, stok, dan promo terjadwal.
-   ![alt text](image-5.png)
+    - Tambah, edit, hapus produk, termasuk gambar, stok, dan promo terjadwal.
+      ![alt text](image-5.png)
 
 5. Kasir
-   - Cari/filter produk, kelola keranjang, terapkan kode diskon, hitung pembayaran/kembalian, dan checkout.
-   ![alt text](image-6.jpeg)
-   ![alt text](image-7.jpeg)
+    - Cari/filter produk, kelola keranjang, terapkan kode diskon, hitung pembayaran/kembalian, dan checkout.
+      ![alt text](image-6.jpeg)
+      ![alt text](image-7.jpeg)
 
 6. Riwayat transaksi
-   - Filter, ringkasan, detail, cetak struk, dan ekspor Excel.
-   ![alt text](image-6.png)
-   ![alt text](image-7.png)
-   ![alt text](image-8.png)
+    - Filter, ringkasan, detail, cetak struk, dan ekspor Excel.
+      ![alt text](image-6.png)
+      ![alt text](image-7.png)
+      ![alt text](image-8.png)
 
 7. Diskon transaksi
-   - Tambah, edit, hapus kode diskon persentase atau nominal tetap dengan kuota dan status aktif/nonaktif.
-   ![alt text](image-9.png)
-   ![alt text](image-10.png)
+    - Tambah, edit, hapus kode diskon persentase atau nominal tetap dengan kuota dan status aktif/nonaktif.
+      ![alt text](image-9.png)
+      ![alt text](image-10.png)
 
 8. Manajemen akun
-   - Hanya Super Admin yang dapat mengelola akun.
-   ![alt text](image-11.png)
-   ![alt text](image-12.png)
+    - Hanya Super Admin yang dapat mengelola akun.
+      ![alt text](image-11.png)
+      ![alt text](image-12.png)

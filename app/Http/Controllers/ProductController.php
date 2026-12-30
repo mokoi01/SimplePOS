@@ -31,6 +31,7 @@ class ProductController extends Controller
                 ->addColumn('final_price', fn($row) => (float) $row->final_price)
                 ->addColumn('promo_start_input', fn($row) => $row->promo_start?->format('Y-m-d'))
                 ->addColumn('promo_end_input', fn($row) => $row->promo_end?->format('Y-m-d'))
+                ->escapeColumns([])
                 ->make(true);
         }
 

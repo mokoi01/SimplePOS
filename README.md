@@ -129,8 +129,7 @@ tests/                     PHPUnit feature/unit tests
 ```
 
 1. LOGIN SEBAGAI SUPER ADMIN
-   - Email: admin@simplepos.test
-   - Password: admin123
+   - Email: admin@simplepos.test || Password: admin123
    ![alt text](image-1.png)
 
 2. Dashboard
